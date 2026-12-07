@@ -1,0 +1,15 @@
+---
+description: Estilo de código y convenciones del repositorio
+alwaysApply: true
+---
+
+# Estilo
+
+- Identificadores, código y textos de la interfaz en inglés. Documentación (`docs/`, README, CONTRIBUTING) en español.
+- Python: ruff (lint + format), mypy estricto en `modules/` y `core/`. Type hints en todo.
+- TypeScript: ESLint + Prettier, `strict: true`. Archivos en `kebab-case.tsx`, componentes en `PascalCase`.
+- Nombres de tipos de ejercicio, módulos y eventos idénticos en back, front y contenido.
+- Commits en inglés, en imperativo, una idea por commit ("Add shadowing exercise evaluator").
+- Ramas: `feature/<tema>`, `fix/<tema>`, `docs/<tema>`. `main` siempre desplegable.
+- Cambios de comportamiento visibles → entrada en `CHANGELOG.md` (sección Unreleased).
+- No dejar código muerto ni comentado. Un TODO lleva su fase: `# TODO(fase-4): ...`.

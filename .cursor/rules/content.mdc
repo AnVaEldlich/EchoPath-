@@ -1,0 +1,14 @@
+---
+description: Currículo como código en content/
+globs: "content/**"
+alwaysApply: false
+---
+
+# Contenido
+
+- Todo el currículo vive en `content/` como YAML y se carga con `echopath content sync`. No crear lecciones directo en la base de datos.
+- Estructura: `content/stages/<etapa>/stage.yaml`, `content/stages/<etapa>/units/<unidad>/unit.yaml`, `.../lessons/<lección>.yaml`; packs de área en `content/domains/<área>.yaml`.
+- IDs en `kebab-case`, estables. Cambiar un ID rompe el progreso: se crea uno nuevo y se depreca el viejo.
+- Cada ejercicio declara su `type` y un `payload` que valida contra el esquema de ese tipo.
+- Audios: se declara el texto y la voz; el comando `content tts` genera el audio y las marcas de tiempo. No subir audios a mano al repo.
+- Lenguaje real del área (lo que se dice en un stand-up de verdad), no frases de libro de texto.

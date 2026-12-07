@@ -1,0 +1,20 @@
+---
+description: Sistema visual y experiencia estilo Duolingo/Brilliant
+globs: "apps/web/**/*.{tsx,css}"
+alwaysApply: false
+---
+
+# Diseño y experiencia
+
+Objetivo: amigable, táctil y motivador. Mobile-first (diseñar a 375 px y escalar).
+
+- Colores, radios, sombras y tipografía solo desde los tokens de `src/styles/globals.css` (`@theme`). Nada de hex sueltos en componentes.
+- Botones primarios grandes (alto ≥ 48 px), con sombra inferior "3D" y efecto de presión al tocar.
+- Una sola tarea por pantalla en el reproductor. Barra de progreso de la lección siempre visible arriba.
+- Feedback inmediato tras cada respuesta: panel inferior verde (bien) o ámbar (mejorable). Nunca rojo agresivo ni "vidas" que se pierden.
+- Animaciones con los presets de `src/lib/motion.ts` (duraciones 150–400 ms). Respetar `prefers-reduced-motion`.
+- Celebraciones (Lottie) solo en hitos: lección completada, meta diaria, streak múltiplo de 7, etapa nueva.
+- Mapa del camino vertical con nodos circulares; estados bloqueado / disponible / actual (con pulso) / completado (con corona).
+- Estado del micrófono siempre visible: grabando (onda en vivo + tiempo), procesando, error de permiso con instrucciones.
+- Accesibilidad: contraste AA, foco visible, `aria-label` en botones de solo ícono, transcripción visible de todo audio.
+- Vacíos y errores con ilustración + acción clara ("Try again", "Allow microphone").

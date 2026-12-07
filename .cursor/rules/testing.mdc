@@ -1,0 +1,22 @@
+---
+description: Pruebas en web (Vitest, Playwright) y api (pytest)
+globs: "**/*.test.{ts,tsx},**/e2e/**,apps/api/tests/**"
+alwaysApply: false
+---
+
+# Pruebas
+
+- API: pytest + httpx `AsyncClient`. `tests/unit/` (servicios y evaluadores con fakes) y `tests/integration/` (contra Postgres de docker-compose).
+- Web: Vitest + Testing Library para componentes y hooks; Playwright para flujos críticos (onboarding, lección completa, Free Talk) en `apps/web/e2e/`.
+- Nombrar `test_<comportamiento>` / `it("<comportamiento>")`. Un caso por comportamiento.
+- Cubrir camino feliz y rechazo: sin sesión, lección bloqueada, intento duplicado, audio vacío.
+- Streak y metas: probar con zonas horarias distintas y cambios de día (fijar el reloj).
+- No llamar a proveedores reales (Claude, STT, TTS). Usar fakes de `integrations/*/fake.py`.
+- Afirmar comportamiento (status, datos persistidos, texto visible por rol), no clases CSS.
+
+```python
+async def test_streak_counts_local_day(client, user_in_bogota, freeze_time):
+    freeze_time("2026-12-08T04:30:00Z")  # 23:30 del 7 en Bogotá
+    await complete_lesson(client, user_in_bogota)
+    assert (await get_summary(client)).streak.last_active_date == date(2026, 12, 7)
+```

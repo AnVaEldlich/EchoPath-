@@ -1,0 +1,19 @@
+---
+description: Motor de ejercicios (tipos, esquemas, evaluadores, componentes)
+globs: "content/**,apps/api/src/echopath/modules/{curriculum,learning}/**,apps/web/src/features/lesson-player/**"
+alwaysApply: false
+---
+
+# Motor de ejercicios
+
+Un tipo de ejercicio = **esquema + componente + evaluador**, con el mismo nombre `snake_case` en todas partes.
+
+1. Esquema Pydantic del `payload` en `modules/curriculum/exercise_types/<tipo>.py`, registrado en `EXERCISE_TYPES`.
+2. Evaluador en `modules/learning/evaluators/<tipo>.py` que recibe el ejercicio y el intento y devuelve `score` (0–1) y `feedback`.
+3. Componente en `apps/web/src/features/lesson-player/exercises/<tipo>/` registrado en `registry.ts`.
+4. Ejemplo en `content/` y prueba del evaluador.
+
+- La lista de tipos y su fase está en `docs/learning-methodology.md` §6. No crear tipos fuera de esa lista sin actualizarla.
+- Cada ejercicio hablado reporta `speaking_seconds`; cada audio reproducido, `listening_seconds`. Son la base de las horas.
+- La calificación ocurre en el servidor. El cliente puede mostrar una vista previa, nunca decide el puntaje.
+- Máximo 2 correcciones visibles por respuesta corta.

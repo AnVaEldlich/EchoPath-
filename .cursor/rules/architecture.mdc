@@ -1,0 +1,23 @@
+---
+description: Arquitectura de EchoPath (monorepo, módulos de dominio y límites)
+alwaysApply: true
+---
+
+# Arquitectura
+
+Monorepo: `apps/web` (Next.js), `apps/api` (FastAPI + worker arq), `packages/api-client` (generado), `content/` (currículo YAML). Ver `docs/architecture.md`.
+
+- Módulos de dominio con el mismo nombre en back y front: `identity`, `onboarding`, `curriculum`, `learning`, `speech`, `feedback`, `gamification`, `tutor`, `notifications`.
+- Un dominio nuevo es un módulo nuevo (`apps/api/src/echopath/modules/<m>/` y `apps/web/src/features/<m>/`), no código suelto en `core` o `lib`.
+- Las reglas de negocio (XP, streak, desbloqueos, evaluación) viven **solo** en el API. El frontend muestra y pide.
+- Un módulo no importa `models.py` ni `repository.py` de otro: usa su `service.py` o un evento de dominio.
+- Proveedores externos (LLM, STT, TTS, almacenamiento) solo a través de `integrations/<x>/port.py`.
+- El audio va del navegador al almacenamiento con URL prefirmada; nunca por el cuerpo de una petición al API.
+- Tipos del API en el frontend solo desde `packages/api-client` (generado). Nunca escribir a mano interfaces de respuestas.
+- Una dependencia o servicio nuevo requiere un ADR en `docs/decisions/` antes de instalarse.
+- Trabajo por fases (`docs/implementation-plan.md`): nada de una fase posterior entra antes de cerrar la actual.
+
+```text
+# Mal: apps/web calcula el streak a partir de fechas
+# Bien: POST /learning/lessons/{id}/complete devuelve { xp_gained, streak } y la UI lo anima
+```

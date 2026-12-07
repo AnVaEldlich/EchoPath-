@@ -1,0 +1,21 @@
+id: it
+title: Information Technology
+subdomains: [frontend, backend, data, qa, devops, support]
+scenarios:
+  - id: daily-standup
+    title: Daily stand-up
+  - id: code-review
+    title: Code review conversation
+  - id: production-incident
+    title: Explaining a production incident
+  - id: tech-interview
+    title: Technical job interview
+  - id: client-demo
+    title: Demo for a client
+  - id: retrospective
+    title: Sprint retrospective
+vocabulary:
+  - { term: blocker, example: "I don't have any blockers today." }
+  - { term: to roll back, example: "We rolled back the release after the error spike." }
+  - { term: pull request, example: "Could you take a look at my pull request?" }
+  - { term: edge case, example: "That's an edge case we didn't cover." }

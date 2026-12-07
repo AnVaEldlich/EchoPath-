@@ -1,0 +1,56 @@
+# Modelo de dominio — EchoPath
+
+Tablas en PostgreSQL. Claves primarias `uuid` (v7, ordenables por tiempo). Todas las tablas tienen `created_at` y `updated_at` en UTC salvo que se indique otra cosa. El módulo dueño de cada tabla aparece entre corchetes; solo ese módulo escribe en ella.
+
+## identity
+
+- **users** [identity]: `id`, `email` (único, minúsculas), `password_hash`, `display_name`, `timezone` (IANA, ej. `America/Bogota`), `explanation_language` (`en` | `es`), `status` (`active` | `pending_placement` | `not_admitted` | `deleted`), `last_seen_at`.
+- **refresh_tokens** [identity]: `id`, `user_id`, `token_hash`, `family_id`, `expires_at`, `revoked_at`.
+
+## onboarding
+
+- **learner_profiles** [onboarding]: `user_id` (PK), `domain` (ej. `it`), `subdomain` (ej. `backend`), `goal` (texto corto), `daily_goal_minutes`, `reminder_time` (hora local), `current_stage_id`.
+- **placement_tests** [onboarding]: `id`, `user_id`, `status`, `listening_score`, `speaking_scores` (jsonb, por criterio), `result_level` (`A2` | `B1` | `B1+` | `B2` | `B2+` | `C1`), `completed_at`.
+
+## curriculum (cargado desde `content/`)
+
+- **stages**: `id` (slug, ej. `stage-1-foundations`), `order`, `level`, `title`, `target_hours`.
+- **units**: `id`, `stage_id`, `order`, `title`, `domain` (nullable = todas las áreas).
+- **lessons**: `id`, `unit_id`, `order`, `title`, `kind` (`regular` | `speak_up` | `review` | `checkpoint`), `estimated_minutes`, `xp_reward`, `content_version`.
+- **exercises**: `id`, `lesson_id`, `order`, `type` (ver metodología §6), `payload` (jsonb validado por el esquema de su tipo), `media` (jsonb: claves de audio en almacenamiento, marcas de tiempo por palabra).
+- **domain_packs**: `id` (ej. `it`), `title`, `subdomains` (jsonb), `scenarios` (jsonb), `vocabulary` (jsonb).
+
+## learning
+
+- **lesson_progress** [learning]: `user_id`, `lesson_id`, `status` (`available` | `in_progress` | `completed`), `best_score`, `current_exercise_index`, `started_at`, `completed_at`. PK `(user_id, lesson_id)`.
+- **exercise_attempts** [learning]: `id`, `user_id`, `exercise_id`, `client_attempt_id` (único por usuario → idempotencia), `answer` (jsonb), `recording_id` (nullable), `score` (0–1), `feedback` (jsonb), `speaking_seconds`, `listening_seconds`.
+- **stage_progress** [learning]: `user_id`, `stage_id`, `speaking_seconds`, `listening_seconds`, `checkpoint_passed_at`.
+
+## speech
+
+- **recordings** [speech]: `id`, `user_id`, `kind` (`attempt` | `free_talk` | `placement` | `tutor`), `storage_key`, `mime_type`, `duration_seconds`, `upload_status` (`uploading` | `uploaded` | `failed`), `multipart_upload_id`, `retain_until`.
+- **transcripts** [speech]: `id`, `recording_id`, `provider`, `text`, `words` (jsonb: `[{w, start, end, confidence}]`), `language`, `status`.
+
+## feedback
+
+- **session_reports** [feedback]: `id`, `user_id`, `recording_id`, `topic`, `metrics` (jsonb: wpm, pausas, muletillas, mtld…), `rubric` (jsonb, 0–5 por criterio), `corrections` (jsonb), `vocabulary_upgrades` (jsonb), `focus_points` (jsonb), `llm_model`, `status`.
+- **mistakes** [feedback]: `id`, `user_id`, `source` (`attempt` | `report`), `source_id`, `category` (`grammar` | `vocabulary` | `pronunciation` | `fluency`), `pattern` (ej. `present_perfect_for_vs_since`), `original`, `corrected`, `explanation`, `srs_state` (jsonb FSRS), `due_at`.
+
+## gamification
+
+- **daily_activity** [gamification]: `user_id`, `local_date`, `speaking_seconds`, `listening_seconds`, `xp`, `lessons_completed`, `goal_met`. PK `(user_id, local_date)`.
+- **streaks** [gamification]: `user_id` (PK), `current_length`, `longest_length`, `last_active_date`, `freezes_available`.
+- **xp_ledger** [gamification]: `id`, `user_id`, `amount`, `reason`, `source_id`. El total se suma desde aquí (nunca un contador suelto sin historia).
+- **achievements** / **user_achievements** [gamification].
+
+## tutor
+
+- **tutor_conversations** [tutor]: `id`, `user_id`, `context` (jsonb: lección/ejercicio/reporte de origen).
+- **tutor_messages** [tutor]: `id`, `conversation_id`, `role` (`user` | `assistant`), `content`, `input_tokens`, `output_tokens`.
+
+## Índices importantes
+
+- `exercise_attempts (user_id, client_attempt_id)` único.
+- `mistakes (user_id, due_at)` para el repaso.
+- `daily_activity (user_id, local_date desc)` para el streak.
+- `lesson_progress (user_id, status)` para el mapa.

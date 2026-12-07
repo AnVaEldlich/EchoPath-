@@ -1,0 +1,15 @@
+---
+description: Seguridad y privacidad (auth, audio, secretos)
+alwaysApply: true
+---
+
+# Seguridad y privacidad
+
+- Secretos solo en `.env` (nunca en el repo). `.env.example` con valores de ejemplo.
+- Contraseñas con argon2. JWT de acceso corto (15 min) y refresh rotativo en cookies `httpOnly`, `Secure`, `SameSite=Lax`.
+- Toda consulta filtra por `user_id` del usuario autenticado. Nunca confiar en un `user_id` del cuerpo de la petición.
+- URLs prefirmadas con expiración corta (≤ 15 min) y claves de objeto con prefijo `users/<user_id>/`.
+- Audio de voz es dato personal: retención configurable (`AUDIO_RETENTION_DAYS`), borrado al eliminar la cuenta.
+- Límites de uso (rate limit) en login, tutor y Free Talk.
+- CORS solo para el origen del frontend.
+- No loguear transcripciones completas, audio, contraseñas ni tokens.

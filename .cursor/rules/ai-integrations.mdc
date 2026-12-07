@@ -1,0 +1,20 @@
+---
+description: Uso de Claude, STT, TTS y prompts
+globs: "apps/api/src/echopath/integrations/**,apps/api/src/echopath/modules/**/prompts/**,apps/api/src/echopath/modules/{feedback,tutor}/**"
+alwaysApply: false
+---
+
+# IA y proveedores
+
+Ver `docs/decisions/0003-speech-pipeline.md` y `0004-ai-tutor.md`.
+
+- Solo `integrations/llm/claude.py` importa `anthropic`. Los módulos usan el puerto `LanguageModel`.
+- Modelo desde configuración (`LLM_MODEL_*`, por defecto `claude-opus-5-5`). Nunca un nombre de modelo literal en un módulo.
+- Respuestas que se guardan o se muestran como estructura → salida estructurada (`output_config.format`) con un schema Pydantic. Nada de parsear texto libre con regex.
+- Revisar `stop_reason` antes de leer el contenido; manejar `refusal` y `max_tokens`.
+- Respuestas largas o del tutor → streaming. Errores del SDK con sus clases tipadas, de la más específica a la más general.
+- Prompts en archivos versionados `modules/<m>/prompts/<nombre>.md`. Parte estable primero (para prompt caching), datos variables al final.
+- El texto del usuario o la transcripción entra como contenido del usuario, delimitado; nunca dentro del prompt de sistema.
+- Registrar tokens de entrada/salida y el modelo de cada llamada.
+- En pruebas, usar adaptadores falsos (`FakeLanguageModel`, `FakeSpeechToText`). CI nunca llama a proveedores reales.
+- STT: pedir palabras con tiempos y confianza; no pedir que "limpie" muletillas.

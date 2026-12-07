@@ -1,0 +1,27 @@
+---
+description: Reglas del frontend Next.js (estructura, estado, datos)
+globs: "apps/web/**/*.{ts,tsx,css}"
+alwaysApply: false
+---
+
+# Frontend (apps/web)
+
+Next.js 15 App Router, React 19, TypeScript estricto, Tailwind v4, shadcn/ui, Motion, TanStack Query, Zustand.
+
+- Rutas en `src/app/` por grupos: `(marketing)`, `(auth)`, `(onboarding)`, `(app)`. Las páginas son delgadas: componen componentes de `features/`.
+- Código de un dominio en `src/features/<módulo>/{components,hooks,api,store}`. Compartido entre dominios en `src/components/shared/`. Primitivas shadcn en `src/components/ui/`.
+- Datos del servidor solo con TanStack Query, mediante hooks en `features/<m>/api/` que usan el cliente de `packages/api-client`. Ningún componente llama `fetch` directo.
+- Zustand solo para estado de UI que vive en el cliente (reproductor de lecciones, grabador). Nunca copiar datos del servidor a Zustand.
+- Server Components por defecto; `"use client"` solo donde hay interacción, audio o animación.
+- Ejercicios: un directorio por tipo en `features/lesson-player/exercises/<tipo>/` registrado en `registry.ts`. El reproductor no conoce tipos concretos.
+- Audio: usar los hooks de `lib/audio/` (`useRecorder`, `usePlayer`). No instanciar `MediaRecorder` en un componente.
+- Formularios con React Hook Form + Zod.
+- Sin `any`. Sin `// @ts-ignore` salvo con comentario que explique por qué.
+- Textos de la interfaz en inglés (inmersión). Explicaciones en el idioma elegido por el usuario.
+
+```tsx
+// Mal
+const res = await fetch("/api/v1/learning/path");
+// Bien
+const { data: path } = useLearningPath(); // features/learning/api/use-learning-path.ts
+```

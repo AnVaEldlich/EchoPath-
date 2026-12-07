@@ -1,0 +1,29 @@
+---
+description: Reglas del backend FastAPI (capas, async, errores, migraciones)
+globs: "apps/api/**/*.py"
+alwaysApply: false
+---
+
+# Backend (apps/api)
+
+Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic, arq. Dependencias con `uv`.
+
+- Capas: `router.py → service.py → repository.py → models.py`. Nada se salta capas.
+- `router.py` delgado: valida con schemas, inyecta dependencias (`Depends`), llama a un método del servicio y devuelve un schema. Sin SQL ni lógica.
+- `service.py` contiene los casos de uso. Recibe la sesión de DB y los puertos por parámetro (fácil de probar).
+- `schemas.py` (DTOs de la API) separados de `models.py` (ORM). Nunca devolver un modelo ORM directamente.
+- Todo I/O es `async`. Código CPU (faster-whisper, métricas pesadas) va en el worker y en `asyncio.to_thread`.
+- Errores de negocio: lanzar `AppError(code="lesson_locked", status=400)`; el manejador global los convierte al formato `{ "error": {...} }`.
+- Operaciones que el cliente puede reintentar (intentos, completar lección) son idempotentes (`client_attempt_id`).
+- Esquema de BD solo por migraciones Alembic (`alembic revision --autogenerate` + revisión manual). Migraciones aditivas; no borrar columnas en la misma versión que deja de usarlas.
+- Fechas en UTC (`timestamptz`). La fecha local del usuario se calcula con su `timezone` solo en `gamification`.
+- Configuración solo con `core/config.py` (pydantic-settings). No leer `os.environ` en otro lugar.
+- Rutas bajo `/api/v1/<módulo>`. Cada endpoint con `response_model`, `summary` y `tags` (alimentan el OpenAPI y el cliente TS).
+- Logs JSON estructurados con `user_id` y `request_id`; nunca loguear audio, contraseñas ni tokens.
+
+```python
+# modules/learning/router.py
+@router.post("/attempts", response_model=AttemptResult, summary="Record an exercise attempt")
+async def record_attempt(body: AttemptIn, user: CurrentUser, svc: LearningServiceDep) -> AttemptResult:
+    return await svc.record_attempt(user.id, body)
+```
