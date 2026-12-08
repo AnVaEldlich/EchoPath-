@@ -1,0 +1,14 @@
+{
+  "name": "@echopath/api",
+  "private": true,
+  "description": "Turborepo bridge for the Python API (managed with uv).",
+  "scripts": {
+    "dev": "uv run fastapi dev src/echopath/main.py --port 8000",
+    "worker": "uv run arq echopath.worker.WorkerSettings --watch src",
+    "migrate": "uv run alembic upgrade head",
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "typecheck": "uv run mypy",
+    "test": "uv run pytest",
+    "openapi": "uv run echopath openapi --output ../../packages/api-client/openapi.json"
+  }
+}

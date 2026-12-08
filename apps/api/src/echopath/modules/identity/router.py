@@ -1,0 +1,106 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Cookie, Request, Response, status
+from fastapi.responses import JSONResponse
+
+from echopath.core.config import get_settings
+from echopath.core.errors import AppError, error_response
+from echopath.modules.identity.dependencies import (
+    ACCESS_COOKIE,
+    REFRESH_COOKIE,
+    SESSION_MARKER_COOKIE,
+    CurrentUser,
+    IdentityServiceDep,
+)
+from echopath.modules.identity.schemas import LoginIn, RegisterIn, SessionOut, UserOut
+from echopath.modules.identity.service import AuthResult
+
+router = APIRouter(tags=["identity"])
+
+REFRESH_COOKIE_PATH = "/api/v1/auth"
+RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE)]
+
+
+def _start_session(response: Response, result: AuthResult) -> SessionOut:
+    settings = get_settings()
+    response.set_cookie(
+        ACCESS_COOKIE,
+        result.tokens.access,
+        max_age=settings.access_token_minutes * 60,
+        path="/",
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+    )
+    response.set_cookie(
+        REFRESH_COOKIE,
+        result.tokens.refresh,
+        max_age=settings.refresh_token_days * 24 * 3600,
+        path=REFRESH_COOKIE_PATH,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+    )
+    response.set_cookie(
+        SESSION_MARKER_COOKIE,
+        "1",
+        max_age=settings.refresh_token_days * 24 * 3600,
+        path="/",
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+    )
+    return SessionOut(user=UserOut.model_validate(result.user))
+
+
+def _end_session(response: Response) -> None:
+    response.delete_cookie(ACCESS_COOKIE, path="/")
+    response.delete_cookie(REFRESH_COOKIE, path=REFRESH_COOKIE_PATH)
+    response.delete_cookie(SESSION_MARKER_COOKIE, path="/")
+
+
+@router.post(
+    "/auth/register",
+    response_model=SessionOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create an account and start a session",
+)
+async def register(body: RegisterIn, response: Response, service: IdentityServiceDep) -> SessionOut:
+    return _start_session(response, await service.register(body))
+
+
+@router.post("/auth/login", response_model=SessionOut, summary="Sign in")
+async def login(
+    body: LoginIn, request: Request, response: Response, service: IdentityServiceDep
+) -> SessionOut:
+    client_ip = request.client.host if request.client else "unknown"
+    return _start_session(response, await service.login(body, client_ip))
+
+
+@router.post("/auth/refresh", response_model=SessionOut, summary="Rotate the session tokens")
+async def refresh(
+    response: Response, service: IdentityServiceDep, refresh_token: RefreshCookie = None
+) -> SessionOut | JSONResponse:
+    try:
+        result = await service.refresh(refresh_token)
+    except AppError as exc:
+        # Clear the dead cookies so the browser stops presenting them.
+        failed = error_response(exc.status_code, exc.code, exc.message, exc.details)
+        _end_session(failed)
+        return failed
+    return _start_session(response, result)
+
+
+@router.post(
+    "/auth/logout", status_code=status.HTTP_204_NO_CONTENT, summary="End the current session"
+)
+async def logout(
+    response: Response, service: IdentityServiceDep, refresh_token: RefreshCookie = None
+) -> None:
+    await service.logout(refresh_token)
+    _end_session(response)
+
+
+@router.get("/me", response_model=UserOut, summary="The signed-in user")
+async def me(user: CurrentUser) -> UserOut:
+    return user

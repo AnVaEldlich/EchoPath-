@@ -38,25 +38,25 @@ Adultos hispanohablantes en B1/B2 con una meta profesional concreta (IT al inici
 
 Detalle y alternativas descartadas en [ADR 0001](decisions/0001-stack.md).
 
-| Capa | Tecnología |
-|---|---|
-| Frontend | **Next.js 15 (App Router) + React 19 + TypeScript estricto** |
-| UI | **Tailwind CSS v4 + shadcn/ui (Radix)**, **Motion** (animaciones), **Lottie** (celebraciones), **lucide-react** (íconos) |
-| Estado | **TanStack Query** (estado del servidor) + **Zustand** (estado local del reproductor de lecciones) |
-| Formularios | React Hook Form + Zod |
-| Audio en navegador | MediaRecorder (Opus/WebM), **wavesurfer.js** (ondas y comparación en shadowing), IndexedDB (buffer de grabaciones largas) |
-| Backend | **Python 3.12 + FastAPI**, Pydantic v2, **SQLAlchemy 2 (async) + Alembic** |
-| Base de datos | **PostgreSQL 16** |
-| Cola / caché | **Redis 7 + arq** (jobs asíncronos y cron) |
-| Archivos de audio | Almacenamiento S3: **MinIO** en local, **Cloudflare R2** en producción |
-| Speech-to-text | Puerto `SpeechToText`: **faster-whisper** (local/MVP) y **Deepgram** (producción) |
-| Text-to-speech | **Azure Neural TTS** (voces y acentos variados + marcas de tiempo por palabra para el shadowing tipo karaoke) |
-| Pronunciación | **Azure Pronunciation Assessment** (fase 5) |
-| LLM (feedback y tutor) | **Claude (`claude-opus-5-5`) con el SDK oficial `anthropic`** |
-| Monorepo | **pnpm workspaces + Turborepo** (JS) y **uv** (Python) |
-| Pruebas | Vitest + Testing Library + Playwright (web); pytest + httpx (api) |
-| Despliegue | Vercel (web) + Render (api, worker, Postgres, Redis) + Cloudflare R2 |
-| Observabilidad | Sentry (web y api), logs JSON estructurados |
+| Capa                   | Tecnología                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Frontend               | **Next.js 16 (App Router) + React 19 + TypeScript estricto**                                                              |
+| UI                     | **Tailwind CSS v4 + shadcn/ui (Radix)**, **Motion** (animaciones), **Lottie** (celebraciones), **lucide-react** (íconos)  |
+| Estado                 | **TanStack Query** (estado del servidor) + **Zustand** (estado local del reproductor de lecciones)                        |
+| Formularios            | React Hook Form + Zod                                                                                                     |
+| Audio en navegador     | MediaRecorder (Opus/WebM), **wavesurfer.js** (ondas y comparación en shadowing), IndexedDB (buffer de grabaciones largas) |
+| Backend                | **Python 3.12 + FastAPI**, Pydantic v2, **SQLAlchemy 2 (async) + Alembic**                                                |
+| Base de datos          | **PostgreSQL 16**                                                                                                         |
+| Cola / caché           | **Redis 7 + arq** (jobs asíncronos y cron)                                                                                |
+| Archivos de audio      | Almacenamiento S3: **SeaweedFS** en local, **Cloudflare R2** en producción                                                |
+| Speech-to-text         | Puerto `SpeechToText`: **faster-whisper** (local/MVP) y **Deepgram** (producción)                                         |
+| Text-to-speech         | **Azure Neural TTS** (voces y acentos variados + marcas de tiempo por palabra para el shadowing tipo karaoke)             |
+| Pronunciación          | **Azure Pronunciation Assessment** (fase 5)                                                                               |
+| LLM (feedback y tutor) | **Claude (**`claude-opus-5-5`**) con el SDK oficial** `anthropic`                                                         |
+| Monorepo               | **pnpm workspaces + Turborepo** (JS) y **uv** (Python)                                                                    |
+| Pruebas                | Vitest + Testing Library + Playwright (web); pytest + httpx (api)                                                         |
+| Despliegue             | Vercel (web) + Render (api, worker, Postgres, Redis) + Cloudflare R2                                                      |
+| Observabilidad         | Sentry (web y api), logs JSON estructurados                                                                               |
 
 ---
 
@@ -64,21 +64,21 @@ Detalle y alternativas descartadas en [ADR 0001](decisions/0001-stack.md).
 
 Cada fase termina con algo usable. Estimaciones pensadas para una persona a medio tiempo.
 
-### Fase 0 — Fundaciones (1–2 semanas)
+### Fase 0 — Fundaciones (1–2 semanas) ✅
 
 **Objetivo:** el repo corre de punta a punta en local con un solo comando y CI verde.
 
-- [ ] Instalar `uv` y activar `pnpm` con `corepack enable`.
-- [ ] `apps/api`: proyecto FastAPI con la estructura de [architecture.md](architecture.md#4-backend-appsapi), `GET /health`, configuración con `pydantic-settings`, logging JSON.
-- [ ] Alembic con la primera migración (`users`).
-- [ ] `apps/web`: Next.js con Tailwind v4, shadcn/ui, tokens de diseño, layout base y página `/health` que llama al API.
-- [ ] `packages/api-client`: generación de tipos desde el OpenAPI de FastAPI (`openapi-typescript` + `openapi-fetch`).
-- [ ] `infra/docker-compose.yml` (Postgres, Redis, MinIO) funcionando.
-- [ ] Turborepo: `pnpm dev` levanta web + api + worker.
-- [ ] CI en GitHub Actions: lint, typecheck y pruebas de web y api; verificación de que el cliente generado esté al día.
-- [ ] Autenticación: registro/login con email + contraseña (argon2), JWT de acceso (15 min) y refresh rotativo en cookies `httpOnly`. Google OAuth queda para fase 6.
+- [x] Instalar `uv` y `pnpm` (ver [development.md](development.md)).
+- [x] `apps/api`: proyecto FastAPI con la estructura de [architecture.md](architecture.md#4-backend-appsapi), `GET /health`, configuración con `pydantic-settings`, logging JSON con `request_id`.
+- [x] Alembic con la primera migración (`users`, `refresh_tokens`).
+- [x] `apps/web`: Next.js 16 con Tailwind v4, shadcn/ui, tokens de marca, landing y página `/health` que consulta el API.
+- [x] `packages/api-client`: tipos generados desde el OpenAPI de FastAPI (`openapi-typescript` + `openapi-fetch`) con renovación automática de la sesión.
+- [x] `infra/docker-compose.yml` (Postgres, Redis, SeaweedFS) funcionando.
+- [x] Turborepo: `pnpm dev` levanta web + api + worker.
+- [x] CI en GitHub Actions: lint, typecheck, pruebas y build de web y api; migraciones contra los modelos; verificación de que el cliente generado esté al día.
+- [x] Autenticación: registro/login con email + contraseña (argon2), JWT de acceso (15 min) y refresh rotativo con detección de reuso, en cookies `httpOnly`; límite de intentos fallidos de login. Google OAuth queda para la fase 6.
 
-**Hecho cuando:** un usuario se registra, inicia sesión y ve una pantalla vacía de "Path" autenticada; CI verde.
+**Hecho cuando:** un usuario se registra, inicia sesión y ve una pantalla vacía de "Path" autenticada; CI verde. Verificado en el navegador (escritorio y móvil) el 2026-12-07; la CI corre al subir la rama.
 
 ### Fase 1 — MVP del camino (3–4 semanas)
 

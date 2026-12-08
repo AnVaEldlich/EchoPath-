@@ -2,7 +2,7 @@
 
 **Habla inglés todos los días hasta llegar a C1.** Un e-learning 100 % enfocado en *speaking* y *listening* para personas en nivel **B1–B2**, con un camino de etapas al estilo Duolingo/Brilliant, ejercicios de shadowing y más técnicas, sesiones de "Free Talk" de 15/30 minutos con transcripción y corrección por IA, streak diario y un mini tutor ("Echo") para resolver dudas al instante. El contenido se adapta al área profesional del usuario (IT primero).
 
-> Estado: **Fase 0 — Fundaciones** (arquitectura y reglas listas; código por empezar).
+> Estado: **Fase 0 completa** (API con autenticación, web con landing, acceso y camino vacío, CI). Siguiente: **Fase 1 — MVP del camino**.
 
 ## Documentación
 
@@ -18,7 +18,7 @@
 
 ## Stack
 
-Next.js 15 · React 19 · TypeScript · Tailwind v4 · shadcn/ui · Motion · TanStack Query — FastAPI · Python 3.12 · SQLAlchemy 2 · PostgreSQL 16 · Redis + arq — Claude (`claude-opus-5-5`) · faster-whisper / Deepgram · Azure Speech — pnpm + Turborepo + uv.
+Next.js 16 · React 19 · TypeScript · Tailwind v4 · shadcn/ui · Motion · TanStack Query — FastAPI · Python 3.12 · SQLAlchemy 2 · PostgreSQL 16 · Redis + arq — Claude (`claude-opus-5-5`) · faster-whisper / Deepgram · Azure Speech — pnpm + Turborepo + uv.
 
 ## Estructura
 
@@ -31,16 +31,16 @@ infra/              docker-compose de desarrollo
 docs/               Plan, arquitectura y ADRs
 ```
 
-## Requisitos de desarrollo
+## Arrancar en local
 
-- Node.js 22+ con `corepack enable` (pnpm)
-- Python 3.12+ y [uv](https://docs.astral.sh/uv/)
-- Docker Desktop
+Requisitos: Node.js 22+, pnpm, Python 3.12+, [uv](https://docs.astral.sh/uv/) y Docker Desktop. Guía completa en [docs/development.md](docs/development.md).
 
 ```bash
 cp .env.example .env
-docker compose -f infra/docker-compose.yml up -d
-# A partir de la Fase 0:
 pnpm install
-pnpm dev
+pnpm infra:up       # Postgres, Redis y SeaweedFS
+pnpm db:migrate
+pnpm dev            # web :3000, API :8000 y worker
 ```
+
+Abre http://localhost:3000. Documentación interactiva del API: http://localhost:8000/api/v1/docs.

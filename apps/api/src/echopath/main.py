@@ -1,0 +1,62 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
+
+from echopath import __version__
+from echopath.core.config import get_settings
+from echopath.core.db import engine
+from echopath.core.errors import register_error_handlers
+from echopath.core.health import router as health_router
+from echopath.core.logging import configure_logging, request_context_middleware
+from echopath.core.redis import redis_client
+from echopath.modules.identity.router import router as identity_router
+
+API_PREFIX = "/api/v1"
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    configure_logging()
+    yield
+    await engine.dispose()
+    await redis_client.aclose()
+
+
+def _operation_id(route: APIRoute) -> str:
+    """Stable, readable operation ids for the generated TypeScript client."""
+    tag = route.tags[0] if route.tags else "default"
+    return f"{tag}_{route.name}"
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title="EchoPath API",
+        version=__version__,
+        openapi_url=f"{API_PREFIX}/openapi.json",
+        docs_url=f"{API_PREFIX}/docs",
+        redoc_url=None,
+        lifespan=lifespan,
+        generate_unique_id_function=_operation_id,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.web_origin],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    app.middleware("http")(request_context_middleware)
+    register_error_handlers(app)
+
+    api = APIRouter(prefix=API_PREFIX)
+    api.include_router(health_router)
+    api.include_router(identity_router)
+    app.include_router(api)
+    return app
+
+
+app = create_app()

@@ -9,7 +9,7 @@ EchoPath necesita: una interfaz muy animada y táctil al estilo Duolingo/Brillia
 
 ## Decisión
 
-### Frontend: Next.js 15 + React 19 + TypeScript
+### Frontend: Next.js 16 + React 19 + TypeScript
 
 - **Next.js (App Router)**: rutas por carpetas, layouts anidados (barra de streak/XP persistente), renderizado en el servidor para la landing y despliegue trivial en Vercel.
 - **Tailwind CSS v4 + shadcn/ui**: componentes accesibles (Radix) que se copian al repo y se adaptan; sin pelear con una librería cerrada para lograr el estilo "juego".
@@ -41,7 +41,12 @@ EchoPath necesita: una interfaz muy animada y táctil al estilo Duolingo/Brillia
 | React Native / Expo | La web cubre el MVP; el grabador y el reproductor se diseñan para poder portarse luego. Se reevalúa tras la fase 6. |
 | Celery | Más maduro, pero síncrono; arq encaja mejor con SQLAlchemy async. Si arq queda corto se cambia detrás de `worker.py`. |
 
+## Actualización (2026-12-07, Fase 0)
+
+- Se usa **Next.js 16.5**, la versión estable al crear el proyecto. Cambios frente a la 15 que afectan al código: `middleware` ahora se llama `proxy`, `cacheComponents` viene activado y la documentación de la versión instalada está en `apps/web/node_modules/next/dist/docs/`.
+- shadcn/ui 4 (preset Nova sobre Radix) usa el paquete `cn` (de shadcn) en lugar de `clsx` + `tailwind-merge`.
+
 ## Consecuencias
 
 - Dos lenguajes (TS y Python): se compensa con tipos generados desde OpenAPI y un monorepo (ADR 0002).
-- Hay que instalar `uv` y activar `pnpm` (`corepack enable`).
+- Hay que instalar `uv` y `pnpm` (ver `docs/development.md`).

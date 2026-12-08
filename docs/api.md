@@ -1,6 +1,6 @@
 # Contratos de la API — EchoPath
 
-Base: `/api/v1`. JSON en `snake_case`. Autenticación por cookies `httpOnly` (`ep_access`, `ep_refresh`). La fuente de verdad es el OpenAPI que genera FastAPI (`/api/v1/openapi.json`); esta tabla es el mapa de alto nivel por fase.
+Base: `/api/v1`. JSON en `snake_case`. Autenticación por cookies `httpOnly`: `ep_access` (JWT, 15 min), `ep_refresh` (rotativo, solo en `/api/v1/auth`) y `ep_session` (marcador para el proxy de la web). También se acepta `Authorization: Bearer <access>` para clientes que no son navegador. La fuente de verdad es el OpenAPI que genera FastAPI (`/api/v1/openapi.json`); esta tabla es el mapa de alto nivel por fase.
 
 ## Errores
 

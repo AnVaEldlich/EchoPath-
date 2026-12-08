@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "echopath-dev",
+      "credentials": [{ "accessKey": "echopath", "secretKey": "echopath-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
