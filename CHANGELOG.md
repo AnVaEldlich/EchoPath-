@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Fase 1: camino y reproductor (E05/E06).**
+- Mapa del camino en `/learn`: etapas, unidades y lecciones con estados bloqueada / disponible / en curso / completada, horas de la etapa y botón para seguir. Las etapas del tramo C2 aparecen como "próximamente".
+- Reproductor en `/lesson/[id]`: un ejercicio por pantalla, barra de progreso, calificación en el servidor, panel verde o ámbar y resumen final. Retoma a mitad de lección.
+- Los 5 ejercicios de la Fase 1 (`listen_and_repeat`, `shadowing` con resaltado palabra por palabra, `dictation`, `listen_and_answer`, `speak_prompt`) con sus evaluadores. Hooks `usePlayer` y `useRecorder` en `lib/audio/`.
+- Módulo `learning`: tablas `lesson_progress`, `exercise_attempts` y `stage_progress`; `GET /learning/path`, `GET /learning/lessons/{id}`, `POST /learning/attempts` (idempotente) y `POST /learning/lessons/{id}/complete`. Publica `ExerciseAttempted` y `LessonCompleted` para la gamificación.
+- Audio del MVP con la voz del navegador y grabación local ([ADR 0008](docs/decisions/0008-audio-del-mvp.md)).
+- Unidad "Your daily stand-up" de la Etapa 1 completa: 6 lecciones.
 - **Fase 1, primera parte.**
 - Currículo como código ([ADR 0007](docs/decisions/0007-carga-del-curriculo.md)): esquemas Pydantic de dominios, etapas, unidades, lecciones y de los 5 tipos de ejercicio de la Fase 1; `echopath content validate | sync | stats` (`pnpm content:sync`, `pnpm content:stats`); tablas `domain_packs`, `stages`, `units`, `lessons`, `exercises` con archivado en lugar de borrado. La CI valida `content/`.
 - Onboarding (`/onboarding`): área y rol, meta C1 o C2, meta diaria con los meses estimados hasta la meta, idioma de las explicaciones y objetivo opcional. Tabla `learner_profiles`; `GET /onboarding/options`, `GET`/`PUT`/`PATCH /onboarding/profile`. Las cuentas nuevas van al onboarding, y el camino redirige allí mientras no haya perfil.

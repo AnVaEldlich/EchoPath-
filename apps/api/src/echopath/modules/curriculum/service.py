@@ -9,7 +9,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from echopath.modules.curriculum import repository
 from echopath.modules.curriculum.content_schema import Curriculum, LessonFile, exercise_id
 from echopath.modules.curriculum.models import DomainPack, Exercise, Lesson, Stage, Unit
-from echopath.modules.curriculum.schemas import DomainOut, TargetLevel
+from echopath.modules.curriculum.schemas import (
+    DomainOut,
+    ExerciseData,
+    LessonDetail,
+    LessonSummary,
+    StageSummary,
+    TargetLevel,
+    UnitSummary,
+)
 
 
 @dataclass(slots=True)
@@ -23,6 +31,17 @@ class SyncReport:
             f"{name:<13} {total:>5} in content  {new:>4} new  {archived:>4} archived"
             for name, (total, new, archived) in self.tables.items()
         )
+
+
+def _exercise_data(exercise: Exercise) -> ExerciseData:
+    return ExerciseData(
+        id=exercise.id,
+        lesson_id=exercise.lesson_id,
+        position=exercise.position,
+        type=exercise.type,
+        payload=exercise.payload,
+        media=exercise.media or {},
+    )
 
 
 def content_version(lesson: LessonFile) -> str:
@@ -121,6 +140,60 @@ class CurriculumService:
     async def get_domain(self, domain_id: str) -> DomainOut | None:
         domain = await repository.get_domain(self._session, domain_id)
         return DomainOut.model_validate(domain) if domain else None
+
+    async def path(self, domain_id: str) -> list[StageSummary]:
+        """Every stage in order, with the units of `domain_id` (or of every domain)."""
+        lessons_by_unit: dict[str, list[LessonSummary]] = {}
+        for lesson in await repository.list_lessons(self._session):
+            lessons_by_unit.setdefault(lesson.unit_id, []).append(
+                LessonSummary.model_validate(lesson)
+            )
+        units_by_stage: dict[str, list[UnitSummary]] = {}
+        for unit in await repository.list_units(self._session):
+            if unit.domain_id not in (None, domain_id):
+                continue
+            units_by_stage.setdefault(unit.stage_id, []).append(
+                UnitSummary(
+                    id=unit.id,
+                    stage_id=unit.stage_id,
+                    position=unit.position,
+                    title=unit.title,
+                    lessons=lessons_by_unit.get(unit.id, []),
+                )
+            )
+        return [
+            StageSummary(
+                id=stage.id,
+                position=stage.position,
+                track=stage.track,
+                level=stage.level,
+                title=stage.title,
+                target_hours=stage.target_hours,
+                units=units_by_stage.get(stage.id, []),
+            )
+            for stage in await repository.list_stages(self._session)
+        ]
+
+    async def get_lesson(self, lesson_id: str) -> LessonDetail | None:
+        lesson = await repository.get_lesson(self._session, lesson_id)
+        if lesson is None:
+            return None
+        unit = await repository.get_unit(self._session, lesson.unit_id)
+        stage = await repository.get_stage(self._session, unit.stage_id) if unit else None
+        if unit is None or stage is None:
+            return None
+        exercises = await repository.list_exercises(self._session, lesson.id)
+        return LessonDetail(
+            **LessonSummary.model_validate(lesson).model_dump(),
+            unit_title=unit.title,
+            stage_id=stage.id,
+            stage_title=stage.title,
+            exercises=[_exercise_data(exercise) for exercise in exercises],
+        )
+
+    async def get_exercise(self, exercise_id: str) -> ExerciseData | None:
+        exercise = await repository.get_exercise(self._session, exercise_id)
+        return _exercise_data(exercise) if exercise else None
 
     async def hours_to_target(self) -> dict[TargetLevel, int]:
         """Practice hours from Stage 1 to the end of each track."""

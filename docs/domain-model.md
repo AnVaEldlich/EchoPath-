@@ -24,8 +24,10 @@ Solo las escribe `echopath content sync` ([ADR 0007](decisions/0007-carga-del-cu
 
 ## learning
 
-- **lesson_progress** [learning]: `user_id`, `lesson_id`, `status` (`available` | `in_progress` | `completed`), `best_score`, `current_exercise_index`, `started_at`, `completed_at`. PK `(user_id, lesson_id)`.
-- **exercise_attempts** [learning]: `id`, `user_id`, `exercise_id`, `client_attempt_id` (único por usuario → idempotencia), `answer` (jsonb), `recording_id` (nullable), `score` (0–1), `feedback` (jsonb), `speaking_seconds`, `listening_seconds`.
+- **lesson_progress** [learning]: `user_id`, `lesson_id`, `status` (`in_progress` | `completed`), `current_exercise_index`, `best_score`, `last_score`, `times_completed`, `started_at`, `first_completed_at`, `last_completed_at`. PK `(user_id, lesson_id)`.
+  - Sin fila, la lección está bloqueada o disponible: el API lo calcula (una lección abre cuando la anterior está completada).
+  - Los intentos posteriores a `last_completed_at` forman una nueva pasada (repetir la lección).
+- **exercise_attempts** [learning]: `id`, `user_id`, `exercise_id`, `lesson_id`, `client_attempt_id` (único por usuario → idempotencia), `answer` (jsonb), `score` (0–1), `correct`, `feedback` (jsonb), `speaking_seconds`, `listening_seconds` (acotados por ejercicio en el API). `recording_id` llega con E08.
 - **stage_progress** [learning]: `user_id`, `stage_id`, `speaking_seconds`, `listening_seconds`, `checkpoint_passed_at`.
 
 ## speech
@@ -55,4 +57,4 @@ Solo las escribe `echopath content sync` ([ADR 0007](decisions/0007-carga-del-cu
 - `exercise_attempts (user_id, client_attempt_id)` único.
 - `mistakes (user_id, due_at)` para el repaso.
 - `daily_activity (user_id, local_date desc)` para el streak.
-- `lesson_progress (user_id, status)` para el mapa.
+- `lesson_progress` por su PK `(user_id, lesson_id)` para el mapa.

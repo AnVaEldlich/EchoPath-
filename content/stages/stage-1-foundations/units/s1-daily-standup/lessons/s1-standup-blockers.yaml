@@ -1,0 +1,44 @@
+id: s1-standup-blockers
+order: 3
+title: Talking about blockers
+kind: regular
+estimated_minutes: 7
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          I'm a bit blocked on the payment integration. I'm still waiting for the sandbox
+          credentials from the provider, so I'll pick up the logging ticket in the meantime.
+        voice: en-GB-RyanNeural
+      question: Why is the speaker blocked?
+      options:
+        - The logging ticket is too big
+        - They don't have the sandbox credentials yet
+        - The payment integration is finished
+      answer_index: 1
+
+  - type: shadowing
+    payload:
+      audio:
+        text: I'm still waiting for the credentials, so I'll pick up another ticket in the meantime.
+        voice: en-GB-RyanNeural
+      modes: [with_text, without_text]
+      speeds: [0.75, 1.0]
+
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Could someone help me with the database migration after the stand-up?
+        voice: en-US-EmmaNeural
+
+  - type: speak_prompt
+    payload:
+      prompt: You are blocked by another team. Explain what you are waiting for and what you'll do meanwhile.
+      min_seconds: 20
+      max_seconds: 60
+      target_language:
+        - "I'm blocked on ..."
+        - "I'm still waiting for ..."
+        - "In the meantime, I'll ..."

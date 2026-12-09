@@ -13,6 +13,7 @@ from echopath.core.health import router as health_router
 from echopath.core.logging import configure_logging, request_context_middleware
 from echopath.core.redis import redis_client
 from echopath.modules.identity.router import router as identity_router
+from echopath.modules.learning.router import router as learning_router
 from echopath.modules.onboarding.router import router as onboarding_router
 
 API_PREFIX = "/api/v1"
@@ -57,6 +58,7 @@ def create_app() -> FastAPI:
     api.include_router(health_router)
     api.include_router(identity_router)
     api.include_router(onboarding_router)
+    api.include_router(learning_router)
     app.include_router(api)
     return app
 

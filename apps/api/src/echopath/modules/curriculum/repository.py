@@ -62,6 +62,43 @@ async def get_domain(session: AsyncSession, domain_id: str) -> DomainPack | None
     return domain if domain is not None and domain.archived_at is None else None
 
 
+async def list_units(session: AsyncSession) -> Sequence[Unit]:
+    statement = select(Unit).where(Unit.archived_at.is_(None)).order_by(Unit.position)
+    return (await session.scalars(statement)).all()
+
+
+async def list_lessons(session: AsyncSession) -> Sequence[Lesson]:
+    statement = select(Lesson).where(Lesson.archived_at.is_(None)).order_by(Lesson.position)
+    return (await session.scalars(statement)).all()
+
+
+async def get_lesson(session: AsyncSession, lesson_id: str) -> Lesson | None:
+    lesson = await session.get(Lesson, lesson_id)
+    return lesson if lesson is not None and lesson.archived_at is None else None
+
+
+async def get_unit(session: AsyncSession, unit_id: str) -> Unit | None:
+    return await session.get(Unit, unit_id)
+
+
+async def get_stage(session: AsyncSession, stage_id: str) -> Stage | None:
+    return await session.get(Stage, stage_id)
+
+
+async def list_exercises(session: AsyncSession, lesson_id: str) -> Sequence[Exercise]:
+    statement = (
+        select(Exercise)
+        .where(Exercise.lesson_id == lesson_id, Exercise.archived_at.is_(None))
+        .order_by(Exercise.position)
+    )
+    return (await session.scalars(statement)).all()
+
+
+async def get_exercise(session: AsyncSession, exercise_id: str) -> Exercise | None:
+    exercise = await session.get(Exercise, exercise_id)
+    return exercise if exercise is not None and exercise.archived_at is None else None
+
+
 async def list_stages(session: AsyncSession) -> Sequence[Stage]:
     statement = select(Stage).where(Stage.archived_at.is_(None)).order_by(Stage.position)
     return (await session.scalars(statement)).all()

@@ -127,7 +127,11 @@ Cada fase termina con algo usable. Las estimaciones son para una persona a medio
 
 **Objetivo:** el ciclo diario básico: abrir la app → hacer una lección → ganar XP → mantener el streak.
 
-**Avance (2026-12-09):** listos E04 (currículo), E03 sin la prueba de ubicación, E02 y el cambio de contraseña. Siguen la prueba de ubicación, E05/E06 (camino y reproductor) y E07 (gamificación).
+**Avance (2026-12-09):**
+
+- Listos: E04 (currículo), E03 sin la prueba de ubicación, E02, el cambio de contraseña y E05/E06 (camino, reproductor y los 5 ejercicios).
+- El audio usa por ahora la voz del navegador, y la grabación no se sube hasta E08 ([ADR 0008](decisions/0008-audio-del-mvp.md)).
+- Siguen: E07 (gamificación), la prueba de ubicación y el resto del contenido de la Etapa 1 (6 de ~36 lecciones escritas).
 
 - [x] [E03] **Onboarding**: área profesional (IT en el MVP), subárea, **meta de nivel (C1 o C2)**, minutos diarios (10/20/30/45/60) con el tiempo estimado hasta la meta (fórmula de [sizing.md](sizing.md#1-tiempo-del-estudiante)), zona horaria e idioma de las explicaciones (EN/ES).
 - [ ] [E03] **Prueba de ubicación** (ver [learning-methodology.md](learning-methodology.md#2-prueba-de-ubicación)): bloque de listening + 2 respuestas habladas cortas. Resultado: B1, B1+, B2, B2+, C1 o "no admitido". Con C1, el usuario queda listo para el tramo C2, que se abre en la Fase 8; mientras tanto practica en la Etapa 5.
@@ -142,10 +146,11 @@ Cada fase termina con algo usable. Las estimaciones son para una persona a medio
     - Cambiar de área no borra horas ni etapa: las lecciones siguientes salen del nuevo pack.
 - [x] [E01] **Cambiar contraseña** (`POST /auth/change-password`): pide la contraseña actual y cierra las demás sesiones, pero mantiene la actual.
 - [x] [E04] **Contenido como código**: esquema YAML del currículo en `content/`, validado con Pydantic; `echopath content sync` lo carga en la base de datos y `echopath content stats` compara lo escrito contra las metas de [sizing.md](sizing.md#2-contenido-por-área).
-- [ ] [E05] **Mapa del camino** (estilo Duolingo): etapas → unidades → lecciones, con estados bloqueada / disponible / en curso / completada. Las etapas del tramo C2 se muestran como "próximamente" hasta la Fase 8.
-- [ ] [E05, E06] **Reproductor de lecciones** con registro de ejercicios y 5 tipos:
+- [x] [E05] **Mapa del camino** (estilo Duolingo): etapas → unidades → lecciones, con estados bloqueada / disponible / en curso / completada. Las etapas del tramo C2 se muestran como "próximamente" hasta la Fase 8.
+- [x] [E05, E06] **Reproductor de lecciones** con registro de ejercicios y 5 tipos:
   `listen_and_repeat`, `shadowing`, `dictation`, `listen_and_answer`, `speak_prompt` (respuesta hablada corta con transcripción).
-- [ ] [E05] **Guardado de progreso** por intento de ejercicio (idempotente y reanudable a mitad de lección).
+  - Los ejercicios hablados se califican por participación hasta que llegue la transcripción (E08).
+- [x] [E05] **Guardado de progreso** por intento de ejercicio (idempotente y reanudable a mitad de lección).
 - [ ] [E07] **Gamificación v1**: XP, meta diaria, **streak** con zona horaria del usuario y **streak freeze**.
 - [ ] [Contenido] Etapa 1 de IT, unidades 1–6 (≈ 36 lecciones, escritas a mano). La etapa completa necesita ~75 lecciones; el resto llega con la generación de la Fase 4.
 

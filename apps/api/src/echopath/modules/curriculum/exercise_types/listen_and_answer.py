@@ -14,6 +14,8 @@ class ListenAndAnswerPayload(PayloadModel):
     spoken and `expected_ideas` lists what a good answer mentions.
     """
 
+    HIDDEN_FIELDS = frozenset({"answer_index", "expected_ideas"})
+
     audio: AudioSpec
     question: str = Field(min_length=1, max_length=300)
     options: list[Option] | None = Field(default=None, min_length=2, max_length=6)

@@ -26,9 +26,9 @@ Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404
 | 1 | `POST /onboarding/placement` · `GET /onboarding/placement/{id}` | onboarding | Iniciar y consultar la prueba de ubicación. |
 | 1 | `POST /onboarding/placement/{id}/answers` | onboarding | Enviar respuesta (listening o grabación). |
 | 1 | `GET /learning/path` | learning | Mapa: etapas, unidades, lecciones con estado. |
-| 1 | `GET /learning/lessons/{id}` | learning | Lección con ejercicios y progreso actual. |
+| 1 | `GET /learning/lessons/{id}` | learning | Lección con ejercicios sin las respuestas y el punto donde retomar. 403 `lesson_locked`. |
 | 1 | `POST /learning/attempts` | learning | Registrar intento (idempotente con `client_attempt_id`). |
-| 1 | `POST /learning/lessons/{id}/complete` | learning | Cierra la lección; devuelve XP, streak y desbloqueos. |
+| 1 | `POST /learning/lessons/{id}/complete` | learning | Cierra la lección; devuelve puntaje, XP, tiempo practicado y la siguiente lección. 400 `lesson_incomplete`. |
 | 1 | `GET /gamification/summary` | gamification | XP, streak, meta del día, horas. |
 | 1 | `POST /speech/uploads` | speech | URL prefirmada para audio corto. |
 | 2 | `POST /speech/recordings` | speech | Crea grabación larga + subida multiparte. |

@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -5,6 +7,9 @@ class PayloadModel(BaseModel):
     """Base for exercise payloads: unknown keys are typos, so they are rejected."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # Answer keys the learner must not receive (grading happens on the server).
+    HIDDEN_FIELDS: ClassVar[frozenset[str]] = frozenset()
 
 
 class AudioSpec(PayloadModel):
