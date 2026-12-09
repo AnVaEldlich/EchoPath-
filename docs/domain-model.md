@@ -9,12 +9,12 @@ Tablas en PostgreSQL. Claves primarias `uuid` (v7, ordenables por tiempo). Todas
 
 ## onboarding
 
-- **learner_profiles** [onboarding]: `user_id` (PK), `domain` (ej. `it`), `subdomain` (ej. `backend`), `goal` (texto corto), `daily_goal_minutes`, `reminder_time` (hora local), `current_stage_id`.
-- **placement_tests** [onboarding]: `id`, `user_id`, `status`, `listening_score`, `speaking_scores` (jsonb, por criterio), `result_level` (`A2` | `B1` | `B1+` | `B2` | `B2+` | `C1`), `completed_at`.
+- **learner_profiles** [onboarding]: `user_id` (PK), `domain` (ej. `it`), `subdomain` (ej. `backend`), `goal` (texto corto), `target_level` (`C1` | `C2`, por defecto `C1`), `daily_goal_minutes` (10 | 20 | 30 | 45 | 60), `reminder_time` (hora local), `current_stage_id`. El usuario lo edita desde `/profile`; ver [ADR 0006](decisions/0006-ruta-c2.md).
+- **placement_tests** [onboarding]: `id`, `user_id`, `status`, `listening_score`, `speaking_scores` (jsonb, por criterio), `result_level` (`A2` | `B1` | `B1+` | `B2` | `B2+` | `C1`; C1 significa "C1 o más" y entra al tramo C2), `completed_at`.
 
 ## curriculum (cargado desde `content/`)
 
-- **stages**: `id` (slug, ej. `stage-1-foundations`), `order`, `level`, `title`, `target_hours`.
+- **stages**: `id` (slug, ej. `stage-1-foundations`), `order`, `track` (`c1` | `c2`), `level` (`B1` … `C2`), `title`, `target_hours`, `checkpoint_min_score` (0–5).
 - **units**: `id`, `stage_id`, `order`, `title`, `domain` (nullable = todas las áreas).
 - **lessons**: `id`, `unit_id`, `order`, `title`, `kind` (`regular` | `speak_up` | `review` | `checkpoint`), `estimated_minutes`, `xp_reward`, `content_version`.
 - **exercises**: `id`, `lesson_id`, `order`, `type` (ver metodología §6), `payload` (jsonb validado por el esquema de su tipo), `media` (jsonb: claves de audio en almacenamiento, marcas de tiempo por palabra).

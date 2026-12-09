@@ -57,7 +57,7 @@ Los mismos nombres se usan en el backend (`apps/api/src/echopath/modules/<módul
 | Módulo | Responsabilidad |
 |---|---|
 | `identity` | Usuarios, autenticación, sesiones, borrado de cuenta. |
-| `onboarding` | Perfil de aprendizaje (área, objetivo, meta diaria, zona horaria) y prueba de ubicación. |
+| `onboarding` | Perfil de aprendizaje (área, meta de nivel C1/C2, meta diaria) y su edición desde `/profile`, y prueba de ubicación. |
 | `curriculum` | Contenido: etapas, unidades, lecciones, ejercicios, packs por área. Solo lectura en tiempo de ejecución; se escribe con `content sync`. |
 | `learning` | Camino del usuario, desbloqueos, intentos de ejercicio, progreso de lección, horas acumuladas. |
 | `speech` | Grabaciones (cortas y Free Talk), subidas multiparte, transcripciones. |

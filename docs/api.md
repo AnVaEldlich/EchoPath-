@@ -18,7 +18,10 @@ Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404
 | 0 | `POST /auth/register` | identity | Crea usuario (`pending_placement`). |
 | 0 | `POST /auth/login` · `POST /auth/refresh` · `POST /auth/logout` | identity | Sesión con cookies. |
 | 0 | `GET /me` | identity | Usuario + perfil + resumen de gamificación. |
-| 1 | `PUT /onboarding/profile` | onboarding | Área, subárea, objetivo, meta diaria, zona horaria. |
+| 1 | `PATCH /me` | identity | Editar nombre visible, zona horaria (aplica desde el siguiente día local) e idioma de las explicaciones. |
+| 1 | `POST /auth/change-password` | identity | Contraseña actual + nueva; cierra las demás sesiones. |
+| 1 | `PUT /onboarding/profile` | onboarding | Crear el perfil en el onboarding: área, subárea, objetivo, meta de nivel (C1/C2), meta diaria. |
+| 1 | `GET /onboarding/profile` · `PATCH /onboarding/profile` | onboarding | Leer y editar el perfil de aprendizaje desde `/profile`. |
 | 1 | `POST /onboarding/placement` · `GET /onboarding/placement/{id}` | onboarding | Iniciar y consultar la prueba de ubicación. |
 | 1 | `POST /onboarding/placement/{id}/answers` | onboarding | Enviar respuesta (listening o grabación). |
 | 1 | `GET /learning/path` | learning | Mapa: etapas, unidades, lecciones con estado. |

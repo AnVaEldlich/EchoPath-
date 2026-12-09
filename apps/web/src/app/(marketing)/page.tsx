@@ -21,7 +21,7 @@ export default function HomePage() {
       </header>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-12 px-4 py-12 text-center">
         <div className="max-w-2xl">
-          <p className="font-extrabold tracking-wide text-primary uppercase">From B1–B2 to C1</p>
+          <p className="font-extrabold tracking-wide text-primary uppercase">From B1–B2 to C1 and C2</p>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
             Speak English every day until it feels natural.
           </h1>

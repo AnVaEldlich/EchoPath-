@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Camino hasta C2** ([ADR 0006](docs/decisions/0006-ruta-c2.md)): tramo C1 (etapas 1–5, 220 h) y tramo C2 (etapas 6–7, +150 h), meta de nivel elegida por el usuario, umbral de checkpoint por etapa y 5 ejercicios nuevos para C2. Las 7 etapas tienen su `stage.yaml` en `content/`.
+- Dimensionamiento del plan en `docs/sizing.md`: meses según la meta diaria, ~720 lecciones por área, consumo de IA por estudiante y semanas de desarrollo.
+- Plan reorganizado en hitos (A beta, B ruta C1, C ruta C2), épicas E01–E15 y fases; nueva Fase 8 (ruta C2). Perfil y ajustes del usuario (E02) y cambio de contraseña entran en la Fase 1.
 - **Fase 0 completa.**
 - API (FastAPI): configuración por entorno, errores con formato uniforme `{ "error": { code, message, details } }`, logs JSON con `request_id`, `GET /health` (base de datos y Redis), bus de eventos en proceso, worker arq y CLI `echopath openapi`.
 - Cuentas: registro e inicio de sesión con argon2, JWT de acceso de 15 minutos y refresh rotativo en cookies `httpOnly`, detección de reuso del refresh (cierra toda la familia de tokens), bloqueo tras intentos fallidos de login y cierre de sesión. Primera migración Alembic (`users`, `refresh_tokens`).
@@ -12,4 +15,4 @@
 - Plan de implementación por fases, arquitectura (monolito modular + monorepo), metodología de aprendizaje, modelo de dominio y contratos de API.
 - ADRs: 0001 stack (Next.js + FastAPI), 0002 monorepo (pnpm + Turborepo + uv), 0003 pipeline de voz, 0004 IA y tutor Echo.
 - Reglas para agentes y personas en `.cursor/rules/` y `CLAUDE.md`.
-- `docker-compose` de desarrollo (Postgres, Redis, MinIO) y ejemplo de currículo en `content/`.
+- `docker-compose` de desarrollo (Postgres, Redis, SeaweedFS) y ejemplo de currículo en `content/`.

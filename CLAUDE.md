@@ -1,6 +1,6 @@
 # EchoPath — guía para agentes
 
-E-learning de speaking/listening (B1–B2 → C1). Monorepo: `apps/web` (Next.js), `apps/api` (FastAPI + arq), `packages/api-client` (generado), `content/` (YAML).
+E-learning de speaking/listening (B1–B2 → C1 → C2). Monorepo: `apps/web` (Next.js), `apps/api` (FastAPI + arq), `packages/api-client` (generado), `content/` (YAML).
 
 Antes de cambiar código:
 

@@ -8,7 +8,7 @@ const nunito = Nunito({ variable: "--font-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "EchoPath", template: "%s · EchoPath" },
-  description: "Speak English every day until you reach C1.",
+  description: "Speak English every day until you reach C1, then go all the way to C2.",
 };
 
 export const viewport: Viewport = {

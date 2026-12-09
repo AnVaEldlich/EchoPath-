@@ -1,0 +1,7 @@
+id: stage-5-c1-gateway
+order: 5
+track: c1
+level: "C1"
+title: C1 Gateway
+target_hours: 60
+checkpoint_min_score: 4.0

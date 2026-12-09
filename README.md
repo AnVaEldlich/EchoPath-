@@ -1,19 +1,20 @@
 # EchoPath
 
-**Habla inglés todos los días hasta llegar a C1.** Un e-learning 100 % enfocado en *speaking* y *listening* para personas en nivel **B1–B2**, con un camino de etapas al estilo Duolingo/Brilliant, ejercicios de shadowing y más técnicas, sesiones de "Free Talk" de 15/30 minutos con transcripción y corrección por IA, streak diario y un mini tutor ("Echo") para resolver dudas al instante. El contenido se adapta al área profesional del usuario (IT primero).
+**Habla inglés todos los días hasta llegar a C1, y si quieres, a C2.** Un e-learning 100 % enfocado en *speaking* y *listening* para personas en nivel **B1–B2**, con un camino de etapas al estilo Duolingo/Brilliant, ejercicios de shadowing y más técnicas, sesiones de "Free Talk" de 15/30 minutos con transcripción y corrección por IA, streak diario y un mini tutor ("Echo") para resolver dudas al instante. El contenido se adapta al área profesional del usuario (IT primero).
 
-> Estado: **Fase 0 completa** (API con autenticación, web con landing, acceso y camino vacío, CI). Siguiente: **Fase 1 — MVP del camino**.
+> Estado: **Fase 0 completa** (API con autenticación, web con landing, acceso y camino vacío, CI). Siguiente: **Fase 1 — MVP del camino** (hito A, beta cerrada).
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
-| [docs/implementation-plan.md](docs/implementation-plan.md) | Visión, stack, fases y riesgos. **Empieza aquí.** |
+| [docs/implementation-plan.md](docs/implementation-plan.md) | Visión, stack, hitos, épicas, fases y riesgos. **Empieza aquí.** |
+| [docs/sizing.md](docs/sizing.md) | Qué tan grande es el camino a C1 y C2: meses, lecciones, consumo de IA y semanas de desarrollo. |
 | [docs/architecture.md](docs/architecture.md) | Sistemas, módulos, estructura de carpetas y flujos. |
 | [docs/learning-methodology.md](docs/learning-methodology.md) | Técnicas, etapas, horas, rúbrica y personalización. |
 | [docs/domain-model.md](docs/domain-model.md) | Tablas y entidades. |
 | [docs/api.md](docs/api.md) | Endpoints por fase. |
-| [docs/decisions/](docs/decisions/) | ADRs: stack, monorepo, pipeline de voz, IA. |
+| [docs/decisions/](docs/decisions/) | ADRs: stack, monorepo, pipeline de voz, IA, almacenamiento local, ruta C2. |
 | [.cursor/rules/](.cursor/rules/) · [CLAUDE.md](CLAUDE.md) | Reglas de frontend, backend, diseño, pruebas y seguridad. |
 
 ## Stack
