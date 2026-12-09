@@ -24,6 +24,9 @@ class User(TimestampMixin, Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     display_name: Mapped[str] = mapped_column(String(80))
     timezone: Mapped[str] = mapped_column(String(64), default="UTC")
+    # A time zone change waits for the next local day so it cannot break or gift a streak.
+    pending_timezone: Mapped[str | None] = mapped_column(String(64))
+    pending_timezone_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     explanation_language: Mapped[str] = mapped_column(String(2), default="en")
     status: Mapped[str] = mapped_column(String(32), default=UserStatus.PENDING_PLACEMENT)
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

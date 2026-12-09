@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOut } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -14,12 +15,13 @@ export function UserMenu({ displayName }: { displayName: string }) {
 
   return (
     <div className="flex items-center gap-2">
-      <span
-        aria-hidden
-        className="grid size-9 place-items-center rounded-full bg-secondary font-extrabold text-secondary-foreground"
+      <Link
+        href="/profile"
+        aria-label="Your profile"
+        className="grid size-9 place-items-center rounded-full bg-secondary font-extrabold text-secondary-foreground outline-none hover:ring-2 hover:ring-primary focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {initial}
-      </span>
+      </Link>
       <Button
         variant="ghost"
         size="icon-lg"

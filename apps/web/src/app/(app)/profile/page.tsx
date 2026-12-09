@@ -1,0 +1,62 @@
+"use client";
+
+import { AppShell } from "@/components/shared/app-shell";
+import { SettingsSection } from "@/components/shared/settings-section";
+import { LoadingScreen } from "@/components/shared/status-screens";
+import { AccountSettingsForm } from "@/features/identity/components/account-settings-form";
+import { ChangePasswordForm } from "@/features/identity/components/change-password-form";
+import { useOnboardingOptions } from "@/features/onboarding/api/use-onboarding";
+import { subdomainLabel } from "@/features/onboarding/components/labels";
+import { LearningSettingsForm } from "@/features/onboarding/components/learning-settings-form";
+
+/** Account, learning plan and password, each saved on its own. */
+export default function ProfilePage() {
+  const options = useOnboardingOptions();
+
+  return (
+    <AppShell>
+      {({ user, profile }) => (
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
+          <header className="flex items-center gap-4">
+            <span
+              aria-hidden
+              className="grid size-16 shrink-0 place-items-center rounded-full bg-primary text-2xl font-extrabold text-primary-foreground shadow-[0_4px_0_var(--color-primary-shadow)]"
+            >
+              {user.display_name.charAt(0).toUpperCase()}
+            </span>
+            <div>
+              <h1 className="text-2xl font-extrabold">{user.display_name}</h1>
+              <p className="text-muted-foreground">
+                {profile.domain_title} · {subdomainLabel(profile.subdomain)} · Goal {profile.target_level}
+              </p>
+            </div>
+          </header>
+
+          <SettingsSection
+            id="learning-title"
+            title="Learning plan"
+            description="Your field, your target level and how much you practise each day."
+          >
+            {options.data ? (
+              <LearningSettingsForm profile={profile} options={options.data} />
+            ) : (
+              <LoadingScreen />
+            )}
+          </SettingsSection>
+
+          <SettingsSection id="account-title" title="Account" description="Your name, time zone and language.">
+            <AccountSettingsForm user={user} />
+          </SettingsSection>
+
+          <SettingsSection
+            id="password-title"
+            title="Password"
+            description="Changing it signs you out on every other device."
+          >
+            <ChangePasswordForm />
+          </SettingsSection>
+        </div>
+      )}
+    </AppShell>
+  );
+}

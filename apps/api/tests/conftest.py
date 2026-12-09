@@ -83,3 +83,14 @@ async def registered(client: AsyncClient) -> AsyncClient:
     response = await client.post("/api/v1/auth/register", json=NEW_USER)
     assert response.status_code == 201, response.text
     return client
+
+
+@pytest.fixture
+async def synced_content() -> None:
+    """The repository's content/ loaded into the test database."""
+    from echopath.core.db import SessionFactory
+    from echopath.modules.curriculum.loader import load_curriculum
+    from echopath.modules.curriculum.service import CurriculumService
+
+    async with SessionFactory() as session:
+        await CurriculumService(session).sync(load_curriculum(get_settings().content_dir))

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,7 +21,7 @@ from echopath.core.security import (
 from echopath.modules.identity import repository
 from echopath.modules.identity.events import UserRegistered
 from echopath.modules.identity.models import RefreshToken, User, UserStatus
-from echopath.modules.identity.schemas import LoginIn, RegisterIn
+from echopath.modules.identity.schemas import ChangePasswordIn, LoginIn, RegisterIn, UserUpdateIn
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,6 +36,22 @@ class AuthResult:
     tokens: Tokens
 
 
+def next_local_midnight(timezone: str, now: datetime) -> datetime:
+    """Start of the user's next local day, in UTC."""
+    zone = ZoneInfo(timezone)
+    tomorrow = (now.astimezone(zone) + timedelta(days=1)).date()
+    return datetime.combine(tomorrow, time.min, tzinfo=zone).astimezone(UTC)
+
+
+def _apply_due_timezone(user: User, now: datetime) -> bool:
+    due = user.pending_timezone_from is not None and user.pending_timezone_from <= now
+    if due and user.pending_timezone:
+        user.timezone = user.pending_timezone
+        user.pending_timezone = None
+        user.pending_timezone_from = None
+    return due
+
+
 def _invalid_session() -> AppError:
     return AppError("invalid_session", "Your session has expired. Sign in again.", 401)
 
@@ -46,6 +63,12 @@ class IdentityService:
         self._login_limiter = FailureLimiter(
             redis,
             namespace="login",
+            limit=settings.login_max_attempts,
+            window_seconds=settings.login_window_seconds,
+        )
+        self._password_limiter = FailureLimiter(
+            redis,
+            namespace="password",
             limit=settings.login_max_attempts,
             window_seconds=settings.login_window_seconds,
         )
@@ -113,10 +136,74 @@ class IdentityService:
             await repository.revoke_family(self._session, stored.family_id, datetime.now(UTC))
             await self._session.commit()
 
-    async def get_active_user(self, user_id: UUID) -> User | None:
+    async def get_active_user(self, user_id: UUID, now: datetime | None = None) -> User | None:
         user = await repository.get_user_by_id(self._session, user_id)
         if user is None or user.status == UserStatus.DELETED:
             return None
+        if _apply_due_timezone(user, now or datetime.now(UTC)):
+            await self._session.commit()
+        return user
+
+    async def update_user(
+        self, user_id: UUID, data: UserUpdateIn, now: datetime | None = None
+    ) -> User:
+        user = await self._require_user(user_id)
+        now = now or datetime.now(UTC)
+        if data.display_name is not None:
+            user.display_name = data.display_name
+        if data.explanation_language is not None:
+            user.explanation_language = data.explanation_language
+        if data.timezone is not None:
+            self._change_timezone(user, data.timezone, now)
+        await self._session.commit()
+        return user
+
+    def _change_timezone(self, user: User, timezone: str, now: datetime) -> None:
+        if timezone == user.timezone:
+            user.pending_timezone = None
+            user.pending_timezone_from = None
+        elif user.status == UserStatus.PENDING_PLACEMENT:
+            # No streak can exist before placement, so the change applies right away.
+            user.timezone = timezone
+            user.pending_timezone = None
+            user.pending_timezone_from = None
+        else:
+            user.pending_timezone = timezone
+            user.pending_timezone_from = next_local_midnight(user.timezone, now)
+
+    async def change_password(
+        self, user_id: UUID, data: ChangePasswordIn, refresh_token: str | None
+    ) -> None:
+        """Set a new password and sign out every other session (this one stays)."""
+        user = await self._require_user(user_id)
+        limiter_key = str(user_id)
+        await self._password_limiter.ensure_allowed(limiter_key)
+        if not await verify_password(user.password_hash, data.current_password):
+            await self._password_limiter.record_failure(limiter_key)
+            raise AppError(
+                "wrong_password",
+                "Your current password is incorrect.",
+                400,
+                {"field": "current_password"},
+            )
+        await self._password_limiter.reset(limiter_key)
+        user.password_hash = await hash_password(data.new_password)
+
+        current = (
+            await repository.get_refresh_token(self._session, hash_token(refresh_token))
+            if refresh_token
+            else None
+        )
+        keep_family = current.family_id if current and current.user_id == user.id else None
+        await repository.revoke_other_families(
+            self._session, user.id, keep_family, datetime.now(UTC)
+        )
+        await self._session.commit()
+
+    async def _require_user(self, user_id: UUID) -> User:
+        user = await self.get_active_user(user_id)
+        if user is None:
+            raise AppError("not_authenticated", "Sign in to continue.", 401)
         return user
 
     def _issue_tokens(self, user_id: UUID, *, family_id: UUID) -> Tokens:

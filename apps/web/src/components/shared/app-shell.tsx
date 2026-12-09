@@ -1,45 +1,51 @@
 "use client";
 
-import { Flame, Loader2 } from "lucide-react";
+import { Flame } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
-import { ActionButton } from "@/components/shared/action-button";
 import { Logo } from "@/components/shared/logo";
+import { ErrorScreen, LoadingScreen } from "@/components/shared/status-screens";
 import { useMe } from "@/features/identity/api/use-me";
 import { UserMenu } from "@/features/identity/components/user-menu";
-import { ApiError } from "@/lib/api";
+import { type LearnerProfile, useLearnerProfile } from "@/features/onboarding/api/use-onboarding";
+import { ApiError, type Schemas } from "@/lib/api";
 
-/** Layout for signed-in screens: top bar with streak and account, then the page. */
-export function AppShell({ children }: { children: (user: { displayName: string }) => ReactNode }) {
-  const { data: user, isPending, error, refetch } = useMe();
+export type ShellContext = { user: Schemas["UserOut"]; profile: LearnerProfile };
+
+function isApiError(error: unknown, status: number): error is ApiError {
+  return error instanceof ApiError && error.status === status;
+}
+
+/**
+ * Layout for signed-in screens: top bar with streak and account, then the page.
+ * Sends the user to /login when the session is gone and to /onboarding until the profile exists.
+ */
+export function AppShell({ children }: { children: (context: ShellContext) => ReactNode }) {
+  const me = useMe();
+  const profile = useLearnerProfile();
   const router = useRouter();
   const pathname = usePathname();
-  const sessionExpired = error instanceof ApiError && error.status === 401;
+  const sessionExpired = isApiError(me.error, 401) || isApiError(profile.error, 401);
+  const needsOnboarding = isApiError(profile.error, 404);
 
   useEffect(() => {
     if (sessionExpired) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [sessionExpired, router, pathname]);
+    else if (needsOnboarding) router.replace("/onboarding");
+  }, [sessionExpired, needsOnboarding, router, pathname]);
 
-  if (error && !sessionExpired) {
+  const failed = me.error ?? profile.error;
+  if (failed && !sessionExpired && !needsOnboarding) {
     return (
-      <div className="grid flex-1 place-items-center px-4" role="alert">
-        <div className="flex max-w-xs flex-col items-center gap-4 text-center">
-          <p className="text-lg font-extrabold">We couldn&apos;t load your account.</p>
-          <p className="text-sm text-muted-foreground">Check your connection and try again.</p>
-          <ActionButton onClick={() => refetch()}>Try again</ActionButton>
-        </div>
-      </div>
+      <ErrorScreen
+        onRetry={() => {
+          void me.refetch();
+          void profile.refetch();
+        }}
+      />
     );
   }
-
-  if (isPending || error) {
-    return (
-      <div className="grid flex-1 place-items-center" role="status">
-        <Loader2 className="size-8 animate-spin text-primary" aria-label="Loading" />
-      </div>
-    );
-  }
+  if (!me.data || !profile.data) return <LoadingScreen />;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -51,11 +57,11 @@ export function AppShell({ children }: { children: (user: { displayName: string 
               <Flame className="size-6" aria-hidden />
               <span aria-label="Day streak: 0">0</span>
             </span>
-            <UserMenu displayName={user.display_name} />
+            <UserMenu displayName={me.data.display_name} />
           </div>
         </div>
       </header>
-      <main className="flex-1">{children({ displayName: user.display_name })}</main>
+      <main className="flex-1">{children({ user: me.data, profile: profile.data })}</main>
     </div>
   );
 }

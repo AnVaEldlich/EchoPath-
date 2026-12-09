@@ -25,7 +25,7 @@ export function RegisterForm() {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       await register.mutateAsync(values);
-      router.replace("/learn");
+      router.replace("/onboarding");
     } catch (error) {
       if (applyApiFieldErrors(error, form.setError, ["display_name", "email", "password"] as const)) return;
       if (error instanceof ApiError && error.code === "email_taken") {

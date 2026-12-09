@@ -2,7 +2,7 @@
 
 **Habla inglés todos los días hasta llegar a C1, y si quieres, a C2.** Un e-learning 100 % enfocado en *speaking* y *listening* para personas en nivel **B1–B2**, con un camino de etapas al estilo Duolingo/Brilliant, ejercicios de shadowing y más técnicas, sesiones de "Free Talk" de 15/30 minutos con transcripción y corrección por IA, streak diario y un mini tutor ("Echo") para resolver dudas al instante. El contenido se adapta al área profesional del usuario (IT primero).
 
-> Estado: **Fase 0 completa** (API con autenticación, web con landing, acceso y camino vacío, CI). Siguiente: **Fase 1 — MVP del camino** (hito A, beta cerrada).
+> Estado: **Fase 0 completa** (API con autenticación, web con landing, acceso y camino vacío, CI). En curso: **Fase 1 — MVP del camino** (hito A, beta cerrada): currículo como código, onboarding y perfil listos; siguen la prueba de ubicación, el reproductor de lecciones y el streak.
 
 ## Documentación
 

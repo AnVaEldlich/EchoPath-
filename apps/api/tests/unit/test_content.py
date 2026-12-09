@@ -1,0 +1,99 @@
+from pathlib import Path
+
+import pytest
+
+from echopath.core.config import get_settings
+from echopath.modules.curriculum.loader import ContentError, load_curriculum
+from echopath.modules.curriculum.stats import content_stats
+from tests.content_factory import lesson, stage, write_content
+
+
+def _problems(root: Path) -> list[str]:
+    with pytest.raises(ContentError) as caught:
+        load_curriculum(root)
+    return caught.value.problems
+
+
+def test_repository_content_is_valid() -> None:
+    curriculum = load_curriculum(get_settings().content_dir)
+
+    assert [s.stage.order for s in curriculum.stages] == [1, 2, 3, 4, 5, 6, 7]
+    assert sum(s.stage.target_hours for s in curriculum.stages if s.stage.track == "c1") == 220
+    assert sum(s.stage.target_hours for s in curriculum.stages) == 370
+
+
+def test_valid_tree_loads_sorted(tmp_path: Path) -> None:
+    write_content(tmp_path, lessons=[lesson("s1-b", order=2), lesson("s1-a", order=1)])
+
+    curriculum = load_curriculum(tmp_path)
+
+    assert [lesson.id for _, _, lesson in curriculum.lessons()] == ["s1-a", "s1-b"]
+
+
+def test_unknown_exercise_type_is_reported(tmp_path: Path) -> None:
+    bad = lesson(exercises=[{"type": "karaoke", "payload": {}}])
+    write_content(tmp_path, lessons=[bad])
+
+    problems = _problems(tmp_path)
+
+    assert any("unknown type 'karaoke'" in p for p in problems)
+
+
+def test_invalid_payload_points_at_the_field(tmp_path: Path) -> None:
+    payload = {
+        "audio": {"text": "Hi", "voice": "en-US-AvaNeural"},
+        "question": "What?",
+        "options": ["a", "b"],
+        "answer_index": 5,
+    }
+    write_content(
+        tmp_path, lessons=[lesson(exercises=[{"type": "listen_and_answer", "payload": payload}])]
+    )
+
+    problems = _problems(tmp_path)
+
+    assert any("s1-hello.yaml: exercises.0.payload" in p and "answer_index" in p for p in problems)
+
+
+def test_typo_in_a_field_is_rejected(tmp_path: Path) -> None:
+    write_content(tmp_path, lessons=[lesson(xp_rewrd=10)])
+
+    assert any("xp_rewrd" in p for p in _problems(tmp_path))
+
+
+def test_every_problem_is_reported_at_once(tmp_path: Path) -> None:
+    write_content(
+        tmp_path,
+        lessons=[lesson("s1-a"), lesson("s1-b"), lesson("s1-c", order=3, xp_reward=0)],
+        unit={"id": "s1-intro", "order": 1, "title": "Intro", "domain": "health"},
+    )
+
+    problems = _problems(tmp_path)
+
+    assert any("domain 'health'" in p for p in problems)
+    assert any("duplicate lesson order 1" in p for p in problems)
+    assert any("xp_reward" in p for p in problems)
+
+
+def test_id_must_match_file_name(tmp_path: Path) -> None:
+    write_content(tmp_path)
+    (tmp_path / "stages/stage-1/units/s1-intro/lessons/s1-hello.yaml").rename(
+        tmp_path / "stages/stage-1/units/s1-intro/lessons/other.yaml"
+    )
+
+    assert any("must match its file name" in p for p in _problems(tmp_path))
+
+
+def test_stats_compare_written_lessons_with_the_plan(tmp_path: Path) -> None:
+    write_content(
+        tmp_path,
+        stages=[stage(1), stage(2, track="c2")],
+        lessons=[lesson("s1-a", order=1), lesson("s1-b", order=2)],
+    )
+
+    stats = content_stats(load_curriculum(tmp_path))
+
+    assert stats.total("c1") == (2, 10)
+    assert stats.total("c2") == (0, 10)
+    assert stats.stages[0].coverage == 0.2
+    assert stats.exercises_by_type == {"listen_and_repeat": 2, "speak_prompt": 2}

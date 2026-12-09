@@ -5,3 +5,4 @@ level: "C1"
 title: C1 Gateway
 target_hours: 60
 checkpoint_min_score: 4.0
+planned_lessons: 90

@@ -19,6 +19,17 @@ async def get_refresh_token(session: AsyncSession, token_hash: str) -> RefreshTo
     return await session.scalar(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
 
 
+async def revoke_other_families(
+    session: AsyncSession, user_id: UUID, keep_family_id: UUID | None, at: datetime
+) -> None:
+    statement = update(RefreshToken).where(
+        RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None)
+    )
+    if keep_family_id is not None:
+        statement = statement.where(RefreshToken.family_id != keep_family_id)
+    await session.execute(statement.values(revoked_at=at))
+
+
 async def revoke_family(session: AsyncSession, family_id: UUID, at: datetime) -> None:
     await session.execute(
         update(RefreshToken)

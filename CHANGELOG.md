@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fase 1, primera parte.**
+- Currículo como código ([ADR 0007](docs/decisions/0007-carga-del-curriculo.md)): esquemas Pydantic de dominios, etapas, unidades, lecciones y de los 5 tipos de ejercicio de la Fase 1; `echopath content validate | sync | stats` (`pnpm content:sync`, `pnpm content:stats`); tablas `domain_packs`, `stages`, `units`, `lessons`, `exercises` con archivado en lugar de borrado. La CI valida `content/`.
+- Onboarding (`/onboarding`): área y rol, meta C1 o C2, meta diaria con los meses estimados hasta la meta, idioma de las explicaciones y objetivo opcional. Tabla `learner_profiles`; `GET /onboarding/options`, `GET`/`PUT`/`PATCH /onboarding/profile`. Las cuentas nuevas van al onboarding, y el camino redirige allí mientras no haya perfil.
+- Perfil (`/profile`): plan de aprendizaje, cuenta (nombre, zona horaria, idioma) y contraseña. `PATCH /me`; un cambio de zona horaria espera al siguiente día local una vez el usuario fue ubicado. `POST /auth/change-password` cierra las demás sesiones y mantiene la actual.
 - **Camino hasta C2** ([ADR 0006](docs/decisions/0006-ruta-c2.md)): tramo C1 (etapas 1–5, 220 h) y tramo C2 (etapas 6–7, +150 h), meta de nivel elegida por el usuario, umbral de checkpoint por etapa y 5 ejercicios nuevos para C2. Las 7 etapas tienen su `stage.yaml` en `content/`.
 - Dimensionamiento del plan en `docs/sizing.md`: meses según la meta diaria, ~720 lecciones por área, consumo de IA por estudiante y semanas de desarrollo.
 - Plan reorganizado en hitos (A beta, B ruta C1, C ruta C2), épicas E01–E15 y fases; nueva Fase 8 (ruta C2). Perfil y ajustes del usuario (E02) y cambio de contraseña entran en la Fase 1.

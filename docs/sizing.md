@@ -25,12 +25,13 @@ Meses según la meta diaria, practicando todos los días:
 | Meta diaria | B1 → C1 | B2 → C1 | C1 → C2 | B1 → C2 |
 |---|---|---|---|---|
 | 10 min | 43 meses | 32 | 30 | 73 |
-| 20 min | 22 | 16 | 15 | 37 |
-| **30 min** | **15** | **11** | **10** | **24** |
+| 20 min | 22 | 16 | 15 | 36 |
+| **30 min** | **14** | **11** | **10** | **24** |
 | 45 min | 10 | 7 | 7 | 16 |
 | 60 min | 7 | 5 | 5 | 12 |
 
 - **Si practicas 5 de cada 7 días, multiplica por 1.4.** Por ejemplo, de B1 a C1 con 30 minutos pasan a ser unos 20 meses.
+- Los meses se redondean al entero más cercano, igual que en el API (`GET /onboarding/options`).
 - La meta de 10 minutos sirve para mantener el hábito, no para llegar a C1 en un tiempo razonable. El onboarding debe decirlo cuando la meta elegida y el objetivo no cuadren.
 - **Contraste:** Cambridge estima unas 350–400 horas de estudio guiado para pasar de B1 a C1 en las cuatro habilidades. Nuestras 220 h cubren solo speaking y listening, y solo cuentan minutos activos, no el tiempo de clase. El paso de etapa lo decide el checkpoint, no las horas solas: si las metas resultan cortas o largas, se ajustan con datos.
 

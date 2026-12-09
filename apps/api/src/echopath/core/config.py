@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     login_max_attempts: int = 10
     login_window_seconds: int = 900
 
+    content_dir: Path = REPO_ROOT / "content"
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"

@@ -50,14 +50,14 @@ describe("RegisterForm", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("goes to the learning path after creating the account", async () => {
+  it("goes to onboarding after creating the account", async () => {
     const user = { id: "1", email: "ana@example.com", display_name: "Ana", timezone: "UTC", explanation_language: "en", status: "pending_placement", created_at: "2026-12-07T00:00:00Z" };
     vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse(201, { user }));
     renderWithQuery(<RegisterForm />);
 
     await fillForm();
 
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/learn"));
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding"));
   });
 });
 

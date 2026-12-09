@@ -12,7 +12,14 @@ from echopath.modules.identity.dependencies import (
     CurrentUser,
     IdentityServiceDep,
 )
-from echopath.modules.identity.schemas import LoginIn, RegisterIn, SessionOut, UserOut
+from echopath.modules.identity.schemas import (
+    ChangePasswordIn,
+    LoginIn,
+    RegisterIn,
+    SessionOut,
+    UserOut,
+    UserUpdateIn,
+)
 from echopath.modules.identity.service import AuthResult
 
 router = APIRouter(tags=["identity"])
@@ -101,6 +108,25 @@ async def logout(
     _end_session(response)
 
 
+@router.post(
+    "/auth/change-password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Change the password and sign out other sessions",
+)
+async def change_password(
+    body: ChangePasswordIn,
+    user: CurrentUser,
+    service: IdentityServiceDep,
+    refresh_token: RefreshCookie = None,
+) -> None:
+    await service.change_password(user.id, body, refresh_token)
+
+
 @router.get("/me", response_model=UserOut, summary="The signed-in user")
 async def me(user: CurrentUser) -> UserOut:
     return user
+
+
+@router.patch("/me", response_model=UserOut, summary="Update the signed-in user")
+async def update_me(body: UserUpdateIn, user: CurrentUser, service: IdentityServiceDep) -> UserOut:
+    return UserOut.model_validate(await service.update_user(user.id, body))

@@ -127,19 +127,21 @@ Cada fase termina con algo usable. Las estimaciones son para una persona a medio
 
 **Objetivo:** el ciclo diario básico: abrir la app → hacer una lección → ganar XP → mantener el streak.
 
-- [ ] [E03] **Onboarding**: área profesional (IT en el MVP), subárea, **meta de nivel (C1 o C2)**, minutos diarios (10/20/30/45/60) con el tiempo estimado hasta la meta (fórmula de [sizing.md](sizing.md#1-tiempo-del-estudiante)), zona horaria e idioma de las explicaciones (EN/ES).
+**Avance (2026-12-09):** listos E04 (currículo), E03 sin la prueba de ubicación, E02 y el cambio de contraseña. Siguen la prueba de ubicación, E05/E06 (camino y reproductor) y E07 (gamificación).
+
+- [x] [E03] **Onboarding**: área profesional (IT en el MVP), subárea, **meta de nivel (C1 o C2)**, minutos diarios (10/20/30/45/60) con el tiempo estimado hasta la meta (fórmula de [sizing.md](sizing.md#1-tiempo-del-estudiante)), zona horaria e idioma de las explicaciones (EN/ES).
 - [ ] [E03] **Prueba de ubicación** (ver [learning-methodology.md](learning-methodology.md#2-prueba-de-ubicación)): bloque de listening + 2 respuestas habladas cortas. Resultado: B1, B1+, B2, B2+, C1 o "no admitido". Con C1, el usuario queda listo para el tramo C2, que se abre en la Fase 8; mientras tanto practica en la Etapa 5.
-- [ ] [E02] **Perfil y ajustes** (página `/profile`):
+- [x] [E02] **Perfil y ajustes** (página `/profile`):
   - Cuenta: nombre visible; el email se muestra pero no se edita todavía (cambiarlo necesita verificación por correo, Fase 6).
   - Aprendizaje: área y subárea, meta de nivel (C1/C2) y meta diaria.
   - Preferencias: zona horaria e idioma de las explicaciones.
-  - Resumen de solo lectura: etapa actual, horas acumuladas y streak.
+  - Resumen de solo lectura: etapa actual, horas acumuladas y streak. *Pendiente: llega con E05 y E07.*
   - API: `PATCH /me` (identity) y `GET`/`PATCH /onboarding/profile` (onboarding).
   - Reglas que viven en el API:
     - Un cambio de zona horaria aplica desde el siguiente día local, para no romper ni regalar el streak.
     - Cambiar de área no borra horas ni etapa: las lecciones siguientes salen del nuevo pack.
-- [ ] [E01] **Cambiar contraseña** (`POST /auth/change-password`): pide la contraseña actual y cierra las demás sesiones, pero mantiene la actual.
-- [ ] [E04] **Contenido como código**: esquema YAML del currículo en `content/`, validado con Pydantic; `echopath content sync` lo carga en la base de datos y `echopath content stats` compara lo escrito contra las metas de [sizing.md](sizing.md#2-contenido-por-área).
+- [x] [E01] **Cambiar contraseña** (`POST /auth/change-password`): pide la contraseña actual y cierra las demás sesiones, pero mantiene la actual.
+- [x] [E04] **Contenido como código**: esquema YAML del currículo en `content/`, validado con Pydantic; `echopath content sync` lo carga en la base de datos y `echopath content stats` compara lo escrito contra las metas de [sizing.md](sizing.md#2-contenido-por-área).
 - [ ] [E05] **Mapa del camino** (estilo Duolingo): etapas → unidades → lecciones, con estados bloqueada / disponible / en curso / completada. Las etapas del tramo C2 se muestran como "próximamente" hasta la Fase 8.
 - [ ] [E05, E06] **Reproductor de lecciones** con registro de ejercicios y 5 tipos:
   `listen_and_repeat`, `shadowing`, `dictation`, `listen_and_answer`, `speak_prompt` (respuesta hablada corta con transcripción).

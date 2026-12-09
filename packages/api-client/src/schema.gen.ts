@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the password and sign out other sessions */
+        post: operations["identity_change_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -103,13 +120,93 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Update the signed-in user */
+        patch: operations["identity_update_me"];
+        trace?: never;
+    };
+    "/api/v1/onboarding/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Areas, target levels and daily goals with time estimates */
+        get: operations["onboarding_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learner's profile */
+        get: operations["onboarding_get_profile"];
+        /** Create or replace the profile */
+        put: operations["onboarding_save_profile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change part of the profile */
+        patch: operations["onboarding_update_profile"];
         trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ChangePasswordIn */
+        ChangePasswordIn: {
+            /** Current Password */
+            current_password: string;
+            /** New Password */
+            new_password: string;
+        };
+        /** DailyGoalOption */
+        DailyGoalOption: {
+            /**
+             * Minutes
+             * @enum {integer}
+             */
+            minutes: 10 | 20 | 30 | 45 | 60;
+            /** Months To C1 */
+            months_to_c1: number;
+            /** Months To C2 */
+            months_to_c2: number;
+        };
+        /** DomainOut */
+        DomainOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Subdomains */
+            subdomains: string[];
+        };
+        /**
+         * Estimate
+         * @description How long the path to the target takes at a daily goal, starting from Stage 1.
+         */
+        Estimate: {
+            /**
+             * Target Level
+             * @enum {string}
+             */
+            target_level: "C1" | "C2";
+            /** Hours */
+            hours: number;
+            /** Months */
+            months: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -144,6 +241,83 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** OnboardingOptionsOut */
+        OnboardingOptionsOut: {
+            /** Domains */
+            domains: components["schemas"]["DomainOut"][];
+            /** Target Levels */
+            target_levels: ("C1" | "C2")[];
+            /** Daily Goals */
+            daily_goals: components["schemas"]["DailyGoalOption"][];
+        };
+        /**
+         * ProfileIn
+         * @description The whole learning profile, as the onboarding form sends it.
+         */
+        ProfileIn: {
+            /**
+             * Domain
+             * @example it
+             */
+            domain: string;
+            /**
+             * Subdomain
+             * @example backend
+             */
+            subdomain: string;
+            /**
+             * Target Level
+             * @default C1
+             * @enum {string}
+             */
+            target_level: "C1" | "C2";
+            /**
+             * Daily Goal Minutes
+             * @default 20
+             * @enum {integer}
+             */
+            daily_goal_minutes: 10 | 20 | 30 | 45 | 60;
+            /** Goal */
+            goal?: string | null;
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /** Domain */
+            domain: string;
+            /** Domain Title */
+            domain_title: string;
+            /** Subdomain */
+            subdomain: string;
+            /**
+             * Target Level
+             * @enum {string}
+             */
+            target_level: "C1" | "C2";
+            /**
+             * Daily Goal Minutes
+             * @enum {integer}
+             */
+            daily_goal_minutes: 10 | 20 | 30 | 45 | 60;
+            /** Goal */
+            goal: string | null;
+            estimate: components["schemas"]["Estimate"];
+        };
+        /**
+         * ProfileUpdateIn
+         * @description Only the fields sent are changed. A new domain needs a subdomain of that domain.
+         */
+        ProfileUpdateIn: {
+            /** Domain */
+            domain?: string | null;
+            /** Subdomain */
+            subdomain?: string | null;
+            /** Target Level */
+            target_level?: ("C1" | "C2") | null;
+            /** Daily Goal Minutes */
+            daily_goal_minutes?: (10 | 20 | 30 | 45 | 60) | null;
+            /** Goal */
+            goal?: string | null;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -180,6 +354,10 @@ export interface components {
             display_name: string;
             /** Timezone */
             timezone: string;
+            /** Pending Timezone */
+            pending_timezone?: string | null;
+            /** Pending Timezone From */
+            pending_timezone_from?: string | null;
             /**
              * Explanation Language
              * @enum {string}
@@ -195,6 +373,21 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * UserUpdateIn
+         * @description Only the fields sent are changed.
+         */
+        UserUpdateIn: {
+            /** Display Name */
+            display_name?: string | null;
+            /**
+             * Timezone
+             * @example America/Bogota
+             */
+            timezone?: string | null;
+            /** Explanation Language */
+            explanation_language?: ("en" | "es") | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -364,6 +557,39 @@ export interface operations {
             };
         };
     };
+    identity_change_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                ep_refresh?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     identity_me: {
         parameters: {
             query?: never;
@@ -380,6 +606,145 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+        };
+    };
+    identity_update_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    onboarding_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingOptionsOut"];
+                };
+            };
+        };
+    };
+    onboarding_get_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+        };
+    };
+    onboarding_save_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    onboarding_update_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

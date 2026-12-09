@@ -4,20 +4,22 @@ Tablas en PostgreSQL. Claves primarias `uuid` (v7, ordenables por tiempo). Todas
 
 ## identity
 
-- **users** [identity]: `id`, `email` (único, minúsculas), `password_hash`, `display_name`, `timezone` (IANA, ej. `America/Bogota`), `explanation_language` (`en` | `es`), `status` (`active` | `pending_placement` | `not_admitted` | `deleted`), `last_seen_at`.
+- **users** [identity]: `id`, `email` (único, minúsculas), `password_hash`, `display_name`, `timezone` (IANA, ej. `America/Bogota`), `pending_timezone` y `pending_timezone_from` (un cambio de zona espera al siguiente día local para no romper ni regalar el streak; antes de la ubicación aplica de inmediato), `explanation_language` (`en` | `es`), `status` (`active` | `pending_placement` | `not_admitted` | `deleted`), `last_seen_at`.
 - **refresh_tokens** [identity]: `id`, `user_id`, `token_hash`, `family_id`, `expires_at`, `revoked_at`.
 
 ## onboarding
 
-- **learner_profiles** [onboarding]: `user_id` (PK), `domain` (ej. `it`), `subdomain` (ej. `backend`), `goal` (texto corto), `target_level` (`C1` | `C2`, por defecto `C1`), `daily_goal_minutes` (10 | 20 | 30 | 45 | 60), `reminder_time` (hora local), `current_stage_id`. El usuario lo edita desde `/profile`; ver [ADR 0006](decisions/0006-ruta-c2.md).
+- **learner_profiles** [onboarding]: `user_id` (PK), `domain_id` (ej. `it`), `subdomain` (ej. `backend`), `goal` (texto corto), `target_level` (`C1` | `C2`, por defecto `C1`), `daily_goal_minutes` (10 | 20 | 30 | 45 | 60), `reminder_time` (hora local), `current_stage_id`. El usuario lo edita desde `/profile`; ver [ADR 0006](decisions/0006-ruta-c2.md).
 - **placement_tests** [onboarding]: `id`, `user_id`, `status`, `listening_score`, `speaking_scores` (jsonb, por criterio), `result_level` (`A2` | `B1` | `B1+` | `B2` | `B2+` | `C1`; C1 significa "C1 o más" y entra al tramo C2), `completed_at`.
 
 ## curriculum (cargado desde `content/`)
 
-- **stages**: `id` (slug, ej. `stage-1-foundations`), `order`, `track` (`c1` | `c2`), `level` (`B1` … `C2`), `title`, `target_hours`, `checkpoint_min_score` (0–5).
-- **units**: `id`, `stage_id`, `order`, `title`, `domain` (nullable = todas las áreas).
-- **lessons**: `id`, `unit_id`, `order`, `title`, `kind` (`regular` | `speak_up` | `review` | `checkpoint`), `estimated_minutes`, `xp_reward`, `content_version`.
-- **exercises**: `id`, `lesson_id`, `order`, `type` (ver metodología §6), `payload` (jsonb validado por el esquema de su tipo), `media` (jsonb: claves de audio en almacenamiento, marcas de tiempo por palabra).
+Solo las escribe `echopath content sync` ([ADR 0007](decisions/0007-carga-del-curriculo.md)). Todas tienen `archived_at`: lo que desaparece del YAML se archiva, nunca se borra. El `order` del YAML se guarda como `position`.
+
+- **stages**: `id` (slug, ej. `stage-1-foundations`), `position`, `track` (`c1` | `c2`), `level` (`B1` … `C2`), `title`, `target_hours`, `checkpoint_min_score` (0–5), `planned_lessons` (meta de [sizing.md](sizing.md#2-contenido-por-área)).
+- **units**: `id`, `stage_id`, `position`, `title`, `domain_id` (nullable = todas las áreas).
+- **lessons**: `id`, `unit_id`, `position`, `title`, `kind` (`regular` | `speak_up` | `review` | `checkpoint`), `estimated_minutes`, `xp_reward`, `content_version` (hash del YAML de la lección).
+- **exercises**: `id` (`<lección>--<posición>`), `lesson_id`, `position`, `type` (ver metodología §6), `payload` (jsonb validado por el esquema de su tipo), `media` (jsonb: claves de audio en almacenamiento, marcas de tiempo por palabra).
 - **domain_packs**: `id` (ej. `it`), `title`, `subdomains` (jsonb), `scenarios` (jsonb), `vocabulary` (jsonb).
 
 ## learning

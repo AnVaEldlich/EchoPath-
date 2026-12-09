@@ -19,6 +19,7 @@ cp .env.example .env          # valores de desarrollo; nunca subas .env
 pnpm install                  # dependencias JS de todo el monorepo
 pnpm infra:up                 # Postgres :5432, Redis :6379, SeaweedFS (S3) :9000
 pnpm db:migrate               # alembic upgrade head
+pnpm content:sync             # carga content/ (etapas, unidades, lecciones) en la base de datos
 pnpm dev                      # web :3000, API :8000 (recarga en caliente) y worker arq
 ```
 
@@ -34,6 +35,8 @@ pnpm dev                      # web :3000, API :8000 (recarga en caliente) y wor
 | `pnpm lint` · `pnpm typecheck` | ruff + ESLint · mypy estricto + `tsc`. |
 | `pnpm gen:api` | Exporta el OpenAPI del API y regenera `packages/api-client`. Córrelo tras cambiar un endpoint o schema; CI falla si queda desactualizado. |
 | `cd apps/api && uv run alembic revision --autogenerate -m "..."` | Nueva migración (revísala antes de commitear). |
+| `pnpm content:sync` | Valida `content/` y lo carga en la base de datos. Córrelo tras editar el YAML. Idempotente: lo que se borra del YAML queda archivado, no se elimina. |
+| `pnpm content:stats` | Lecciones escritas contra la meta de cada etapa (`docs/sizing.md`). |
 | `pnpm infra:down` | Detiene los contenedores (los datos quedan en volúmenes). |
 
 ## Pruebas del API

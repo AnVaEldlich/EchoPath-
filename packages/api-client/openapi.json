@@ -199,6 +199,58 @@
         }
       }
     },
+    "/api/v1/auth/change-password": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Change the password and sign out other sessions",
+        "operationId": "identity_change_password",
+        "parameters": [
+          {
+            "name": "ep_refresh",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ep Refresh"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -218,11 +270,276 @@
             }
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Update the signed-in user",
+        "operationId": "identity_update_me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/options": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Areas, target levels and daily goals with time estimates",
+        "operationId": "onboarding_options",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingOptionsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/profile": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "The learner's profile",
+        "operationId": "onboarding_get_profile",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Create or replace the profile",
+        "operationId": "onboarding_save_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Change part of the profile",
+        "operationId": "onboarding_update_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
   "components": {
     "schemas": {
+      "ChangePasswordIn": {
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Current Password"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "New Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "ChangePasswordIn"
+      },
+      "DailyGoalOption": {
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              10,
+              20,
+              30,
+              45,
+              60
+            ],
+            "title": "Minutes"
+          },
+          "months_to_c1": {
+            "type": "integer",
+            "title": "Months To C1"
+          },
+          "months_to_c2": {
+            "type": "integer",
+            "title": "Months To C2"
+          }
+        },
+        "type": "object",
+        "required": [
+          "minutes",
+          "months_to_c1",
+          "months_to_c2"
+        ],
+        "title": "DailyGoalOption"
+      },
+      "DomainOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "subdomains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subdomains"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "subdomains"
+        ],
+        "title": "DomainOut"
+      },
+      "Estimate": {
+        "properties": {
+          "target_level": {
+            "type": "string",
+            "enum": [
+              "C1",
+              "C2"
+            ],
+            "title": "Target Level"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_level",
+          "hours",
+          "months"
+        ],
+        "title": "Estimate",
+        "description": "How long the path to the target takes at a daily goal, starting from Stage 1."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -297,6 +614,242 @@
         ],
         "title": "LoginIn"
       },
+      "OnboardingOptionsOut": {
+        "properties": {
+          "domains": {
+            "items": {
+              "$ref": "#/components/schemas/DomainOut"
+            },
+            "type": "array",
+            "title": "Domains"
+          },
+          "target_levels": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "C1",
+                "C2"
+              ]
+            },
+            "type": "array",
+            "title": "Target Levels"
+          },
+          "daily_goals": {
+            "items": {
+              "$ref": "#/components/schemas/DailyGoalOption"
+            },
+            "type": "array",
+            "title": "Daily Goals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domains",
+          "target_levels",
+          "daily_goals"
+        ],
+        "title": "OnboardingOptionsOut"
+      },
+      "ProfileIn": {
+        "properties": {
+          "domain": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Domain",
+            "examples": [
+              "it"
+            ]
+          },
+          "subdomain": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Subdomain",
+            "examples": [
+              "backend"
+            ]
+          },
+          "target_level": {
+            "type": "string",
+            "enum": [
+              "C1",
+              "C2"
+            ],
+            "title": "Target Level",
+            "default": "C1"
+          },
+          "daily_goal_minutes": {
+            "type": "integer",
+            "enum": [
+              10,
+              20,
+              30,
+              45,
+              60
+            ],
+            "title": "Daily Goal Minutes",
+            "default": 20
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domain",
+          "subdomain"
+        ],
+        "title": "ProfileIn",
+        "description": "The whole learning profile, as the onboarding form sends it."
+      },
+      "ProfileOut": {
+        "properties": {
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "domain_title": {
+            "type": "string",
+            "title": "Domain Title"
+          },
+          "subdomain": {
+            "type": "string",
+            "title": "Subdomain"
+          },
+          "target_level": {
+            "type": "string",
+            "enum": [
+              "C1",
+              "C2"
+            ],
+            "title": "Target Level"
+          },
+          "daily_goal_minutes": {
+            "type": "integer",
+            "enum": [
+              10,
+              20,
+              30,
+              45,
+              60
+            ],
+            "title": "Daily Goal Minutes"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/Estimate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domain",
+          "domain_title",
+          "subdomain",
+          "target_level",
+          "daily_goal_minutes",
+          "goal",
+          "estimate"
+        ],
+        "title": "ProfileOut"
+      },
+      "ProfileUpdateIn": {
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "subdomain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdomain"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "C1",
+                  "C2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          },
+          "daily_goal_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  10,
+                  20,
+                  30,
+                  45,
+                  60
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Goal Minutes"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          }
+        },
+        "type": "object",
+        "title": "ProfileUpdateIn",
+        "description": "Only the fields sent are changed. A new domain needs a subdomain of that domain."
+      },
       "RegisterIn": {
         "properties": {
           "email": {
@@ -364,6 +917,29 @@
             "type": "string",
             "title": "Timezone"
           },
+          "pending_timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Timezone"
+          },
+          "pending_timezone_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Timezone From"
+          },
           "explanation_language": {
             "type": "string",
             "enum": [
@@ -399,6 +975,55 @@
           "created_at"
         ],
         "title": "UserOut"
+      },
+      "UserUpdateIn": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "examples": [
+              "America/Bogota"
+            ]
+          },
+          "explanation_language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "es"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation Language"
+          }
+        },
+        "type": "object",
+        "title": "UserUpdateIn",
+        "description": "Only the fields sent are changed."
       },
       "ValidationError": {
         "properties": {
