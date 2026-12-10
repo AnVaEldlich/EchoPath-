@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Fase 1: gamificación (E07).**
+- Módulo `gamification` con las tablas `daily_activity`, `streaks` y `xp_ledger`, y `GET /gamification/summary`. Escucha los eventos de `learning`.
+- Streak por día local con freezes (1 al empezar y 1 cada 7 días, máximo 2). Se evalúa al leerlo, sin cron.
+- Meta diaria con los minutos de cada lección completada, y XP de cada lección con media recompensa al repetirla.
+- Web: llama del streak en el encabezado, tarjeta de meta diaria con la semana en el camino, progreso del día en el resumen de la lección y "Your progress" en el perfil.
+- El reloj del API es una dependencia (`core/clock.py`), para probar cambios de día y de zona horaria.
+- Los intentos guardan su pasada (`run`), así que repetir una lección ya no depende de las marcas de tiempo.
+- Si un suscriptor del bus de eventos falla, se registra en el log sin tumbar la petición.
+- Corregido: la asistente de onboarding volvía al paso 1 cuando la ventana recuperaba el foco.
 - **Fase 1: camino y reproductor (E05/E06).**
 - Mapa del camino en `/learn`: etapas, unidades y lecciones con estados bloqueada / disponible / en curso / completada, horas de la etapa y botón para seguir. Las etapas del tramo C2 aparecen como "próximamente".
 - Reproductor en `/lesson/[id]`: un ejercicio por pantalla, barra de progreso, calificación en el servidor, panel verde o ámbar y resumen final. Retoma a mitad de lección.

@@ -576,6 +576,27 @@
           }
         }
       }
+    },
+    "/api/v1/gamification/summary": {
+      "get": {
+        "tags": [
+          "gamification"
+        ],
+        "summary": "XP, daily goal, streak and hours",
+        "operationId": "gamification_summary",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -712,6 +733,35 @@
           "months_to_c2"
         ],
         "title": "DailyGoalOption"
+      },
+      "DayOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "frozen": {
+            "type": "boolean",
+            "title": "Frozen"
+          },
+          "goal_met": {
+            "type": "boolean",
+            "title": "Goal Met"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "active",
+          "frozen",
+          "goal_met"
+        ],
+        "title": "DayOut"
       },
       "DomainOut": {
         "properties": {
@@ -1455,6 +1505,126 @@
           "user"
         ],
         "title": "SessionOut"
+      },
+      "StreakOut": {
+        "properties": {
+          "current": {
+            "type": "integer",
+            "title": "Current"
+          },
+          "longest": {
+            "type": "integer",
+            "title": "Longest"
+          },
+          "freezes_available": {
+            "type": "integer",
+            "title": "Freezes Available"
+          },
+          "active_today": {
+            "type": "boolean",
+            "title": "Active Today"
+          },
+          "at_risk": {
+            "type": "boolean",
+            "title": "At Risk",
+            "description": "The streak is alive but today has no practice yet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "longest",
+          "freezes_available",
+          "active_today",
+          "at_risk"
+        ],
+        "title": "StreakOut"
+      },
+      "SummaryOut": {
+        "properties": {
+          "total_xp": {
+            "type": "integer",
+            "title": "Total Xp"
+          },
+          "total_practice_hours": {
+            "type": "number",
+            "title": "Total Practice Hours"
+          },
+          "today": {
+            "$ref": "#/components/schemas/TodayOut"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakOut"
+          },
+          "week": {
+            "items": {
+              "$ref": "#/components/schemas/DayOut"
+            },
+            "type": "array",
+            "title": "Week",
+            "description": "The last 7 local days, oldest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_xp",
+          "total_practice_hours",
+          "today",
+          "streak",
+          "week"
+        ],
+        "title": "SummaryOut"
+      },
+      "TodayOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "The learner's local date"
+          },
+          "xp": {
+            "type": "integer",
+            "title": "Xp"
+          },
+          "practice_minutes": {
+            "type": "integer",
+            "title": "Practice Minutes",
+            "description": "Minutes credited to the daily goal"
+          },
+          "goal_minutes": {
+            "type": "integer",
+            "title": "Goal Minutes"
+          },
+          "goal_met": {
+            "type": "boolean",
+            "title": "Goal Met"
+          },
+          "lessons_completed": {
+            "type": "integer",
+            "title": "Lessons Completed"
+          },
+          "speaking_minutes": {
+            "type": "number",
+            "title": "Speaking Minutes"
+          },
+          "listening_minutes": {
+            "type": "number",
+            "title": "Listening Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "xp",
+          "practice_minutes",
+          "goal_minutes",
+          "goal_met",
+          "lessons_completed",
+          "speaking_minutes",
+          "listening_minutes"
+        ],
+        "title": "TodayOut"
       },
       "UserOut": {
         "properties": {

@@ -25,7 +25,6 @@ class LessonProgress(TimestampMixin, Base):
     times_completed: Mapped[int] = mapped_column(Integer, default=0)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     first_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # Attempts after this belong to a new run (a replay) of the lesson.
     last_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
@@ -38,6 +37,8 @@ class ExerciseAttempt(TimestampMixin, Base):
     client_attempt_id: Mapped[UUID]
     exercise_id: Mapped[str] = mapped_column(ForeignKey("exercises.id"))
     lesson_id: Mapped[str] = mapped_column(ForeignKey("lessons.id"))
+    # 1 for the first time through the lesson, 2 for the first replay, and so on.
+    run: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     answer: Mapped[dict[str, Any]] = mapped_column(JSONB)
     score: Mapped[float] = mapped_column(Float)
     correct: Mapped[bool]

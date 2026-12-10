@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -40,16 +39,18 @@ async def get_attempt_by_client_id(
 
 
 async def best_scores(
-    session: AsyncSession, user_id: UUID, lesson_id: str, *, since: datetime | None = None
+    session: AsyncSession, user_id: UUID, lesson_id: str, *, run: int
 ) -> dict[str, float]:
-    """Best score per exercise of the lesson, counting only attempts after `since`."""
+    """Best score per exercise in one run of the lesson (1 = first time through)."""
     statement = (
         select(ExerciseAttempt.exercise_id, func.max(ExerciseAttempt.score))
-        .where(ExerciseAttempt.user_id == user_id, ExerciseAttempt.lesson_id == lesson_id)
+        .where(
+            ExerciseAttempt.user_id == user_id,
+            ExerciseAttempt.lesson_id == lesson_id,
+            ExerciseAttempt.run == run,
+        )
         .group_by(ExerciseAttempt.exercise_id)
     )
-    if since is not None:
-        statement = statement.where(ExerciseAttempt.created_at > since)
     return {exercise_id: float(score) for exercise_id, score in (await session.execute(statement))}
 
 

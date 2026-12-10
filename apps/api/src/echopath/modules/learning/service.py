@@ -1,11 +1,12 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from echopath.core.clock import Clock, utcnow
 from echopath.core.errors import AppError
 from echopath.core.events import bus
 from echopath.modules.curriculum.exercise_types import parse_payload, public_payload
@@ -52,9 +53,14 @@ def _not_found(what: str) -> AppError:
 
 class LearningService:
     def __init__(
-        self, session: AsyncSession, curriculum: CurriculumService, onboarding: OnboardingService
+        self,
+        session: AsyncSession,
+        curriculum: CurriculumService,
+        onboarding: OnboardingService,
+        clock: Clock = utcnow,
     ) -> None:
         self._session = session
+        self._clock = clock
         self._curriculum = curriculum
         self._onboarding = onboarding
 
@@ -212,7 +218,7 @@ class LearningService:
         if getattr(answer, "skipped", False):
             speaking = 0.0
 
-        now = datetime.now(UTC)
+        now = self._clock()
         attempt = ExerciseAttempt(
             user_id=user_id,
             client_attempt_id=body.client_attempt_id,
@@ -226,8 +232,9 @@ class LearningService:
             listening_seconds=round(listening, 2),
             created_at=now,
         )
+        progress = await self._advance(user_id, exercise.lesson_id, exercise.position, now)
+        attempt.run = progress.times_completed + 1
         self._session.add(attempt)
-        await self._advance(user_id, exercise.lesson_id, exercise.position, now)
         detail_stage = self._stage_of(exercise.lesson_id, state)
         if detail_stage is not None:
             await self._add_time(user_id, detail_stage, speaking, listening)
@@ -242,7 +249,9 @@ class LearningService:
             if stored is None:
                 raise
             return _attempt_out(stored)
-        await bus.publish(ExerciseAttempted(user_id, exercise.lesson_id, speaking, listening))
+        await bus.publish(
+            ExerciseAttempted(user_id, exercise.lesson_id, speaking, listening, occurred_at=now)
+        )
         return _attempt_out(attempt)
 
     async def complete_lesson(self, user_id: UUID, lesson_id: str) -> LessonResultOut:
@@ -256,9 +265,10 @@ class LearningService:
         if progress is None:
             raise AppError("lesson_incomplete", "Finish every exercise first.", 400)
 
-        since = progress.last_completed_at
-        best = await repository.best_scores(self._session, user_id, lesson_id, since=since)
-        if since is not None and not best:
+        # Attempts belong to a run: the first time through, then each replay.
+        run = progress.times_completed + 1
+        best = await repository.best_scores(self._session, user_id, lesson_id, run=run)
+        if progress.times_completed > 0 and not best:
             # Retry of a completion that already happened: same result, nothing counted twice.
             return await self._result(user_id, detail.id, detail.xp_reward, progress, False)
         missing = [e.position for e in detail.exercises if e.id not in best]
@@ -269,7 +279,7 @@ class LearningService:
 
         score = round(sum(best[e.id] for e in detail.exercises) / len(detail.exercises), 2)
         first = progress.times_completed == 0
-        now = datetime.now(UTC)
+        now = self._clock()
         progress.status = "completed"
         progress.times_completed += 1
         progress.best_score = max(progress.best_score or 0.0, score)
@@ -278,7 +288,18 @@ class LearningService:
         progress.first_completed_at = progress.first_completed_at or now
         progress.last_completed_at = now
         await self._session.commit()
-        await bus.publish(LessonCompleted(user_id, lesson_id, score, detail.xp_reward, first))
+        await bus.publish(
+            LessonCompleted(
+                user_id=user_id,
+                lesson_id=lesson_id,
+                score=score,
+                xp_reward=detail.xp_reward,
+                first_completion=first,
+                run=progress.times_completed,
+                estimated_minutes=detail.estimated_minutes,
+                occurred_at=now,
+            )
+        )
         return await self._result(user_id, detail.id, detail.xp_reward, progress, first)
 
     async def _result(
@@ -296,7 +317,9 @@ class LearningService:
             next_lesson_id=next_state.current_lesson_id,
         )
 
-    async def _advance(self, user_id: UUID, lesson_id: str, position: int, now: datetime) -> None:
+    async def _advance(
+        self, user_id: UUID, lesson_id: str, position: int, now: datetime
+    ) -> LessonProgress:
         progress = await repository.get_lesson_progress(self._session, user_id, lesson_id)
         if progress is None:
             progress = LessonProgress(
@@ -311,6 +334,7 @@ class LearningService:
         # Positions are 1-based, so the next exercise to show has index == position.
         # A replay of a completed lesson keeps it completed; only the resume point moves.
         progress.current_exercise_index = position
+        return progress
 
     def _stage_of(self, lesson_id: str, state: _PathState) -> str | None:
         for stage in state.stages:

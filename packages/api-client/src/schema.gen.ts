@@ -228,6 +228,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gamification/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** XP, daily goal, streak and hours */
+        get: operations["gamification_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -295,6 +312,20 @@ export interface components {
             months_to_c1: number;
             /** Months To C2 */
             months_to_c2: number;
+        };
+        /** DayOut */
+        DayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Active */
+            active: boolean;
+            /** Frozen */
+            frozen: boolean;
+            /** Goal Met */
+            goal_met: boolean;
         };
         /** DomainOut */
         DomainOut: {
@@ -585,6 +616,62 @@ export interface components {
         /** SessionOut */
         SessionOut: {
             user: components["schemas"]["UserOut"];
+        };
+        /** StreakOut */
+        StreakOut: {
+            /** Current */
+            current: number;
+            /** Longest */
+            longest: number;
+            /** Freezes Available */
+            freezes_available: number;
+            /** Active Today */
+            active_today: boolean;
+            /**
+             * At Risk
+             * @description The streak is alive but today has no practice yet
+             */
+            at_risk: boolean;
+        };
+        /** SummaryOut */
+        SummaryOut: {
+            /** Total Xp */
+            total_xp: number;
+            /** Total Practice Hours */
+            total_practice_hours: number;
+            today: components["schemas"]["TodayOut"];
+            streak: components["schemas"]["StreakOut"];
+            /**
+             * Week
+             * @description The last 7 local days, oldest first
+             */
+            week: components["schemas"]["DayOut"][];
+        };
+        /** TodayOut */
+        TodayOut: {
+            /**
+             * Date
+             * Format: date
+             * @description The learner's local date
+             */
+            date: string;
+            /** Xp */
+            xp: number;
+            /**
+             * Practice Minutes
+             * @description Minutes credited to the daily goal
+             */
+            practice_minutes: number;
+            /** Goal Minutes */
+            goal_minutes: number;
+            /** Goal Met */
+            goal_met: boolean;
+            /** Lessons Completed */
+            lessons_completed: number;
+            /** Speaking Minutes */
+            speaking_minutes: number;
+            /** Listening Minutes */
+            listening_minutes: number;
         };
         /** UserOut */
         UserOut: {
@@ -1105,6 +1192,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gamification_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
                 };
             };
         };

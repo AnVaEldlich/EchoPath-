@@ -4,7 +4,7 @@
   "description": "Turborepo bridge for the Python API (managed with uv).",
   "scripts": {
     "dev": "uv run fastapi dev src/echopath/main.py --port 8000",
-    "worker": "uv run arq echopath.worker.WorkerSettings --watch src",
+    "worker": "uv run watchfiles \"arq echopath.worker.WorkerSettings\" src",
     "migrate": "uv run alembic upgrade head",
     "content:validate": "uv run echopath content validate",
     "content:sync": "uv run echopath content sync",

@@ -27,7 +27,7 @@ Solo las escribe `echopath content sync` ([ADR 0007](decisions/0007-carga-del-cu
 - **lesson_progress** [learning]: `user_id`, `lesson_id`, `status` (`in_progress` | `completed`), `current_exercise_index`, `best_score`, `last_score`, `times_completed`, `started_at`, `first_completed_at`, `last_completed_at`. PK `(user_id, lesson_id)`.
   - Sin fila, la lección está bloqueada o disponible: el API lo calcula (una lección abre cuando la anterior está completada).
   - Los intentos posteriores a `last_completed_at` forman una nueva pasada (repetir la lección).
-- **exercise_attempts** [learning]: `id`, `user_id`, `exercise_id`, `lesson_id`, `client_attempt_id` (único por usuario → idempotencia), `answer` (jsonb), `score` (0–1), `correct`, `feedback` (jsonb), `speaking_seconds`, `listening_seconds` (acotados por ejercicio en el API). `recording_id` llega con E08.
+- **exercise_attempts** [learning]: `id`, `user_id`, `exercise_id`, `lesson_id`, `client_attempt_id` (único por usuario → idempotencia), `answer` (jsonb), `score` (0–1), `correct`, `feedback` (jsonb), `speaking_seconds`, `listening_seconds` (acotados por ejercicio en el API), `run` (1 la primera vez por la lección, 2 en la primera repetición…). `recording_id` llega con E08.
 - **stage_progress** [learning]: `user_id`, `stage_id`, `speaking_seconds`, `listening_seconds`, `checkpoint_passed_at`.
 
 ## speech
@@ -42,9 +42,9 @@ Solo las escribe `echopath content sync` ([ADR 0007](decisions/0007-carga-del-cu
 
 ## gamification
 
-- **daily_activity** [gamification]: `user_id`, `local_date`, `speaking_seconds`, `listening_seconds`, `xp`, `lessons_completed`, `goal_met`. PK `(user_id, local_date)`.
+- **daily_activity** [gamification]: `user_id`, `local_date`, `speaking_seconds`, `listening_seconds`, `practice_seconds` (lo que cuenta para la meta diaria), `xp`, `lessons_completed`, `goal_met_at`, `freeze_used`. PK `(user_id, local_date)`.
 - **streaks** [gamification]: `user_id` (PK), `current_length`, `longest_length`, `last_active_date`, `freezes_available`.
-- **xp_ledger** [gamification]: `id`, `user_id`, `amount`, `reason`, `source_id`. El total se suma desde aquí (nunca un contador suelto sin historia).
+- **xp_ledger** [gamification]: `id`, `user_id`, `amount`, `reason`, `source_id` (ej. `<lección>#<pasada>`), único por `(user_id, reason, source_id)`. El total se suma desde aquí (nunca un contador suelto sin historia).
 - **achievements** / **user_achievements** [gamification].
 
 ## tutor

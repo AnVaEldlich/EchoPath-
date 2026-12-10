@@ -2,6 +2,7 @@
 
 import { Ear, Mic, Trophy } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 import { ActionButton } from "@/components/shared/action-button";
@@ -15,7 +16,7 @@ function minutes(seconds: number) {
 }
 
 /** End of the lesson: score, XP and the practice time it added to the stage hours. */
-export function LessonSummary({ result }: { result: LessonResult }) {
+export function LessonSummary({ result, extra }: { result: LessonResult; extra?: ReactNode }) {
   const reduceMotion = useReducedMotion();
   const percent = Math.round(result.score * 100);
   const next = result.next_lesson_id;
@@ -41,7 +42,7 @@ export function LessonSummary({ result }: { result: LessonResult }) {
           Lesson complete!
         </h1>
         <p className="mt-1 text-muted-foreground">
-          {result.first_completion ? "Your next lesson is unlocked." : "Great practice. Every replay adds hours."}
+          {result.first_completion ? "Your next lesson is unlocked." : "Great practice. Replays add hours and XP."}
         </p>
       </motion.div>
 
@@ -63,10 +64,10 @@ export function LessonSummary({ result }: { result: LessonResult }) {
           <dd className="text-2xl font-extrabold">{minutes(result.listening_seconds)}</dd>
         </div>
       </motion.dl>
-      {result.first_completion ? (
-        <motion.p variants={fadeUp} className="text-lg font-extrabold text-streak">
-          +{result.xp_reward} XP
-        </motion.p>
+      {extra ? (
+        <motion.div variants={fadeUp} className="w-full">
+          {extra}
+        </motion.div>
       ) : null}
 
       <motion.div variants={fadeUp} className="grid w-full gap-3">

@@ -29,7 +29,7 @@ Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404
 | 1 | `GET /learning/lessons/{id}` | learning | Lección con ejercicios sin las respuestas y el punto donde retomar. 403 `lesson_locked`. |
 | 1 | `POST /learning/attempts` | learning | Registrar intento (idempotente con `client_attempt_id`). |
 | 1 | `POST /learning/lessons/{id}/complete` | learning | Cierra la lección; devuelve puntaje, XP, tiempo practicado y la siguiente lección. 400 `lesson_incomplete`. |
-| 1 | `GET /gamification/summary` | gamification | XP, streak, meta del día, horas. |
+| 1 | `GET /gamification/summary` | gamification | XP total, meta del día, streak (actual, récord, freezes, en riesgo), los últimos 7 días y horas de práctica. |
 | 1 | `POST /speech/uploads` | speech | URL prefirmada para audio corto. |
 | 2 | `POST /speech/recordings` | speech | Crea grabación larga + subida multiparte. |
 | 2 | `POST /speech/recordings/{id}/parts` | speech | URL prefirmada para la parte N. |

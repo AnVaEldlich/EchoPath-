@@ -184,7 +184,15 @@ Agregar un tipo nuevo = agregar esas tres piezas y registrarlo; el reproductor n
 ### 6.3 Streak
 
 - Un **día activo** es una fecha local (zona horaria del usuario) en la que se completó al menos una lección **o** se hablaron ≥ 5 minutos.
-- `daily_activity` acumula por `(user_id, local_date)`. El streak se recalcula al registrar actividad y en un cron de medianoche por zona horaria (aplica el freeze si existe, o reinicia).
+- `daily_activity` acumula por `(user_id, local_date)`. La fecha local usa la zona horaria vigente en el momento de la práctica (un cambio de zona espera al siguiente día local).
+- `gamification` escucha `ExerciseAttempted` y `LessonCompleted` de `learning`. Si un suscriptor falla, el error se registra en el log y la lección queda guardada igual.
+- **Sin cron de medianoche:** el streak se actualiza cuando hay actividad y se evalúa al leerlo.
+  - Al volver, los días perdidos se cubren con freezes si alcanzan; si no, el streak vuelve a 1.
+  - Mientras tanto, el resumen muestra 0 cuando los freezes ya no alcanzan.
+  - Las notificaciones de "streak en riesgo" (Fase 6) sí necesitarán un trabajo programado.
+- **Freezes:** 1 al empezar y 1 más cada 7 días de streak, con un máximo de 2 guardados.
+- **Meta diaria:** cada lección completada suma sus `estimated_minutes`, y el Free Talk sumará sus minutos reales. Las horas de etapa siguen usando los segundos medidos de habla y escucha.
+- **XP:** una lección da su `xp_reward` la primera vez y la mitad (redondeada hacia arriba) en cada repetición. Cada ganancia queda en `xp_ledger`, sin duplicados.
 
 Pipeline de voz en [ADR 0003](decisions/0003-speech-pipeline.md).
 

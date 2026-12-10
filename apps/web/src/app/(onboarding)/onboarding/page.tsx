@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { ErrorScreen, LoadingScreen } from "@/components/shared/status-screens";
 import { useLearnerProfile, useOnboardingOptions } from "@/features/onboarding/api/use-onboarding";
@@ -17,6 +17,10 @@ export default function OnboardingPage() {
   );
   const hasProfile = Boolean(profile.data);
   const profileMissing = profile.error instanceof ApiError && profile.error.status === 404;
+  // A refetch (e.g. on window focus) clears the 404 while it runs. Remember it, or the wizard
+  // would unmount and lose what the learner already chose.
+  const [wasMissing, setWasMissing] = useState(false);
+  if (profileMissing && !wasMissing) setWasMissing(true);
 
   useEffect(() => {
     if (sessionExpired) router.replace("/login?next=%2Fonboarding");
@@ -34,6 +38,6 @@ export default function OnboardingPage() {
       />
     );
   }
-  if (!options.data || !profileMissing) return <LoadingScreen />;
+  if (!options.data || !(profileMissing || wasMissing)) return <LoadingScreen />;
   return <OnboardingWizard options={options.data} />;
 }

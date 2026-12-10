@@ -1,11 +1,11 @@
 "use client";
 
-import { Flame } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
 import { Logo } from "@/components/shared/logo";
 import { ErrorScreen, LoadingScreen } from "@/components/shared/status-screens";
+import { StreakBadge } from "@/features/gamification/components/streak-badge";
 import { useMe } from "@/features/identity/api/use-me";
 import { UserMenu } from "@/features/identity/components/user-menu";
 import { type LearnerProfile, useLearnerProfile } from "@/features/onboarding/api/use-onboarding";
@@ -53,10 +53,7 @@ export function AppShell({ children }: { children: (context: ShellContext) => Re
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
           <Logo href="/learn" />
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1 font-extrabold text-streak" title="Day streak">
-              <Flame className="size-6" aria-hidden />
-              <span aria-label="Day streak: 0">0</span>
-            </span>
+            <StreakBadge />
             <UserMenu displayName={me.data.display_name} />
           </div>
         </div>

@@ -1,0 +1,18 @@
+"use client";
+
+import { useLearningPath } from "../api/use-path";
+
+/** One line with the stage the learner is in and its practice hours. */
+export function CurrentStage() {
+  const path = useLearningPath();
+  const stage = path.data?.stages.find((item) => item.status === "active") ?? path.data?.stages[0];
+  if (!stage) return null;
+  return (
+    <p className="text-sm text-muted-foreground">
+      <span className="font-bold text-foreground">
+        Stage {stage.position} · {stage.level}: {stage.title}
+      </span>{" "}
+      — {stage.practice_hours.toFixed(1)} of {stage.target_hours} h practised
+    </p>
+  );
+}

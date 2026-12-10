@@ -3,7 +3,7 @@
 import { Lock, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useReducer } from "react";
+import { type ReactNode, useEffect, useMemo, useReducer } from "react";
 import { toast } from "sonner";
 
 import { ActionButton } from "@/components/shared/action-button";
@@ -42,7 +42,7 @@ function LockedScreen() {
   );
 }
 
-function Player({ lesson }: { lesson: Lesson }) {
+function Player({ lesson, celebration }: { lesson: Lesson; celebration?: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, lesson.start_index, (start) => initialPlayerState(start, newId));
   const attempt = useRecordAttempt();
   const complete = useCompleteLesson(lesson.id);
@@ -60,7 +60,7 @@ function Player({ lesson }: { lesson: Lesson }) {
     if (finished && notFinishing) finish();
   }, [finished, notFinishing, finish]);
 
-  if (summary) return <LessonSummary result={summary} />;
+  if (summary) return <LessonSummary result={summary} extra={celebration} />;
   if (finished) {
     return complete.isError ? (
       <ErrorScreen onRetry={() => complete.mutate()} what="your result" />
@@ -159,8 +159,11 @@ function Player({ lesson }: { lesson: Lesson }) {
   );
 }
 
-/** Full-screen lesson: one exercise per screen, graded by the API, then a summary. */
-export function LessonPlayer({ lessonId }: { lessonId: string }) {
+/**
+ * Full-screen lesson: one exercise per screen, graded by the API, then a summary.
+ * `celebration` is shown on the summary (the page passes today's progress from gamification).
+ */
+export function LessonPlayer({ lessonId, celebration }: { lessonId: string; celebration?: ReactNode }) {
   const lesson = useLesson(lessonId);
   const router = useRouter();
   const error = lesson.error instanceof ApiError ? lesson.error : null;
@@ -187,5 +190,5 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     return <ErrorScreen onRetry={() => void lesson.refetch()} what="this lesson" />;
   }
   if (!lesson.data) return <LoadingScreen />;
-  return <Player lesson={lesson.data} />;
+  return <Player lesson={lesson.data} celebration={celebration} />;
 }

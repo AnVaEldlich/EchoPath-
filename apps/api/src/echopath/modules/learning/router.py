@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from echopath.core.clock import ClockDep
 from echopath.core.db import SessionDep
 from echopath.modules.curriculum.service import CurriculumService
 from echopath.modules.identity.dependencies import CurrentUser
@@ -18,9 +19,9 @@ from echopath.modules.onboarding.service import OnboardingService
 router = APIRouter(prefix="/learning", tags=["learning"])
 
 
-def get_learning_service(session: SessionDep) -> LearningService:
+def get_learning_service(session: SessionDep, clock: ClockDep) -> LearningService:
     curriculum = CurriculumService(session)
-    return LearningService(session, curriculum, OnboardingService(session, curriculum))
+    return LearningService(session, curriculum, OnboardingService(session, curriculum), clock)
 
 
 LearningServiceDep = Annotated[LearningService, Depends(get_learning_service)]

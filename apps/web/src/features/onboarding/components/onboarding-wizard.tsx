@@ -33,7 +33,7 @@ type Draft = Pick<Partial<ProfileBody>, "domain" | "subdomain" | "goal"> & {
 const STEPS = [
   { title: "What do you work on?", subtitle: "Lessons and conversations will use your field." },
   { title: "How far do you want to go?", subtitle: "You can change your goal any time." },
-  { title: "How much will you practise each day?", subtitle: "Minutes of real speaking and listening." },
+  { title: "How much will you practise each day?", subtitle: "Minutes of practice. Each lesson you finish counts its time." },
   { title: "Last details", subtitle: "How Echo should explain things to you." },
 ] as const;
 

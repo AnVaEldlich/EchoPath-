@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, Lock } from "lucide-react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 
@@ -124,8 +125,8 @@ function LessonTrail({ lessons, currentId }: { lessons: PathLesson[]; currentId:
   );
 }
 
-/** The vertical learning path: stages, then units, then lesson nodes. */
-export function LearningPathView({ displayName }: { displayName: string }) {
+/** The vertical learning path: stages, then units, then lesson nodes. `children` go under the top card. */
+export function LearningPathView({ displayName, children }: { displayName: string; children?: ReactNode }) {
   const path = useLearningPath();
 
   if (path.error) return <ErrorScreen onRetry={() => void path.refetch()} what="your path" />;
@@ -140,6 +141,7 @@ export function LearningPathView({ displayName }: { displayName: string }) {
       className="mx-auto flex w-full max-w-md flex-col items-center gap-8 px-4 py-8"
     >
       <ContinueCard path={path.data} displayName={displayName} />
+      {children}
 
       {path.data.stages.map((stage) => (
         <motion.div key={stage.id} variants={fadeUp} className="flex w-full flex-col items-center gap-6">

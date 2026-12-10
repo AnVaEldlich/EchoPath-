@@ -3,13 +3,15 @@
 import { AppShell } from "@/components/shared/app-shell";
 import { SettingsSection } from "@/components/shared/settings-section";
 import { LoadingScreen } from "@/components/shared/status-screens";
+import { ProgressOverview } from "@/features/gamification/components/progress-overview";
 import { AccountSettingsForm } from "@/features/identity/components/account-settings-form";
 import { ChangePasswordForm } from "@/features/identity/components/change-password-form";
+import { CurrentStage } from "@/features/learning/components/current-stage";
 import { useOnboardingOptions } from "@/features/onboarding/api/use-onboarding";
 import { subdomainLabel } from "@/features/onboarding/components/labels";
 import { LearningSettingsForm } from "@/features/onboarding/components/learning-settings-form";
 
-/** Account, learning plan and password, each saved on its own. */
+/** Progress (read only), then account, learning plan and password, each saved on its own. */
 export default function ProfilePage() {
   const options = useOnboardingOptions();
 
@@ -31,6 +33,13 @@ export default function ProfilePage() {
               </p>
             </div>
           </header>
+
+          <SettingsSection id="progress-title" title="Your progress" description="Streak, XP and practice time so far.">
+            <div className="grid gap-4">
+              <CurrentStage />
+              <ProgressOverview />
+            </div>
+          </SettingsSection>
 
           <SettingsSection
             id="learning-title"

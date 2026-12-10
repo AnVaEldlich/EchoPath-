@@ -9,9 +9,12 @@ from echopath import __version__
 from echopath.core.config import get_settings
 from echopath.core.db import engine
 from echopath.core.errors import register_error_handlers
+from echopath.core.events import bus
 from echopath.core.health import router as health_router
 from echopath.core.logging import configure_logging, request_context_middleware
 from echopath.core.redis import redis_client
+from echopath.modules.gamification.handlers import register_handlers as register_gamification
+from echopath.modules.gamification.router import router as gamification_router
 from echopath.modules.identity.router import router as identity_router
 from echopath.modules.learning.router import router as learning_router
 from echopath.modules.onboarding.router import router as onboarding_router
@@ -53,12 +56,14 @@ def create_app() -> FastAPI:
     )
     app.middleware("http")(request_context_middleware)
     register_error_handlers(app)
+    register_gamification(bus)
 
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health_router)
     api.include_router(identity_router)
     api.include_router(onboarding_router)
     api.include_router(learning_router)
+    api.include_router(gamification_router)
     app.include_router(api)
     return app
 
