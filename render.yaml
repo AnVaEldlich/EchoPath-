@@ -1,4 +1,5 @@
 # Blueprint de Render: API, worker, Postgres 16 y Redis (Key Value).
+# Anthropic y Deepgram aún no se usan en el código: añade sus claves cuando lleguen (Fases 2-3).
 # Los valores marcados con sync:false se piden en el panel la primera vez.
 # Guía completa: docs/deployment.md
 databases:
@@ -36,6 +37,8 @@ services:
     envVars: &api-env
       - key: APP_ENV
         value: production
+      - key: FORWARDED_ALLOW_IPS
+        value: "*" # confía en X-Forwarded-For de Vercel/Render: el límite de login usa la IP real
       - fromGroup: echopath-secrets # SECRET_KEY compartida entre API y worker
       - key: DATABASE_URL
         fromDatabase: { name: echopath-db, property: connectionString }
@@ -52,12 +55,6 @@ services:
       - key: S3_ACCESS_KEY_ID
         sync: false
       - key: S3_SECRET_ACCESS_KEY
-        sync: false
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: STT_PROVIDER
-        value: deepgram
-      - key: DEEPGRAM_API_KEY
         sync: false
       - key: SENTRY_DSN
         sync: false

@@ -13,7 +13,7 @@ El plan ([implementation-plan.md](../implementation-plan.md)) fijaba Vercel (web
 - **API y worker** en Render con la misma imagen Docker (`apps/api/Dockerfile`, contexto = raíz del repo porque necesita `content/`). Definidos en `render.yaml` junto con Postgres 16 y Redis (`noeviction`, porque `arq` guarda ahí sus trabajos).
 - **Migraciones** con `preDeployCommand: alembic upgrade head`: se aplican antes de cambiar el tráfico, por lo que cada migración debe ser compatible con la versión anterior del código.
 - **Audio** en Cloudflare R2 vía `integrations/storage/port.py` (sin cambios de código).
-- **STT** en producción: Deepgram (`STT_PROVIDER=deepgram`); faster-whisper necesita más RAM de la que justifica el MVP.
+- **STT** en producción: Deepgram cuando exista la transcripción (Fase 2); hasta entonces no se necesitan claves de IA.
 
 ## Consecuencias
 

@@ -1,43 +1,66 @@
-# Despliegue a producción
+# Despliegue a producción (Vercel + Render + R2)
 
 Arquitectura y motivos: [ADR 0011](decisions/0011-despliegue.md). Variables: `.env.example`.
 
-## 1. Servicios externos
+**Orden obligatorio:** R2 → Render (API) → Vercel (web) → volver a Render con el dominio final. La web necesita la URL del API, y el API necesita la URL de la web.
 
-1. **Cloudflare R2:** bucket privado `echopath-audio`, token de API (lectura y escritura) y CORS: métodos `GET` y `PUT`, origen = tu dominio, encabezado `Content-Type`, exponer `ETag`.
-2. **Anthropic** (`ANTHROPIC_API_KEY`) y **Deepgram** (`DEEPGRAM_API_KEY`): claves de producción.
-3. **Sentry** (opcional): `SENTRY_DSN`.
+## 0. Antes de empezar
+- El código está en `main` en GitHub y el CI pasa.
+- Cuentas en Cloudflare, Render y Vercel, todas conectadas al repo (Render y Vercel por GitHub).
+- Anthropic y Deepgram **no** hacen falta todavía: el código aún no los usa.
+
+## 1. Cloudflare R2 (audio y fotos)
+1. R2 → **Create bucket** `echopath-audio` (privado).
+2. **Manage R2 API Tokens → Create token**, permiso *Object Read & Write* sobre ese bucket. Guarda `Access Key ID` y `Secret Access Key`.
+3. Anota el endpoint: `https://<account-id>.r2.cloudflarestorage.com` (aparece en el panel del bucket).
+4. Bucket → **Settings → CORS policy** (el origen real lo pones en el paso 4; puedes empezar con `https://<tu-proyecto>.vercel.app`):
+   ```json
+   [{"AllowedOrigins": ["https://<tu-dominio>"],
+     "AllowedMethods": ["GET", "PUT"],
+     "AllowedHeaders": ["Content-Type"],
+     "ExposeHeaders": ["ETag"]}]
+   ```
 
 ## 2. Render (API + worker + Postgres + Redis)
-
-1. Sube el repo a GitHub y haz merge a `main`.
-2. En Render: **New → Blueprint**, elige el repo. Lee `render.yaml` y crea todo.
-3. Cuando lo pida, completa las variables `sync:false`: `WEB_ORIGIN`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY`, `SENTRY_DSN`. Si lo prefieres, rellénalas luego en el panel y redespliega. Las dos listas (API y worker) son independientes: pon el mismo valor en ambos.
-4. `SECRET_KEY` se genera sola y se comparte mediante el grupo de entorno `echopath-secrets`.
-5. Carga el currículo una vez (shell del servicio `echopath-api`):
+1. **New → Blueprint** → elige el repo y la rama `main`. Render lee `render.yaml` y propone: `echopath-db`, `echopath-redis`, `echopath-api`, `echopath-worker` y el grupo `echopath-secrets`.
+2. Cuando pida valores (`sync:false`), completa **en el API y en el worker, con el mismo valor**:
+   | Variable | Valor |
+   |---|---|
+   | `WEB_ORIGIN` | `https://<tu-proyecto>.vercel.app` (provisional; se ajusta en el paso 4) |
+   | `S3_ENDPOINT_URL` | el endpoint de R2 |
+   | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | del token de R2 |
+   | `SENTRY_DSN` | opcional (aún sin uso en el código) |
+3. **Apply.** El primer build tarda unos minutos. Antes de arrancar el API corre `alembic upgrade head`.
+4. Verifica: `https://<api>.onrender.com/api/v1/health` debe responder `{"status":"ok",...}`.
+5. En el servicio `echopath-api` → **Shell**, carga el currículo:
    ```bash
    echopath content sync
    ```
-   Repítelo cada vez que cambies `content/`.
-6. Comprueba `https://<api>.onrender.com/api/v1/health` (debe dar `status: ok`) y `/api/v1/docs`.
+6. Revisa los logs del worker: debe mostrar que `arq` arrancó y que las tareas `purge_recordings` están registradas.
 
-> `preDeployCommand` requiere un plan de pago (Starter o superior). Los planes en `render.yaml` son el mínimo razonable para una beta; el gratuito duerme el servicio y no admite workers.
+Notas:
+- `FORWARDED_ALLOW_IPS=*` ya está en el blueprint; sin ello el límite de login vería la IP del proxy.
+- Si cambias `content/`, repite `echopath content sync`.
+- `preDeployCommand` y los workers requieren plan de pago (Starter o superior).
 
 ## 3. Vercel (web)
+1. **Add New → Project** → importa el repo.
+2. **Root Directory:** `apps/web`. Activa **Include source files outside of the Root Directory** (el workspace usa `packages/api-client`).
+3. Framework: Next.js (se detecta solo). Install y build vienen de `vercel.json`; si Vercel no los toma, usa `pnpm install --frozen-lockfile` y `pnpm turbo run build --filter=@echopath/web`.
+4. **Environment Variables:** `API_URL=https://<api>.onrender.com` (sin `/` final). Se lee en el build, no en tiempo de ejecución.
+5. **Deploy.** Abre `https://<proyecto>.vercel.app/health`: debe mostrar el estado del API.
 
-1. **Add New → Project**, importa el repo. *Root Directory:* `apps/web`; activa *Include source files outside of the Root Directory* (el workspace usa `packages/api-client`).
-2. Variable de entorno: `API_URL=https://<api>.onrender.com` (sin `/` final).
-3. Despliega. Si cambias `API_URL`, redespliega.
+## 4. Dominio final
+1. Vercel → **Settings → Domains**: añade tu dominio y configura el DNS que indique.
+2. Render → `echopath-api` **y** `echopath-worker` → `WEB_ORIGIN=https://tu-dominio` (exacto, sin `/` final) → guarda y redespliega.
+3. R2 → CORS: pon el mismo dominio en `AllowedOrigins`.
+4. Si cambiaste la URL del API (dominio propio), actualiza `API_URL` en Vercel y **redespliega** la web.
 
-## 4. Dominio y verificación
+## 5. Prueba de humo
+Registro → onboarding → una lección → ver XP y streak → subir foto de perfil → grabar un ejercicio hablado y escucharlo en `/profile` → prueba de ubicación. Si la foto o las grabaciones fallan con 503, faltan las claves de R2; si fallan en el navegador, revisa el CORS de R2.
 
-1. Asigna tu dominio a Vercel y vuelve a Render para poner `WEB_ORIGIN=https://tu-dominio` exacto (API y worker).
-2. Configura el origen en el CORS de R2 con el mismo dominio.
-3. Prueba completa: registro → onboarding → una lección → subir una grabación → prueba de ubicación.
-
-## 5. Operación
-
-- Activa backups de Postgres en Render y prueba una restauración antes de abrir la beta.
-- Mantén `TUTOR_DAILY_MESSAGE_LIMIT` bajo mientras midas el costo de IA.
-- Las migraciones se aplican solas en cada despliegue; escríbelas retrocompatibles.
-- Para probar la imagen en local: `docker build -f apps/api/Dockerfile -t echopath-api .`
+## 6. Operación
+- Cada push a `main` redespliega web y API. Las migraciones se aplican antes del cambio de tráfico: escríbelas retrocompatibles.
+- Activa los backups de Postgres en Render y prueba una restauración antes de abrir la beta.
+- Cuando lleguen la transcripción y el tutor (Fases 2–3), añade `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY` y `STT_PROVIDER=deepgram` en el API y el worker.
+- Imagen en local: `docker build -f apps/api/Dockerfile -t echopath-api .`
