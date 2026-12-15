@@ -124,6 +124,42 @@ export interface paths {
         patch: operations["identity_update_me"];
         trace?: never;
     };
+    "/api/v1/me/avatar/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a short-lived URL to upload a new profile photo */
+        post: operations["identity_start_avatar_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Redirect to your profile photo */
+        get: operations["identity_get_avatar"];
+        /** Use the uploaded photo as your avatar */
+        put: operations["identity_confirm_avatar"];
+        post?: never;
+        /** Remove your profile photo */
+        delete: operations["identity_remove_avatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/onboarding/options": {
         parameters: {
             query?: never;
@@ -158,6 +194,75 @@ export interface paths {
         head?: never;
         /** Change part of the profile */
         patch: operations["onboarding_update_profile"];
+        trace?: never;
+    };
+    "/api/v1/onboarding/placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest placement test */
+        get: operations["onboarding_current_placement"];
+        put?: never;
+        /** Start the placement test, or resume it */
+        post: operations["onboarding_start_placement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/placement/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip the test and start at Stage 1 */
+        post: operations["onboarding_skip_placement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/placement/{test_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer one item (the first answer counts) */
+        post: operations["onboarding_answer_placement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/placement/{test_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish the test: level, starting stage and admission */
+        post: operations["onboarding_complete_placement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/learning/path": {
@@ -245,6 +350,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/speech/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start saving a recording: get a short-lived upload URL */
+        post: operations["speech_start_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speech/recordings/{recording_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm that the audio was uploaded */
+        post: operations["speech_complete_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speech/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your saved recordings */
+        get: operations["speech_list_recordings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speech/recordings/{recording_id}/url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A short-lived URL to play or download a recording */
+        get: operations["speech_recording_url"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speech/recordings/{recording_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a recording for good */
+        delete: operations["speech_delete_recording"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -294,6 +484,41 @@ export interface components {
             /** Listening Seconds */
             listening_seconds: number;
         };
+        /** AvatarConfirmIn */
+        AvatarConfirmIn: {
+            /**
+             * Upload Id
+             * Format: uuid
+             */
+            upload_id: string;
+        };
+        /** AvatarUploadIn */
+        AvatarUploadIn: {
+            /**
+             * Content Type
+             * @enum {string}
+             */
+            content_type: "image/webp" | "image/jpeg" | "image/png";
+            /** Size Bytes */
+            size_bytes: number;
+        };
+        /**
+         * AvatarUploadOut
+         * @description Send `file` to `upload_url` with a PUT and these headers, then confirm with `upload_id`.
+         */
+        AvatarUploadOut: {
+            /**
+             * Upload Id
+             * Format: uuid
+             */
+            upload_id: string;
+            /** Upload Url */
+            upload_url: string;
+            /** Headers */
+            headers: {
+                [key: string]: string;
+            };
+        };
         /** ChangePasswordIn */
         ChangePasswordIn: {
             /** Current Password */
@@ -338,7 +563,7 @@ export interface components {
         };
         /**
          * Estimate
-         * @description How long the path to the target takes at a daily goal, starting from Stage 1.
+         * @description How long the path to the target takes at a daily goal, from the starting stage.
          */
         Estimate: {
             /**
@@ -490,6 +715,11 @@ export interface components {
              * @description The next lesson to do, if any
              */
             current_lesson_id: string | null;
+            /**
+             * Current Stage Id
+             * @description The learner's stage: the next lesson's, or where the placement put them
+             */
+            current_stage_id: string | null;
         };
         /** PathStageOut */
         PathStageOut: {
@@ -526,6 +756,97 @@ export interface components {
             title: string;
             /** Lessons */
             lessons: components["schemas"]["PathLessonOut"][];
+        };
+        /** PlacementAnswerIn */
+        PlacementAnswerIn: {
+            /** Item Id */
+            item_id: string;
+            /** Answer */
+            answer: {
+                [key: string]: unknown;
+            };
+            /**
+             * Speaking Seconds
+             * @default 0
+             */
+            speaking_seconds: number;
+        };
+        /**
+         * PlacementAnswerOut
+         * @description No feedback during the test: only what the player needs to go on.
+         */
+        PlacementAnswerOut: {
+            /** Item Id */
+            item_id: string;
+            /** Listening Done */
+            listening_done: boolean;
+        };
+        /**
+         * PlacementItemOut
+         * @description A placement item without its answers. `level` is hidden too.
+         */
+        PlacementItemOut: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        /** PlacementOut */
+        PlacementOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_progress" | "completed" | "skipped";
+            /** Listening */
+            listening: components["schemas"]["PlacementItemOut"][];
+            /** Speaking */
+            speaking: components["schemas"]["PlacementItemOut"][];
+            /**
+             * Answered
+             * @description Ids of the items already answered
+             */
+            answered: string[];
+            /**
+             * Listening Done
+             * @description No listening item is left, or a level band was failed (the rest is skipped)
+             */
+            listening_done: boolean;
+            result: components["schemas"]["PlacementResultOut"] | null;
+        };
+        /** PlacementResultOut */
+        PlacementResultOut: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "A2" | "B1" | "B1+" | "B2" | "B2+" | "C1";
+            /** Admitted */
+            admitted: boolean;
+            /**
+             * Provisional
+             * @description True while speaking is not graded yet (ADR 0009)
+             */
+            provisional: boolean;
+            start_stage: components["schemas"]["StageRef"] | null;
+            /** Target Level */
+            target_level: ("C1" | "C2") | null;
+            /** Retake After */
+            retake_after: string | null;
+            /**
+             * Can Retake
+             * @description Not admitted, and the waiting time is over
+             */
+            can_retake: boolean;
         };
         /**
          * ProfileIn
@@ -577,6 +898,16 @@ export interface components {
             daily_goal_minutes: 10 | 20 | 30 | 45 | 60;
             /** Goal */
             goal: string | null;
+            /**
+             * Start Stage
+             * @description Stage position the path starts at; None until the placement test
+             */
+            start_stage: number | null;
+            /**
+             * Placement Level
+             * @description Placement result; None if skipped
+             */
+            placement_level: string | null;
             estimate: components["schemas"]["Estimate"];
         };
         /**
@@ -594,6 +925,54 @@ export interface components {
             daily_goal_minutes?: (10 | 20 | 30 | 45 | 60) | null;
             /** Goal */
             goal?: string | null;
+        };
+        /** RecordingOut */
+        RecordingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Title */
+            title: string;
+            /** Prompt */
+            prompt: string | null;
+            /** Exercise Type */
+            exercise_type: string | null;
+            /** Mime Type */
+            mime_type: string;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Retain Until */
+            retain_until: string | null;
+        };
+        /** RecordingPage */
+        RecordingPage: {
+            /** Items */
+            items: components["schemas"]["RecordingOut"][];
+            /**
+             * Next Cursor
+             * @description Pass it as `cursor` to get the next page.
+             */
+            next_cursor?: string | null;
+        };
+        /** RecordingUrlOut */
+        RecordingUrlOut: {
+            /** Url */
+            url: string;
+            /** Expires In */
+            expires_in: number;
+            /** Filename */
+            filename: string;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -616,6 +995,17 @@ export interface components {
         /** SessionOut */
         SessionOut: {
             user: components["schemas"]["UserOut"];
+        };
+        /** StageRef */
+        StageRef: {
+            /** Id */
+            id: string;
+            /** Position */
+            position: number;
+            /** Level */
+            level: string;
+            /** Title */
+            title: string;
         };
         /** StreakOut */
         StreakOut: {
@@ -673,6 +1063,37 @@ export interface components {
             /** Listening Minutes */
             listening_minutes: number;
         };
+        /** UploadIn */
+        UploadIn: {
+            /**
+             * Mime Type
+             * @example audio/webm;codecs=opus
+             */
+            mime_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Exercise Id */
+            exercise_id?: string | null;
+        };
+        /**
+         * UploadOut
+         * @description Send the file to `upload_url` with a PUT and these headers, then call `complete`.
+         */
+        UploadOut: {
+            /**
+             * Recording Id
+             * Format: uuid
+             */
+            recording_id: string;
+            /** Upload Url */
+            upload_url: string;
+            /** Headers */
+            headers: {
+                [key: string]: string;
+            };
+        };
         /** UserOut */
         UserOut: {
             /**
@@ -705,6 +1126,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Avatar Url
+             * @description Stable path that redirects to the photo; the version busts the browser cache.
+             */
+            readonly avatar_url: string | null;
         };
         /**
          * UserUpdateIn
@@ -975,6 +1401,117 @@ export interface operations {
             };
         };
     };
+    identity_start_avatar_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvatarUploadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarUploadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    identity_get_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            307: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No profile photo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    identity_confirm_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvatarConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    identity_remove_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+        };
+    };
     onboarding_options: {
         parameters: {
             query?: never;
@@ -1068,6 +1605,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    onboarding_current_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementOut"];
+                };
+            };
+        };
+    };
+    onboarding_start_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementOut"];
+                };
+            };
+        };
+    };
+    onboarding_skip_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementOut"];
+                };
+            };
+        };
+    };
+    onboarding_answer_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacementAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementAnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    onboarding_complete_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementOut"];
                 };
             };
             /** @description Validation Error */
@@ -1212,6 +1875,164 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+        };
+    };
+    speech_start_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    speech_complete_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    speech_list_recordings: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    speech_recording_url: {
+        parameters: {
+            query?: {
+                download?: boolean;
+            };
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingUrlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    speech_delete_recording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

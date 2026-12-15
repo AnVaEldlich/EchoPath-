@@ -13,6 +13,7 @@ from echopath.modules.curriculum.content_schema import (
     LessonFile,
     LoadedStage,
     LoadedUnit,
+    PlacementFile,
     StageFile,
     UnitFile,
 )
@@ -93,6 +94,41 @@ def _check_exercises(reader: _Reader, path: Path, lesson: LessonFile) -> None:
                 reader.report(path, f"{prefix}: {error['msg']}")
 
 
+def _check_payload(
+    reader: _Reader, path: Path, where: str, kind: str, payload: dict[str, Any]
+) -> None:
+    try:
+        schema = EXERCISE_TYPES[kind].model_validate(payload)
+    except ValidationError as exc:
+        for error in exc.errors():
+            inner = ".".join(str(part) for part in error["loc"])
+            reader.report(
+                path, f"{where}.payload" + (f".{inner}" if inner else "") + f": {error['msg']}"
+            )
+        return
+    if kind == "listen_and_answer" and getattr(schema, "options", None) is None:
+        reader.report(path, f"{where}.payload: placement questions need options")
+
+
+def _load_placement(reader: _Reader, path: Path, domain_ids: set[str]) -> PlacementFile | None:
+    placement = reader.read(path, PlacementFile)
+    if placement is None:
+        return None
+    if placement.domain != path.stem:
+        reader.report(path, f"domain {placement.domain!r} must match its file name")
+    if placement.domain not in domain_ids:
+        reader.report(path, f"domain {placement.domain!r} has no file in domains/")
+    for index, item in enumerate(placement.listening):
+        _check_payload(reader, path, f"listening.{index}", item.type, item.payload)
+    for index, task in enumerate(placement.speaking):
+        _check_payload(reader, path, f"speaking.{index}", task.type, task.payload)
+    ids = [item.id for item in placement.listening] + [task.id for task in placement.speaking]
+    _check_unique(reader, path, "item id", ids)
+    if not any(item.level == "B1" for item in placement.listening):
+        reader.report(path, "listening: needs at least one B1 item (it decides admission)")
+    return placement
+
+
 def _load_unit(reader: _Reader, folder: Path, domain_ids: set[str]) -> LoadedUnit | None:
     unit_path = folder / "unit.yaml"
     unit = reader.read(unit_path, UnitFile)
@@ -164,9 +200,16 @@ def load_curriculum(root: Path) -> Curriculum:
         (lesson.id for s in stages for u in s.units for lesson in u.lessons),
     )
 
+    placements = [
+        placement
+        for path in _yaml_files(root / "placement")
+        if (placement := _load_placement(reader, path, domain_ids)) is not None
+    ]
+
     if reader.problems:
         raise ContentError(reader.problems)
     return Curriculum(
         domains=sorted(domains, key=lambda domain: domain.id),
         stages=sorted(stages, key=lambda loaded: loaded.stage.order),
+        placements=placements,
     )

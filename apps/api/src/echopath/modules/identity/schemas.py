@@ -3,7 +3,7 @@ from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, field_validator
 
 UserStatusValue = Literal["pending_placement", "active", "not_admitted", "deleted"]
 LanguageCode = Literal["en", "es"]
@@ -68,6 +68,15 @@ class UserOut(BaseModel):
     explanation_language: LanguageCode
     status: UserStatusValue
     created_at: datetime
+    avatar_updated_at: datetime | None = Field(default=None, exclude=True)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def avatar_url(self) -> str | None:
+        """Stable path that redirects to the photo; the version busts the browser cache."""
+        if self.avatar_updated_at is None:
+            return None
+        return f"/api/v1/me/avatar?v={int(self.avatar_updated_at.timestamp())}"
 
 
 class UserUpdateIn(BaseModel):
@@ -95,3 +104,23 @@ class ChangePasswordIn(BaseModel):
 
 class SessionOut(BaseModel):
     user: UserOut
+
+
+AvatarContentType = Literal["image/webp", "image/jpeg", "image/png"]
+
+
+class AvatarUploadIn(BaseModel):
+    content_type: AvatarContentType
+    size_bytes: int = Field(gt=0)
+
+
+class AvatarUploadOut(BaseModel):
+    """Send `file` to `upload_url` with a PUT and these headers, then confirm with `upload_id`."""
+
+    upload_id: UUID
+    upload_url: str
+    headers: dict[str, str]
+
+
+class AvatarConfirmIn(BaseModel):
+    upload_id: UUID

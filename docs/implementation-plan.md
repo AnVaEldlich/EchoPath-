@@ -88,7 +88,7 @@ Hito (algo que un usuario real puede usar)  →  Fase (2–4 semanas)  →  Épi
 | ID | Épica | Módulos | Fases |
 |---|---|---|---|
 | E01 | Cuenta y sesión | identity | 0 ✅, 1 (cambiar contraseña), 6 (Google, verificar y cambiar email), 7 (exportar y borrar cuenta) |
-| E02 | **Perfil y ajustes** | identity, onboarding | 1 (editar perfil), 6 (foto, recordatorios) |
+| E02 | **Perfil y ajustes** | identity, onboarding, speech | 1 (editar perfil, foto y grabaciones), 6 (recordatorios) |
 | E03 | Onboarding y prueba de ubicación | onboarding | 1, 8 (colocación en el tramo C2) |
 | E04 | Currículo como código | curriculum | 1, 4, 8 |
 | E05 | Camino y reproductor de lecciones | learning | 1 |
@@ -144,6 +144,11 @@ Cada fase termina con algo usable. Las estimaciones son para una persona a medio
   - Reglas que viven en el API:
     - Un cambio de zona horaria aplica desde el siguiente día local, para no romper ni regalar el streak.
     - Cambiar de área no borra horas ni etapa: las lecciones siguientes salen del nuevo pack.
+- [x] [E02] **Foto de perfil y grabaciones en el perfil** (adelantado por pedido del usuario; [ADR 0010](decisions/0010-grabaciones-y-foto-de-perfil.md)):
+  - Foto: el navegador recorta un cuadrado de 256 px y lo sube con URL prefirmada; se puede cambiar y quitar.
+  - Grabaciones: la toma final de cada ejercicio hablado se guarda al comprobar la respuesta. En `/profile` se pueden escuchar, descargar, compartir (Web Share con el archivo) y borrar.
+  - Retención `AUDIO_RETENTION_DAYS`, cuota por usuario y aislamiento por `user_id`. Sin enlaces públicos.
+  - Esto adelanta solo la subida simple de E08; la subida multiparte, la transcripción y el respaldo en IndexedDB siguen en la Fase 2.
 - [x] [E01] **Cambiar contraseña** (`POST /auth/change-password`): pide la contraseña actual y cierra las demás sesiones, pero mantiene la actual.
 - [x] [E04] **Contenido como código**: esquema YAML del currículo en `content/`, validado con Pydantic; `echopath content sync` lo carga en la base de datos y `echopath content stats` compara lo escrito contra las metas de [sizing.md](sizing.md#2-contenido-por-área).
 - [x] [E05] **Mapa del camino** (estilo Duolingo): etapas → unidades → lecciones, con estados bloqueada / disponible / en curso / completada. Las etapas del tramo C2 se muestran como "próximamente" hasta la Fase 8.

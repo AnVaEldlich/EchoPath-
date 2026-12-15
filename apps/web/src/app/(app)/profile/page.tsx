@@ -5,11 +5,13 @@ import { SettingsSection } from "@/components/shared/settings-section";
 import { LoadingScreen } from "@/components/shared/status-screens";
 import { ProgressOverview } from "@/features/gamification/components/progress-overview";
 import { AccountSettingsForm } from "@/features/identity/components/account-settings-form";
+import { AvatarEditor } from "@/features/identity/components/avatar-editor";
 import { ChangePasswordForm } from "@/features/identity/components/change-password-form";
 import { CurrentStage } from "@/features/learning/components/current-stage";
 import { useOnboardingOptions } from "@/features/onboarding/api/use-onboarding";
 import { subdomainLabel } from "@/features/onboarding/components/labels";
 import { LearningSettingsForm } from "@/features/onboarding/components/learning-settings-form";
+import { RecordingsSection } from "@/features/speech/components/recordings-section";
 
 /** Progress (read only), then account, learning plan and password, each saved on its own. */
 export default function ProfilePage() {
@@ -20,12 +22,7 @@ export default function ProfilePage() {
       {({ user, profile }) => (
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
           <header className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className="grid size-16 shrink-0 place-items-center rounded-full bg-primary text-2xl font-extrabold text-primary-foreground shadow-[0_4px_0_var(--color-primary-shadow)]"
-            >
-              {user.display_name.charAt(0).toUpperCase()}
-            </span>
+            <AvatarEditor user={user} />
             <div>
               <h1 className="text-2xl font-extrabold">{user.display_name}</h1>
               <p className="text-muted-foreground">
@@ -39,6 +36,14 @@ export default function ProfilePage() {
               <CurrentStage />
               <ProgressOverview />
             </div>
+          </SettingsSection>
+
+          <SettingsSection
+            id="recordings-title"
+            title="Your recordings"
+            description="The spoken answers you saved in your lessons. Listen again, download or share them."
+          >
+            <RecordingsSection />
           </SettingsSection>
 
           <SettingsSection

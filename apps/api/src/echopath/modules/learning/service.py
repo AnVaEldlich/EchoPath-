@@ -41,6 +41,7 @@ class _PathState:
     statuses: dict[str, LessonStatus]
     progress: dict[str, LessonProgress]
     current_lesson_id: str | None
+    current_stage_id: str | None
 
 
 def _lesson_locked() -> AppError:
@@ -67,37 +68,64 @@ class LearningService:
     async def _state(self, user_id: UUID) -> _PathState:
         """Unlock rule (phase 1): the path is one line; a lesson opens when the previous is done."""
         profile = await self._onboarding.get_profile(user_id)
+        if profile.start_stage is None:
+            raise AppError("placement_required", "Take the placement test first.", 409)
+        start = profile.start_stage
         stages = await self._curriculum.path(profile.domain)
         progress = {
             row.lesson_id: row
             for row in await repository.list_lesson_progress(self._session, user_id)
         }
-        sequence: list[LessonSummary] = [
-            lesson
-            for stage in stages
-            if stage.track in OPEN_TRACKS
+        open_stages = [stage for stage in stages if stage.track in OPEN_TRACKS]
+        # Stages below the placement stay open for practice; the line starts at `start`.
+        earlier: list[tuple[str, LessonSummary]] = [
+            (stage.id, lesson)
+            for stage in open_stages
+            if stage.position < start
+            for unit in stage.units
+            for lesson in unit.lessons
+        ]
+        sequence: list[tuple[str, LessonSummary]] = [
+            (stage.id, lesson)
+            for stage in open_stages
+            if stage.position >= start
             for unit in stage.units
             for lesson in unit.lessons
         ]
         statuses: dict[str, LessonStatus] = {}
+        current: tuple[str, str] | None = None
+        fallback: tuple[str, str] | None = None
+        for _, lesson in earlier:
+            statuses[lesson.id] = self._status(progress.get(lesson.id), unlocked=True)
         previous_done = True
-        current: str | None = None
-        for lesson in sequence:
-            row = progress.get(lesson.id)
-            status: LessonStatus
-            if row is not None and row.times_completed > 0:
-                status = "completed"
-            elif row is not None:
-                status = "in_progress"
-            elif previous_done:
-                status = "available"
-            else:
-                status = "locked"
+        for stage_id, lesson in sequence:
+            status = self._status(progress.get(lesson.id), unlocked=previous_done)
             statuses[lesson.id] = status
             if current is None and status in ("available", "in_progress"):
-                current = lesson.id
+                current = (stage_id, lesson.id)
             previous_done = status == "completed"
-        return _PathState(stages, statuses, progress, current)
+        if current is None:
+            # The placed stage has no lessons yet: offer the earlier ones meanwhile.
+            fallback = next(
+                (
+                    (stage_id, lesson.id)
+                    for stage_id, lesson in earlier
+                    if statuses[lesson.id] in ("available", "in_progress")
+                ),
+                None,
+            )
+        placed = next((stage.id for stage in stages if stage.position == start), None)
+        current_stage = current[0] if current else placed
+        lesson_id = current[1] if current else (fallback[1] if fallback else None)
+        return _PathState(stages, statuses, progress, lesson_id, current_stage)
+
+    @staticmethod
+    def _status(row: LessonProgress | None, *, unlocked: bool) -> LessonStatus:
+        if row is not None and row.times_completed > 0:
+            return "completed"
+        if row is not None:
+            return "in_progress"
+        return "available" if unlocked else "locked"
 
     async def path(self, user_id: UUID) -> PathOut:
         state = await self._state(user_id)
@@ -117,7 +145,7 @@ class LearningService:
                 stage_status = "coming_soon"
             elif lesson_statuses and all(s == "completed" for s in lesson_statuses):
                 stage_status = "completed"
-            elif any(s != "locked" for s in lesson_statuses):
+            elif stage.id == state.current_stage_id or any(s != "locked" for s in lesson_statuses):
                 stage_status = "active"
             else:
                 stage_status = "locked"
@@ -156,7 +184,11 @@ class LearningService:
                     ],
                 )
             )
-        return PathOut(stages=stages, current_lesson_id=state.current_lesson_id)
+        return PathOut(
+            stages=stages,
+            current_lesson_id=state.current_lesson_id,
+            current_stage_id=state.current_stage_id,
+        )
 
     async def lesson(self, user_id: UUID, lesson_id: str) -> LessonOut:
         detail = await self._curriculum.get_lesson(lesson_id)

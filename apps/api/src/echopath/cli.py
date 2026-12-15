@@ -52,7 +52,10 @@ def _content(action: str, content_dir: Path | None) -> None:
 
     if action == "validate":
         curriculum = _load(content_dir)
-        print(f"Content OK: {len(curriculum.stages)} stages, {len(curriculum.lessons())} lessons.")
+        print(
+            f"Content OK: {len(curriculum.stages)} stages, {len(curriculum.lessons())} lessons, "
+            f"{len(curriculum.placements)} placement test(s)."
+        )
     elif action == "stats":
         print(render_stats(content_stats(_load(content_dir))))
     else:

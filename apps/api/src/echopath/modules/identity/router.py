@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Request, Response, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from echopath.core.config import get_settings
 from echopath.core.errors import AppError, error_response
@@ -9,10 +9,14 @@ from echopath.modules.identity.dependencies import (
     ACCESS_COOKIE,
     REFRESH_COOKIE,
     SESSION_MARKER_COOKIE,
+    AvatarServiceDep,
     CurrentUser,
     IdentityServiceDep,
 )
 from echopath.modules.identity.schemas import (
+    AvatarConfirmIn,
+    AvatarUploadIn,
+    AvatarUploadOut,
     ChangePasswordIn,
     LoginIn,
     RegisterIn,
@@ -130,3 +134,39 @@ async def me(user: CurrentUser) -> UserOut:
 @router.patch("/me", response_model=UserOut, summary="Update the signed-in user")
 async def update_me(body: UserUpdateIn, user: CurrentUser, service: IdentityServiceDep) -> UserOut:
     return UserOut.model_validate(await service.update_user(user.id, body))
+
+
+@router.post(
+    "/me/avatar/uploads",
+    response_model=AvatarUploadOut,
+    summary="Get a short-lived URL to upload a new profile photo",
+)
+async def start_avatar_upload(
+    body: AvatarUploadIn, user: CurrentUser, service: AvatarServiceDep
+) -> AvatarUploadOut:
+    return await service.request_upload(user.id, body)
+
+
+@router.put("/me/avatar", response_model=UserOut, summary="Use the uploaded photo as your avatar")
+async def confirm_avatar(
+    body: AvatarConfirmIn, user: CurrentUser, service: AvatarServiceDep
+) -> UserOut:
+    return UserOut.model_validate(await service.confirm(user.id, body.upload_id))
+
+
+@router.delete("/me/avatar", response_model=UserOut, summary="Remove your profile photo")
+async def remove_avatar(user: CurrentUser, service: AvatarServiceDep) -> UserOut:
+    return UserOut.model_validate(await service.remove(user.id))
+
+
+@router.get(
+    "/me/avatar",
+    status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    response_class=RedirectResponse,
+    responses={404: {"description": "No profile photo"}},
+    summary="Redirect to your profile photo",
+)
+async def get_avatar(user: CurrentUser, service: AvatarServiceDep) -> RedirectResponse:
+    url = await service.download_url(user.id)
+    # The signed URL lives 15 minutes; the browser may reuse the redirect for a shorter time.
+    return RedirectResponse(url, status_code=302, headers={"Cache-Control": "private, max-age=300"})

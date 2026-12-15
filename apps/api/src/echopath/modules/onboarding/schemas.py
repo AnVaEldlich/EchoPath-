@@ -52,7 +52,7 @@ class ProfileUpdateIn(BaseModel):
 
 
 class Estimate(BaseModel):
-    """How long the path to the target takes at a daily goal, starting from Stage 1."""
+    """How long the path to the target takes at a daily goal, from the starting stage."""
 
     target_level: TargetLevel
     hours: int
@@ -78,4 +78,8 @@ class ProfileOut(BaseModel):
     target_level: TargetLevel
     daily_goal_minutes: DailyGoalMinutes
     goal: str | None
+    start_stage: int | None = Field(
+        description="Stage position the path starts at; None until the placement test"
+    )
+    placement_level: str | None = Field(description="Placement result; None if skipped")
     estimate: Estimate

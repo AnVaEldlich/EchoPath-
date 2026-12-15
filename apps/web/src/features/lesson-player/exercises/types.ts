@@ -4,7 +4,12 @@ import { z } from "zod";
 import type { Exercise } from "../api/use-lesson";
 
 /** What an exercise hands to the player once the learner has answered. */
-export type Draft = { answer: Record<string, unknown>; speakingSeconds: number };
+export type Draft = {
+  answer: Record<string, unknown>;
+  speakingSeconds: number;
+  /** The learner's take. Spoken exercises include it so the player can save it to the profile. */
+  recording?: Blob;
+};
 
 export type ExerciseProps<P> = {
   exercise: Exercise;

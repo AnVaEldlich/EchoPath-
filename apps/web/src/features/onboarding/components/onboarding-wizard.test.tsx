@@ -70,7 +70,7 @@ describe("OnboardingWizard", () => {
     await user.click(await screen.findByRole("radio", { name: /Español/ }));
     await user.click(screen.getByRole("button", { name: "Start my path" }));
 
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/learn"));
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/placement"));
     expect(requests.map(({ method, url }) => `${method} ${new URL(url).pathname}`)).toEqual([
       "PUT /api/v1/onboarding/profile",
       "PATCH /api/v1/me",

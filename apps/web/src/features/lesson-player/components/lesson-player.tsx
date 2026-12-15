@@ -3,12 +3,14 @@
 import { Lock, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo, useReducer } from "react";
 import { toast } from "sonner";
 
 import { ActionButton } from "@/components/shared/action-button";
 import { ErrorScreen, LoadingScreen } from "@/components/shared/status-screens";
 import { Progress } from "@/components/ui/progress";
+import { saveRecording } from "@/features/speech/api/use-recordings";
 import { ApiError } from "@/lib/api";
 
 import {
@@ -45,6 +47,7 @@ function LockedScreen() {
 function Player({ lesson, celebration }: { lesson: Lesson; celebration?: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, lesson.start_index, (start) => initialPlayerState(start, newId));
   const attempt = useRecordAttempt();
+  const queryClient = useQueryClient();
   const complete = useCompleteLesson(lesson.id);
   const total = lesson.exercises.length;
   const exercise = lesson.exercises[state.index];
@@ -69,7 +72,7 @@ function Player({ lesson, celebration }: { lesson: Lesson; celebration?: ReactNo
     );
   }
 
-  const submit = (answer: Record<string, unknown>, speakingSeconds: number) => {
+  const submit = (answer: Record<string, unknown>, speakingSeconds: number, recording?: Blob) => {
     if (!exercise) return;
     dispatch({ type: "checking" });
     attempt.mutate(
@@ -81,7 +84,15 @@ function Player({ lesson, celebration }: { lesson: Lesson; celebration?: ReactNo
         listening_seconds: Math.round(state.listenedSeconds * 10) / 10,
       },
       {
-        onSuccess: (result) => dispatch({ type: "checked", result }),
+        onSuccess: (result) => {
+          dispatch({ type: "checked", result });
+          // Keep the final take in the learner's profile. It never blocks or fails the lesson.
+          if (recording) {
+            saveRecording(queryClient, { blob: recording, seconds: speakingSeconds, exerciseId: exercise.id }).catch(
+              () => toast.message("We couldn't save that recording to your profile."),
+            );
+          }
+        },
         onError: () => {
           dispatch({ type: "failed" });
           toast.error("We couldn't check that answer. Try again.");
@@ -146,7 +157,9 @@ function Player({ lesson, celebration }: { lesson: Lesson; celebration?: ReactNo
               )}
               <ActionButton
                 disabled={!state.draft || checking}
-                onClick={() => state.draft && submit(state.draft.answer, state.draft.speakingSeconds)}
+                onClick={() =>
+                  state.draft && submit(state.draft.answer, state.draft.speakingSeconds, state.draft.recording)
+                }
                 className="sm:min-w-40"
               >
                 {checking ? "Checking…" : "Check"}

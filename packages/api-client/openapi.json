@@ -311,6 +311,122 @@
         }
       }
     },
+    "/api/v1/me/avatar/uploads": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Get a short-lived URL to upload a new profile photo",
+        "operationId": "identity_start_avatar_upload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvatarUploadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarUploadOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/avatar": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Redirect to your profile photo",
+        "operationId": "identity_get_avatar",
+        "responses": {
+          "307": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No profile photo"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Use the uploaded photo as your avatar",
+        "operationId": "identity_confirm_avatar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvatarConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Remove your profile photo",
+        "operationId": "identity_remove_avatar",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/onboarding/options": {
       "get": {
         "tags": [
@@ -414,6 +530,163 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/placement": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "The latest placement test",
+        "operationId": "onboarding_current_placement",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Start the placement test, or resume it",
+        "operationId": "onboarding_start_placement",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/placement/skip": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Skip the test and start at Stage 1",
+        "operationId": "onboarding_skip_placement",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/placement/{test_id}/answers": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Answer one item (the first answer counts)",
+        "operationId": "onboarding_answer_placement",
+        "parameters": [
+          {
+            "name": "test_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Test Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacementAnswerIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementAnswerOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/placement/{test_id}/complete": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Finish the test: level, starting stage and admission",
+        "operationId": "onboarding_complete_placement",
+        "parameters": [
+          {
+            "name": "test_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Test Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementOut"
                 }
               }
             }
@@ -597,6 +870,241 @@
           }
         }
       }
+    },
+    "/api/v1/speech/uploads": {
+      "post": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Start saving a recording: get a short-lived upload URL",
+        "operationId": "speech_start_upload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/speech/recordings/{recording_id}/complete": {
+      "post": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Confirm that the audio was uploaded",
+        "operationId": "speech_complete_upload",
+        "parameters": [
+          {
+            "name": "recording_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Recording Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/speech/recordings": {
+      "get": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Your saved recordings",
+        "operationId": "speech_list_recordings",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/speech/recordings/{recording_id}/url": {
+      "get": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "A short-lived URL to play or download a recording",
+        "operationId": "speech_recording_url",
+        "parameters": [
+          {
+            "name": "recording_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Recording Id"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingUrlOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/speech/recordings/{recording_id}": {
+      "delete": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Delete a recording for good",
+        "operationId": "speech_delete_recording",
+        "parameters": [
+          {
+            "name": "recording_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Recording Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -681,6 +1189,72 @@
           "listening_seconds"
         ],
         "title": "AttemptOut"
+      },
+      "AvatarConfirmIn": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Upload Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upload_id"
+        ],
+        "title": "AvatarConfirmIn"
+      },
+      "AvatarUploadIn": {
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "image/webp",
+              "image/jpeg",
+              "image/png"
+            ],
+            "title": "Content Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Size Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content_type",
+          "size_bytes"
+        ],
+        "title": "AvatarUploadIn"
+      },
+      "AvatarUploadOut": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Upload Id"
+          },
+          "upload_url": {
+            "type": "string",
+            "title": "Upload Url"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Headers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upload_id",
+          "upload_url",
+          "headers"
+        ],
+        "title": "AvatarUploadOut",
+        "description": "Send `file` to `upload_url` with a PUT and these headers, then confirm with `upload_id`."
       },
       "ChangePasswordIn": {
         "properties": {
@@ -815,7 +1389,7 @@
           "months"
         ],
         "title": "Estimate",
-        "description": "How long the path to the target takes at a daily goal, starting from Stage 1."
+        "description": "How long the path to the target takes at a daily goal, from the starting stage."
       },
       "ExerciseOut": {
         "properties": {
@@ -1157,12 +1731,25 @@
             ],
             "title": "Current Lesson Id",
             "description": "The next lesson to do, if any"
+          },
+          "current_stage_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Stage Id",
+            "description": "The learner's stage: the next lesson's, or where the placement put them"
           }
         },
         "type": "object",
         "required": [
           "stages",
-          "current_lesson_id"
+          "current_lesson_id",
+          "current_stage_id"
         ],
         "title": "PathOut"
       },
@@ -1257,6 +1844,222 @@
           "lessons"
         ],
         "title": "PathUnitOut"
+      },
+      "PlacementAnswerIn": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Item Id"
+          },
+          "answer": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Answer"
+          },
+          "speaking_seconds": {
+            "type": "number",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Speaking Seconds",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "answer"
+        ],
+        "title": "PlacementAnswerIn"
+      },
+      "PlacementAnswerOut": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "listening_done": {
+            "type": "boolean",
+            "title": "Listening Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "listening_done"
+        ],
+        "title": "PlacementAnswerOut",
+        "description": "No feedback during the test: only what the player needs to go on."
+      },
+      "PlacementItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "payload"
+        ],
+        "title": "PlacementItemOut",
+        "description": "A placement item without its answers. `level` is hidden too."
+      },
+      "PlacementOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "completed",
+              "skipped"
+            ],
+            "title": "Status"
+          },
+          "listening": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementItemOut"
+            },
+            "type": "array",
+            "title": "Listening"
+          },
+          "speaking": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementItemOut"
+            },
+            "type": "array",
+            "title": "Speaking"
+          },
+          "answered": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Answered",
+            "description": "Ids of the items already answered"
+          },
+          "listening_done": {
+            "type": "boolean",
+            "title": "Listening Done",
+            "description": "No listening item is left, or a level band was failed (the rest is skipped)"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacementResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "listening",
+          "speaking",
+          "answered",
+          "listening_done",
+          "result"
+        ],
+        "title": "PlacementOut"
+      },
+      "PlacementResultOut": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "A2",
+              "B1",
+              "B1+",
+              "B2",
+              "B2+",
+              "C1"
+            ],
+            "title": "Level"
+          },
+          "admitted": {
+            "type": "boolean",
+            "title": "Admitted"
+          },
+          "provisional": {
+            "type": "boolean",
+            "title": "Provisional",
+            "description": "True while speaking is not graded yet (ADR 0009)"
+          },
+          "start_stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StageRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "C1",
+                  "C2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          },
+          "retake_after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retake After"
+          },
+          "can_retake": {
+            "type": "boolean",
+            "title": "Can Retake",
+            "description": "Not admitted, and the waiting time is over"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "admitted",
+          "provisional",
+          "start_stage",
+          "target_level",
+          "retake_after",
+          "can_retake"
+        ],
+        "title": "PlacementResultOut"
       },
       "ProfileIn": {
         "properties": {
@@ -1364,6 +2167,30 @@
             ],
             "title": "Goal"
           },
+          "start_stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Stage",
+            "description": "Stage position the path starts at; None until the placement test"
+          },
+          "placement_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Level",
+            "description": "Placement result; None if skipped"
+          },
           "estimate": {
             "$ref": "#/components/schemas/Estimate"
           }
@@ -1376,6 +2203,8 @@
           "target_level",
           "daily_goal_minutes",
           "goal",
+          "start_stage",
+          "placement_level",
           "estimate"
         ],
         "title": "ProfileOut"
@@ -1458,6 +2287,140 @@
         "title": "ProfileUpdateIn",
         "description": "Only the fields sent are changed. A new domain needs a subdomain of that domain."
       },
+      "RecordingOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "exercise_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise Type"
+          },
+          "mime_type": {
+            "type": "string",
+            "title": "Mime Type"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "title": "Duration Seconds"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "retain_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retain Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "prompt",
+          "exercise_type",
+          "mime_type",
+          "duration_seconds",
+          "size_bytes",
+          "created_at",
+          "retain_until"
+        ],
+        "title": "RecordingOut"
+      },
+      "RecordingPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecordingOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass it as `cursor` to get the next page."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "RecordingPage"
+      },
+      "RecordingUrlOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "expires_in",
+          "filename"
+        ],
+        "title": "RecordingUrlOut"
+      },
       "RegisterIn": {
         "properties": {
           "email": {
@@ -1505,6 +2468,34 @@
           "user"
         ],
         "title": "SessionOut"
+      },
+      "StageRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "level",
+          "title"
+        ],
+        "title": "StageRef"
       },
       "StreakOut": {
         "properties": {
@@ -1626,6 +2617,76 @@
         ],
         "title": "TodayOut"
       },
+      "UploadIn": {
+        "properties": {
+          "mime_type": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Mime Type",
+            "examples": [
+              "audio/webm;codecs=opus"
+            ]
+          },
+          "size_bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Size Bytes"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Duration Seconds"
+          },
+          "exercise_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mime_type",
+          "size_bytes",
+          "duration_seconds"
+        ],
+        "title": "UploadIn"
+      },
+      "UploadOut": {
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recording Id"
+          },
+          "upload_url": {
+            "type": "string",
+            "title": "Upload Url"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Headers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recording_id",
+          "upload_url",
+          "headers"
+        ],
+        "title": "UploadOut",
+        "description": "Send the file to `upload_url` with a PUT and these headers, then call `complete`."
+      },
       "UserOut": {
         "properties": {
           "id": {
@@ -1690,6 +2751,19 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url",
+            "description": "Stable path that redirects to the photo; the version busts the browser cache.",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -1700,7 +2774,8 @@
           "timezone",
           "explanation_language",
           "status",
-          "created_at"
+          "created_at",
+          "avatar_url"
         ],
         "title": "UserOut"
       },

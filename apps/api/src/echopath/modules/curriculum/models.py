@@ -25,6 +25,8 @@ class DomainPack(ArchivableMixin, TimestampMixin, Base):
     subdomains: Mapped[list[str]] = mapped_column(JSONB)
     scenarios: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     vocabulary: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # The area's placement test (content/placement/<id>.yaml), or None without one.
+    placement: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
 
 class Stage(ArchivableMixin, TimestampMixin, Base):

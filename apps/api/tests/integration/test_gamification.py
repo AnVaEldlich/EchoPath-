@@ -48,6 +48,7 @@ async def learner(registered: AsyncClient, tmp_path: Path, clock: FakeClock) -> 
         await CurriculumService(session).sync(load_curriculum(root))
     profile = {"domain": "it", "subdomain": "backend", "daily_goal_minutes": 10}
     assert (await registered.put("/api/v1/onboarding/profile", json=profile)).status_code == 200
+    assert (await registered.post("/api/v1/onboarding/placement/skip")).status_code == 200
     return registered
 
 
@@ -200,12 +201,7 @@ async def test_five_minutes_spoken_keep_the_streak_without_a_lesson(learner: Asy
 async def test_time_zone_change_waits_for_the_next_local_day(
     learner: AsyncClient, clock: FakeClock
 ) -> None:
-    # Activate the user so a time zone change is deferred (it is immediate before placement).
-    from sqlalchemy import text
-
-    async with SessionFactory() as session:
-        await session.execute(text("UPDATE users SET status = 'active'"))
-        await session.commit()
+    # The fixture skipped placement, so the user is active and the change is deferred.
     await complete(learner, "s1-one")
     response = await learner.patch("/api/v1/me", json={"timezone": "Asia/Tokyo"})
     assert response.status_code == 200, response.text

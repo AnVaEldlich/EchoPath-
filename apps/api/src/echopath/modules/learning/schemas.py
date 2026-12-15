@@ -38,6 +38,9 @@ class PathStageOut(BaseModel):
 class PathOut(BaseModel):
     stages: list[PathStageOut]
     current_lesson_id: str | None = Field(description="The next lesson to do, if any")
+    current_stage_id: str | None = Field(
+        description="The learner's stage: the next lesson's, or where the placement put them"
+    )
 
 
 class ExerciseOut(BaseModel):

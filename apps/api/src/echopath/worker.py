@@ -2,10 +2,16 @@
 
 from typing import Any, ClassVar
 
+from arq import cron
 from arq.connections import RedisSettings
 
+from echopath.core.clock import utcnow
 from echopath.core.config import get_settings
+from echopath.core.db import SessionFactory
 from echopath.core.logging import configure_logging
+from echopath.integrations.storage import get_storage
+from echopath.modules.curriculum.service import CurriculumService
+from echopath.modules.speech.service import SpeechService
 
 
 async def startup(_: dict[str, Any]) -> None:
@@ -17,7 +23,15 @@ async def ping(_: dict[str, Any]) -> str:
     return "pong"
 
 
+async def purge_recordings(ctx: dict[Any, Any]) -> int:
+    """Hourly: deletes recordings past their retention date and uploads that never finished."""
+    async with SessionFactory() as session:
+        service = SpeechService(session, get_storage(), CurriculumService(session), utcnow)
+        return await service.purge_expired()
+
+
 class WorkerSettings:
-    functions: ClassVar[list[Any]] = [ping]
+    functions: ClassVar[list[Any]] = [ping, purge_recordings]
+    cron_jobs: ClassVar[list[Any]] = [cron(purge_recordings, minute=17)]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

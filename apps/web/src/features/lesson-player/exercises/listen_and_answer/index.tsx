@@ -22,7 +22,7 @@ type Payload = z.infer<typeof schema>;
 
 function ListenAndAnswer({ exercise, payload, checked, onDraft, onListened }: ExerciseProps<Payload>) {
   const player = usePlayer({ onListened });
-  const recorder = useRecorder({ onRecorded: (seconds) => onDraft({ answer: {}, speakingSeconds: seconds }) });
+  const recorder = useRecorder({ onRecorded: (seconds, recording) => onDraft({ answer: {}, speakingSeconds: seconds, recording }) });
   const [choice, setChoice] = useState<number>();
 
   return (

@@ -32,7 +32,9 @@ Solo las escribe `echopath content sync` ([ADR 0007](decisions/0007-carga-del-cu
 
 ## speech
 
-- **recordings** [speech]: `id`, `user_id`, `kind` (`attempt` | `free_talk` | `placement` | `tutor`), `storage_key`, `mime_type`, `duration_seconds`, `upload_status` (`uploading` | `uploaded` | `failed`), `multipart_upload_id`, `retain_until`.
+- **recordings** [speech]: `id`, `user_id`, `kind` (`attempt` | `free_talk` | `placement` | `tutor`), `storage_key`, `mime_type`, `duration_seconds`, `size_bytes`, `upload_status` (`uploading` | `uploaded` | `failed`), `multipart_upload_id`, `retain_until`.
+  - Hoy solo existe `kind = attempt`. `title`, `prompt`, `exercise_type`, `lesson_id` y `exercise_id` son texto plano (sin clave foránea) para mostrar la grabación en el perfil aunque cambie el contenido. `multipart_upload_id` llega con E08 y `failed` con la Fase 2.
+  - Un trabajo del worker borra cada hora las que pasaron `retain_until` y las subidas que nunca se confirmaron.
 - **transcripts** [speech]: `id`, `recording_id`, `provider`, `text`, `words` (jsonb: `[{w, start, end, confidence}]`), `language`, `status`.
 
 ## feedback

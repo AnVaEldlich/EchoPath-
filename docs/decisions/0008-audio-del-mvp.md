@@ -1,6 +1,6 @@
 # ADR 0008 — Audio de los ejercicios mientras no hay TTS ni STT
 
-- **Estado:** Aceptado (temporal, hasta E08 y `echopath content tts`)
+- **Estado:** Aceptado (temporal, hasta E08 y `echopath content tts`). **La grabación ya se sube** desde el [ADR 0010](0010-grabaciones-y-foto-de-perfil.md); lo demás sigue vigente.
 - **Fecha:** 2026-12-09
 
 ## Contexto

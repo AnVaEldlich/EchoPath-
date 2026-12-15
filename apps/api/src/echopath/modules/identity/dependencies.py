@@ -2,10 +2,13 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from echopath.core.clock import ClockDep
 from echopath.core.db import SessionDep
 from echopath.core.errors import AppError
 from echopath.core.redis import RedisDep
 from echopath.core.security import decode_access_token
+from echopath.integrations.storage import StorageDep
+from echopath.modules.identity.avatar import AvatarService
 from echopath.modules.identity.schemas import UserOut
 from echopath.modules.identity.service import IdentityService
 
@@ -20,6 +23,13 @@ def get_identity_service(session: SessionDep, redis: RedisDep) -> IdentityServic
 
 
 IdentityServiceDep = Annotated[IdentityService, Depends(get_identity_service)]
+
+
+def get_avatar_service(session: SessionDep, storage: StorageDep, clock: ClockDep) -> AvatarService:
+    return AvatarService(session, storage, clock)
+
+
+AvatarServiceDep = Annotated[AvatarService, Depends(get_avatar_service)]
 
 
 def _token_from(request: Request) -> str | None:

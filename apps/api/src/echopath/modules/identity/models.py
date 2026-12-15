@@ -30,6 +30,9 @@ class User(TimestampMixin, Base):
     explanation_language: Mapped[str] = mapped_column(String(2), default="en")
     status: Mapped[str] = mapped_column(String(32), default=UserStatus.PENDING_PLACEMENT)
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Object key of the profile photo; the version changes with each upload so browsers refetch.
+    avatar_key: Mapped[str | None] = mapped_column(String(255))
+    avatar_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class RefreshToken(TimestampMixin, Base):

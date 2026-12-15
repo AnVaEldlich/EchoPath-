@@ -30,7 +30,12 @@ Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404
 | 1 | `POST /learning/attempts` | learning | Registrar intento (idempotente con `client_attempt_id`). |
 | 1 | `POST /learning/lessons/{id}/complete` | learning | Cierra la lección; devuelve puntaje, XP, tiempo practicado y la siguiente lección. 400 `lesson_incomplete`. |
 | 1 | `GET /gamification/summary` | gamification | XP total, meta del día, streak (actual, récord, freezes, en riesgo), los últimos 7 días y horas de práctica. |
-| 1 | `POST /speech/uploads` | speech | URL prefirmada para audio corto. |
+| 1 | `POST /me/avatar/uploads` · `PUT /me/avatar` · `DELETE /me/avatar` | identity | Foto de perfil: URL prefirmada de subida, confirmación (el API verifica tipo y tamaño) y borrado. `UserOut.avatar_url` apunta a `GET /me/avatar`, que responde 302 a una URL prefirmada. [ADR 0010](decisions/0010-grabaciones-y-foto-de-perfil.md). |
+| 1 | `POST /speech/uploads` | speech | Anuncia una grabación corta y devuelve la URL prefirmada de subida (cuota, tipo, tamaño y duración validados). |
+| 1 | `POST /speech/recordings/{id}/complete` | speech | Confirma la subida (el API compara con lo anunciado) y fija `retain_until`. En la Fase 2 también cierra las grabaciones largas. |
+| 1 | `GET /speech/recordings` | speech | Grabaciones guardadas del usuario, de la más nueva a la más vieja (`limit`, `cursor`). |
+| 1 | `GET /speech/recordings/{id}/url?download=` | speech | URL prefirmada (≤ 15 min) para escuchar o descargar. 404 si es de otro usuario. |
+| 1 | `DELETE /speech/recordings/{id}` | speech | Borra el audio y el registro. |
 | 2 | `POST /speech/recordings` | speech | Crea grabación larga + subida multiparte. |
 | 2 | `POST /speech/recordings/{id}/parts` | speech | URL prefirmada para la parte N. |
 | 2 | `POST /speech/recordings/{id}/complete` | speech | Cierra la subida y encola el análisis. |

@@ -19,7 +19,7 @@ type Payload = z.infer<typeof schema>;
 function SpeakPrompt({ payload, checked, onDraft }: ExerciseProps<Payload>) {
   const recorder = useRecorder({
     maxSeconds: payload.max_seconds,
-    onRecorded: (seconds) => onDraft({ answer: {}, speakingSeconds: seconds }),
+    onRecorded: (seconds, recording) => onDraft({ answer: {}, speakingSeconds: seconds, recording }),
   });
 
   return (

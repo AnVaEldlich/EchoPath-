@@ -25,13 +25,13 @@ type Live = {
 type Options = {
   /** Stops by itself after this many seconds. */
   maxSeconds?: number;
-  /** Called with the length of each finished recording. */
-  onRecorded?: (seconds: number) => void;
+  /** Called with the length and the audio of each finished recording. */
+  onRecorded?: (seconds: number, audio: Blob) => void;
 };
 
 /**
- * Records the microphone. The audio stays in the browser for now (ADR 0008): the learner can
- * listen to it, and only its length reaches the API as speaking time.
+ * Records the microphone. The learner can listen to the take right away; the lesson player
+ * saves the final take to their profile when they check the answer (ADR 0010).
  */
 export function useRecorder({ maxSeconds, onRecorded }: Options = {}) {
   const [status, setStatus] = useState<RecorderStatus>("idle");
@@ -119,13 +119,14 @@ export function useRecorder({ maxSeconds, onRecorded }: Options = {}) {
     recorder.onstop = () => {
       const elapsed = (performance.now() - startedAt) / 1000;
       release();
-      const url = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType }));
+      const audio = new Blob(chunks, { type: recorder.mimeType });
+      const url = URL.createObjectURL(audio);
       urlRef.current = url;
       setAudioUrl(url);
       setSeconds(elapsed);
       setLevels(SILENT);
       setStatus("recorded");
-      onRecordedRef.current?.(elapsed);
+      onRecordedRef.current?.(elapsed, audio);
     };
 
     live.current = { recorder, stream, context, frame: 0, timer };

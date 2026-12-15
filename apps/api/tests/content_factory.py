@@ -43,6 +43,47 @@ def lesson(lesson_id: str = "s1-hello", order: int = 1, **overrides: Any) -> dic
     }
 
 
+def _choice(item_id: str, level: str, answer: int = 0) -> dict[str, Any]:
+    return {
+        "id": item_id,
+        "level": level,
+        "type": "listen_and_answer",
+        "payload": {
+            "audio": {"text": f"Item {item_id}.", "voice": "en-US-AvaNeural"},
+            "question": "Which one?",
+            "options": ["Right", "Wrong", "Also wrong"],
+            "answer_index": answer,
+        },
+    }
+
+
+def placement() -> dict[str, Any]:
+    """Two choice items per band from B1 to B2+, one dictation at C1, one spoken task."""
+    listening = [
+        _choice(f"{band.lower().replace('+', 'p')}-{n}", band)
+        for band in ("B1", "B1+", "B2", "B2+")
+        for n in (1, 2)
+    ]
+    listening.append(
+        {
+            "id": "c1-dictation",
+            "level": "C1",
+            "type": "dictation",
+            "payload": {
+                "audio": {"text": "Ship it on Friday.", "voice": "en-US-AvaNeural"},
+                "accept": ["Ship it on Friday."],
+            },
+        }
+    )
+    return {
+        "domain": "it",
+        "listening": listening,
+        "speaking": [
+            {"id": "speak-job", "type": "speak_prompt", "payload": {"prompt": "Your job?"}}
+        ],
+    }
+
+
 def _dump(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
@@ -54,6 +95,7 @@ def write_content(
     stages: list[dict[str, Any]] | None = None,
     lessons: list[dict[str, Any]] | None = None,
     unit: dict[str, Any] | None = None,
+    placement_test: dict[str, Any] | None = None,
 ) -> Path:
     """One domain, the given stages, and one unit with `lessons` inside the first stage."""
     _dump(root / "domains" / "it.yaml", DOMAIN)
@@ -65,4 +107,6 @@ def write_content(
     _dump(unit_dir / "unit.yaml", unit)
     for data in lessons if lessons is not None else [lesson()]:
         _dump(unit_dir / "lessons" / f"{data['id']}.yaml", data)
+    if placement_test is not None:
+        _dump(root / "placement" / f"{placement_test['domain']}.yaml", placement_test)
     return root

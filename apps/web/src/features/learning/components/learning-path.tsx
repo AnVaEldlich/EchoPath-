@@ -35,7 +35,12 @@ function findLesson(path: LearningPath, id: string | null | undefined) {
 
 function ContinueCard({ path, displayName }: { path: LearningPath; displayName: string }) {
   const current = findLesson(path, path.current_lesson_id);
-  const stage = current?.stage ?? path.stages.find((item) => item.status === "active") ?? path.stages[0];
+  // The API names the learner's stage: it can differ from the next lesson's after placement.
+  const stage =
+    path.stages.find((item) => item.id === path.current_stage_id) ??
+    current?.stage ??
+    path.stages.find((item) => item.status === "active") ??
+    path.stages[0];
   const progress = stage ? Math.min(100, (stage.practice_hours / stage.target_hours) * 100) : 0;
 
   return (

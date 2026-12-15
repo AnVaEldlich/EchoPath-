@@ -73,7 +73,7 @@ export function OnboardingWizard({ options }: { options: OnboardingOptions }) {
         goal: draft.goal?.trim() || null,
       });
       await updateMe.mutateAsync({ explanation_language: draft.language });
-      router.replace("/learn");
+      router.replace("/onboarding/placement");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "We couldn't save your profile.");
     }
