@@ -21,7 +21,7 @@ COPY apps/api/alembic.ini apps/api/docker-entrypoint.sh apps/api/predeploy.sh ./
 COPY apps/api/migrations ./migrations
 COPY apps/api/src ./src
 COPY content /app/content
-RUN uv sync --frozen --no-dev && chmod +x docker-entrypoint.sh predeploy.sh
+RUN uv sync --frozen --no-dev && chmod +x docker-entrypoint.sh start.sh predeploy.sh
 
 RUN useradd --system --uid 10001 echopath && chown -R echopath /app
 USER echopath
@@ -32,5 +32,6 @@ ENV APP_ENV=production \
 EXPOSE 8000
 
 ENTRYPOINT ["./docker-entrypoint.sh"]
-# Por defecto arranca el API; el worker usa: arq echopath.worker.WorkerSettings
-CMD ["sh", "-c", "fastapi run src/echopath/main.py --host 0.0.0.0 --port ${PORT}"]
+# Por defecto: migraciones + worker + API en un solo contenedor (ver start.sh).
+# Worker aparte: RUN_WORKER=0 en el API y `arq echopath.worker.WorkerSettings` en el otro servicio.
+CMD ["./start.sh"]
