@@ -202,7 +202,7 @@ class SpeechService:
         await repository.delete_many(self._session, [row.id for row in rows])
         await self._session.commit()
         if rows:
-            logger.info("purged recordings", extra={"count": len(rows)})
+            logger.info("purged recordings", extra={"fields": {"count": len(rows)}})
         return len(rows)
 
     async def _require(self, user_id: UUID, recording_id: UUID) -> Recording:

@@ -8,7 +8,11 @@ Base: `/api/v1`. JSON en `snake_case`. Autenticación por cookies `httpOnly`: `e
 { "error": { "code": "lesson_locked", "message": "Complete the previous lesson first.", "details": {} } }
 ```
 
-Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404, 409 conflicto/idempotencia, 422 validación de esquema, 429 límite.
+Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404, 409 conflicto/idempotencia, 422 validación de esquema, 429 límite, 500 `internal_error` (con `details.request_id` para buscarlo en los logs).
+
+Cada respuesta lleva `x-request-id`. Si el cliente manda uno (hasta 64 caracteres `A-Z a-z 0-9 . _ -`), se reutiliza.
+
+En producción no se publican `/docs` ni `/openapi.json`; el cliente TypeScript se genera desde el código (`echopath openapi`).
 
 ## Endpoints
 
@@ -23,8 +27,9 @@ Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404
 | 1 | `GET /onboarding/options` | onboarding | Áreas con subáreas, metas de nivel y metas diarias con los meses estimados hasta C1 y C2. |
 | 1 | `PUT /onboarding/profile` | onboarding | Crear el perfil en el onboarding: área, subárea, objetivo, meta de nivel (C1/C2), meta diaria. |
 | 1 | `GET /onboarding/profile` · `PATCH /onboarding/profile` | onboarding | Leer (404 `profile_not_found` antes del onboarding) y editar el perfil desde `/profile`. Devuelve la estimación de horas y meses hasta la meta. |
-| 1 | `POST /onboarding/placement` · `GET /onboarding/placement/{id}` | onboarding | Iniciar y consultar la prueba de ubicación. |
-| 1 | `POST /onboarding/placement/{id}/answers` | onboarding | Enviar respuesta (listening o grabación). |
+| 1 | `POST /onboarding/placement` · `GET /onboarding/placement` | onboarding | Iniciar (o retomar) la prueba de ubicación y consultar la última. 409 `already_placed`, `retake_not_yet` o `placement_unavailable`. |
+| 1 | `POST /onboarding/placement/{id}/answers` | onboarding | Enviar una respuesta (listening o grabación); cuenta la primera. Devuelve `listening_done`. |
+| 1 | `POST /onboarding/placement/{id}/complete` · `POST /onboarding/placement/skip` | onboarding | Terminar la prueba (nivel, etapa de inicio y admisión) o saltarla y empezar en la Etapa 1. [ADR 0009](decisions/0009-prueba-de-ubicacion-provisional.md). |
 | 1 | `GET /learning/path` | learning | Mapa: etapas, unidades, lecciones con estado. |
 | 1 | `GET /learning/lessons/{id}` | learning | Lección con ejercicios sin las respuestas y el punto donde retomar. 403 `lesson_locked`. |
 | 1 | `POST /learning/attempts` | learning | Registrar intento (idempotente con `client_attempt_id`). |

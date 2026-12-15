@@ -11,6 +11,7 @@ Documentos relacionados:
 - [domain-model.md](domain-model.md): entidades y tablas.
 - [api.md](api.md): contratos HTTP.
 - [decisions/](decisions/): ADRs (stack, monorepo, pipeline de voz, tutor IA, almacenamiento local, ruta C2).
+- [pendientes-y-plan.md](pendientes-y-plan.md): inventario de bugs, huecos y mejoras (revisión del 2026-12-14) y el orden propuesto para resolverlos.
 
 ---
 
@@ -127,14 +128,14 @@ Cada fase termina con algo usable. Las estimaciones son para una persona a medio
 
 **Objetivo:** el ciclo diario básico: abrir la app → hacer una lección → ganar XP → mantener el streak.
 
-**Avance (2026-12-09):**
+**Avance (2026-12-14):**
 
-- Listos: E04 (currículo), E03 sin la prueba de ubicación, E02, el cambio de contraseña, E05/E06 (camino, reproductor y los 5 ejercicios) y E07 (XP, meta diaria, streak y freezes).
-- El audio usa por ahora la voz del navegador, y la grabación no se sube hasta E08 ([ADR 0008](decisions/0008-audio-del-mvp.md)).
-- Siguen: la prueba de ubicación y el resto del contenido de la Etapa 1 (6 de ~36 lecciones escritas).
+- Listos: E04 (currículo), E03 con la prueba de ubicación provisional ([ADR 0009](decisions/0009-prueba-de-ubicacion-provisional.md)), E02, el cambio de contraseña, E05/E06 (camino, reproductor y los 5 ejercicios) y E07 (XP, meta diaria, streak y freezes).
+- El audio usa por ahora la voz del navegador ([ADR 0008](decisions/0008-audio-del-mvp.md)); la grabación ya se sube y se guarda en el perfil ([ADR 0010](decisions/0010-grabaciones-y-foto-de-perfil.md)), pero no se transcribe hasta E08.
+- Siguen: el resto del contenido de la Etapa 1 (6 de ~36 lecciones escritas) y la Ola 0 de [pendientes-y-plan.md](pendientes-y-plan.md).
 
 - [x] [E03] **Onboarding**: área profesional (IT en el MVP), subárea, **meta de nivel (C1 o C2)**, minutos diarios (10/20/30/45/60) con el tiempo estimado hasta la meta (fórmula de [sizing.md](sizing.md#1-tiempo-del-estudiante)), zona horaria e idioma de las explicaciones (EN/ES).
-- [ ] [E03] **Prueba de ubicación** (ver [learning-methodology.md](learning-methodology.md#2-prueba-de-ubicación)): bloque de listening + 2 respuestas habladas cortas. Resultado: B1, B1+, B2, B2+, C1 o "no admitido". Con C1, el usuario queda listo para el tramo C2, que se abre en la Fase 8; mientras tanto practica en la Etapa 5.
+- [x] [E03] **Prueba de ubicación**, provisional hasta E08/E09: el nivel sale solo del listening y las tareas habladas se graban sin puntuar ([ADR 0009](decisions/0009-prueba-de-ubicacion-provisional.md)). Diseño completo en [learning-methodology.md](learning-methodology.md#2-prueba-de-ubicación)): bloque de listening + 2 respuestas habladas cortas. Resultado: B1, B1+, B2, B2+, C1 o "no admitido". Con C1, el usuario queda listo para el tramo C2, que se abre en la Fase 8; mientras tanto practica en la Etapa 5.
 - [x] [E02] **Perfil y ajustes** (página `/profile`):
   - Cuenta: nombre visible; el email se muestra pero no se edita todavía (cambiarlo necesita verificación por correo, Fase 6).
   - Aprendizaje: área y subárea, meta de nivel (C1/C2) y meta diaria.
@@ -251,9 +252,5 @@ Diseño en [ADR 0004](decisions/0004-ai-tutor.md).
 ## 6. Cómo seguir
 
 1. Leer [architecture.md](architecture.md) y las reglas en `.cursor/rules/` (o [CLAUDE.md](../CLAUDE.md)).
-2. Siguiente: **Fase 1** en la rama `feature/fase-1-mvp-camino`. Orden sugerido:
-   1. E04 currículo.
-   2. E03 onboarding con E02 perfil (comparten el modelo `learner_profiles`).
-   3. E05/E06 camino y reproductor.
-   4. E07 gamificación.
+2. Siguiente: las olas de [pendientes-y-plan.md](pendientes-y-plan.md#3-plan-de-implementación): estabilizar (Ola 0), dejar todo listo para usuarios reales (Ola 1) y luego la **Fase 2**. El contenido de la Etapa 1 avanza en paralelo.
 3. Cada cambio de stack nuevo necesita un ADR en `docs/decisions/` antes de instalar dependencias.

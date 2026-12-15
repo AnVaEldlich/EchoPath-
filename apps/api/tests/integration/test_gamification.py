@@ -14,8 +14,18 @@ from echopath.modules.curriculum.service import CurriculumService
 from tests.content_factory import lesson, stage, write_content
 
 SUMMARY = "/api/v1/gamification/summary"
+LONG_TALK = {
+    "type": "speak_prompt",
+    "payload": {"prompt": "Tell me about your week.", "max_seconds": 200},
+}
 LESSONS = [
-    lesson("s1-one", order=1, estimated_minutes=6, xp_reward=10),
+    lesson(
+        "s1-one",
+        order=1,
+        estimated_minutes=6,
+        xp_reward=10,
+        exercises=[lesson()["exercises"][0], LONG_TALK],
+    ),
     lesson("s1-two", order=2, estimated_minutes=6, xp_reward=10),
     lesson("s1-three", order=3, estimated_minutes=6, xp_reward=10),
 ]
@@ -240,13 +250,12 @@ async def test_too_many_missed_days_restart_the_streak(
 
 
 async def test_five_minutes_spoken_keep_the_streak_without_a_lesson(learner: AsyncClient) -> None:
-    for _ in range(2):
-        await attempt(learner, "s1-one--2", answer={}, speaking_seconds=170)
+    await attempt(learner, "s1-one--2", answer={}, speaking_seconds=310)
 
     data = await summary(learner)
 
     assert data["today"]["lessons_completed"] == 0
-    assert data["today"]["speaking_minutes"] == 5.7
+    assert data["today"]["speaking_minutes"] == 5.2
     assert data["streak"]["current"] == 1
 
 

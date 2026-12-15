@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -232,3 +233,23 @@ async def test_bad_answers_are_rejected(learner: AsyncClient) -> None:
     body = {"item_id": test["listening"][0]["id"], "answer": {"text": "wrong shape"}}
     response = await learner.post(f"{PLACEMENT}/{test['id']}/answers", json=body)
     assert response.status_code == 422
+
+
+async def test_answers_sent_together_are_all_kept(learner: AsyncClient) -> None:
+    test = await start(learner)
+    first, second = test["listening"][:2]
+
+    responses = await asyncio.gather(
+        learner.post(
+            f"{PLACEMENT}/{test['id']}/answers",
+            json={"item_id": first["id"], "answer": answer_for(first, True)},
+        ),
+        learner.post(
+            f"{PLACEMENT}/{test['id']}/answers",
+            json={"item_id": second["id"], "answer": answer_for(second, True)},
+        ),
+    )
+
+    assert [response.status_code for response in responses] == [200, 200]
+    answered = (await learner.get(PLACEMENT)).json()["answered"]
+    assert sorted(answered) == sorted([first["id"], second["id"]])

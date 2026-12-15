@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from echopath.core.config import get_settings
 from echopath.core.errors import AppError, error_response
+from echopath.core.rate_limit import client_ip
 from echopath.modules.identity.dependencies import (
     ACCESS_COOKIE,
     REFRESH_COOKIE,
@@ -84,8 +85,12 @@ async def register(body: RegisterIn, response: Response, service: IdentityServic
 async def login(
     body: LoginIn, request: Request, response: Response, service: IdentityServiceDep
 ) -> SessionOut:
-    client_ip = request.client.host if request.client else "unknown"
-    return _start_session(response, await service.login(body, client_ip))
+    address = client_ip(
+        request.headers.get("x-forwarded-for"),
+        request.client.host if request.client else "unknown",
+        trusted_hops=get_settings().trusted_proxy_hops,
+    )
+    return _start_session(response, await service.login(body, address))
 
 
 @router.post("/auth/refresh", response_model=SessionOut, summary="Rotate the session tokens")
@@ -161,7 +166,7 @@ async def remove_avatar(user: CurrentUser, service: AvatarServiceDep) -> UserOut
 
 @router.get(
     "/me/avatar",
-    status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    status_code=status.HTTP_302_FOUND,
     response_class=RedirectResponse,
     responses={404: {"description": "No profile photo"}},
     summary="Redirect to your profile photo",

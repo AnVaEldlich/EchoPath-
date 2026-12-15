@@ -360,7 +360,7 @@
         "summary": "Redirect to your profile photo",
         "operationId": "identity_get_avatar",
         "responses": {
-          "307": {
+          "302": {
             "description": "Successful Response"
           },
           "404": {

@@ -39,11 +39,13 @@ def _operation_id(route: APIRoute) -> str:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    # Production does not publish the schema; `echopath openapi` still builds it from the app.
+    public_docs = not settings.is_production
     app = FastAPI(
         title="EchoPath API",
         version=__version__,
-        openapi_url=f"{API_PREFIX}/openapi.json",
-        docs_url=f"{API_PREFIX}/docs",
+        openapi_url=f"{API_PREFIX}/openapi.json" if public_docs else None,
+        docs_url=f"{API_PREFIX}/docs" if public_docs else None,
         redoc_url=None,
         lifespan=lifespan,
         generate_unique_id_function=_operation_id,

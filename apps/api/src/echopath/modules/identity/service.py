@@ -4,6 +4,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from redis.asyncio import Redis
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from echopath.core.config import get_settings
@@ -52,6 +53,10 @@ def _apply_due_timezone(user: User, now: datetime) -> bool:
     return due
 
 
+def _email_taken() -> AppError:
+    return AppError("email_taken", "An account with this email already exists.", 409)
+
+
 def _invalid_session() -> AppError:
     return AppError("invalid_session", "Your session has expired. Sign in again.", 401)
 
@@ -66,6 +71,12 @@ class IdentityService:
             limit=settings.login_max_attempts,
             window_seconds=settings.login_window_seconds,
         )
+        self._login_ip_limiter = FailureLimiter(
+            redis,
+            namespace="login-ip",
+            limit=settings.login_ip_max_attempts,
+            window_seconds=settings.login_window_seconds,
+        )
         self._password_limiter = FailureLimiter(
             redis,
             namespace="password",
@@ -75,7 +86,7 @@ class IdentityService:
 
     async def register(self, data: RegisterIn) -> AuthResult:
         if await repository.get_user_by_email(self._session, data.email):
-            raise AppError("email_taken", "An account with this email already exists.", 409)
+            raise _email_taken()
         user = User(
             email=data.email,
             password_hash=await hash_password(data.password),
@@ -84,20 +95,29 @@ class IdentityService:
             status=UserStatus.PENDING_PLACEMENT,
         )
         self._session.add(user)
-        await self._session.flush()
+        try:
+            await self._session.flush()
+        except IntegrityError as exc:
+            # Another request registered the same email in the meantime.
+            await self._session.rollback()
+            raise _email_taken() from exc
         tokens = self._issue_tokens(user.id, family_id=uuid7())
         await self._session.commit()
         await bus.publish(UserRegistered(user_id=user.id, timezone=user.timezone))
         return AuthResult(user=user, tokens=tokens)
 
     async def login(self, data: LoginIn, client_ip: str) -> AuthResult:
+        # Per email and IP, so failures from one place never lock the owner out elsewhere;
+        # per IP too, so one address cannot try password after password across accounts.
         limiter_key = f"{data.email}:{client_ip}"
+        await self._login_ip_limiter.ensure_allowed(client_ip)
         await self._login_limiter.ensure_allowed(limiter_key)
 
         user = await repository.get_user_by_email(self._session, data.email)
         valid = await verify_password(user.password_hash if user else None, data.password)
         if user is None or not valid or user.status == UserStatus.DELETED:
             await self._login_limiter.record_failure(limiter_key)
+            await self._login_ip_limiter.record_failure(client_ip)
             raise AppError("invalid_credentials", "Email or password is incorrect.", 401)
 
         await self._login_limiter.reset(limiter_key)

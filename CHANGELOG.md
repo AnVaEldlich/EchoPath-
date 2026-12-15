@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Estabilización (Ola 0 de [pendientes-y-plan.md](docs/pendientes-y-plan.md)).**
+- Corregido: el resumen de una lección repetida sumaba el tiempo de todas las pasadas; ahora muestra solo el de la pasada que se termina.
+- Corregido: repetir un ejercicio dentro de la misma pasada ya no suma más tiempo de práctica (cada ejercicio registra como máximo su tope por pasada). Esto también evita inflar las horas de la etapa y el streak.
+- Corregido: intentos enviados al mismo tiempo (incluido el mismo intento dos veces) y dos finalizaciones simultáneas de una lección ya no dan error 500 ni cuentan doble. Las filas de progreso se crean con `ON CONFLICT` y se bloquean hasta el `commit`.
+- Corregido: responder un ejercicio anterior ya no mueve hacia atrás el punto donde se retoma la lección.
+- Corregido: dos respuestas simultáneas de la prueba de ubicación ya no se pisan, y registrarse dos veces a la vez con el mismo email da 409 `email_taken` en lugar de 500.
+- Un error inesperado del API responde 500 con el formato `{ "error": { "code": "internal_error", ... } }` y el `request_id`, y queda en el log con su traza.
+- `x-request-id` del cliente solo se reutiliza si es corto y sin caracteres raros.
+- Login: el límite de intentos usa la IP real del cliente detrás de proxies de confianza (`TRUSTED_PROXY_HOPS`) y se suma un límite por IP con cualquier email (`LOGIN_IP_MAX_ATTEMPTS`, 50). Así los intentos fallidos desde un lugar no bloquean al dueño de la cuenta en otro.
+- En producción el API no publica `/docs` ni `/openapi.json`.
+- Web: cabeceras de seguridad (CSP, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` con solo el micrófono, HSTS en producción). Nueva variable `STORAGE_ORIGIN`.
+- Despliegue: `apps/api/predeploy.sh` aplica las migraciones y además `echopath content sync` en cada despliegue.
+- Worker: el trabajo de purga se salta con un aviso si no hay almacenamiento configurado, el conteo de grabaciones purgadas aparece en el log y el engine se cierra al apagarse.
+- `GET /me/avatar` declara en el OpenAPI el 302 que de verdad devuelve.
+- Documentación al día: README, plan de implementación, `api.md` (rutas de la prueba de ubicación), `architecture.md` y `deployment.md`.
+
 - **Felicitación al cumplir la meta diaria.** `POST /learning/lessons/{id}/complete` devuelve `daily_goal_reached`: true solo en la finalización que cruza la meta (estable ante reintentos, y repetir la lección ese día no celebra otra vez). El resumen de la lección muestra "Daily goal reached!" con una animación breve (sin movimiento si el usuario lo reduce). Migración `record which lesson met the daily goal`.
 - **Foto de perfil y grabaciones en el perfil** ([ADR 0010](docs/decisions/0010-grabaciones-y-foto-de-perfil.md)).
 - Puerto `integrations/storage` con adaptador S3 (`boto3`) y fake para pruebas. Las URLs prefirmadas duran ≤ 15 minutos y firman tipo y tamaño. CORS de SeaweedFS comprobado con subida real desde el navegador.

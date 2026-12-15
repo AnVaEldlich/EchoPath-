@@ -1,3 +1,4 @@
+import asyncio
 from pathlib import Path
 from uuid import uuid4
 
@@ -188,3 +189,97 @@ async def test_replaying_a_lesson_needs_the_exercises_again(learner: AsyncClient
     assert replay.json()["score"] == 0.25  # (0.5 + 0) / 2
     path = (await learner.get(PATH)).json()
     assert path["stages"][0]["units"][0]["lessons"][0]["best_score"] == 1.0
+
+
+COMPLETE = "/api/v1/learning/lessons/s1-first/complete"
+
+
+async def test_replay_summary_shows_only_the_time_of_that_run(learner: AsyncClient) -> None:
+    await attempt(learner, "s1-first--1", {"text": "No blockers for now"}, listening_seconds=4)
+    await attempt(learner, "s1-first--2", {"option_index": 1}, listening_seconds=3)
+    first = (await learner.post(COMPLETE)).json()
+    await attempt(learner, "s1-first--1", {"text": "No blockers for now"}, listening_seconds=2)
+    await attempt(learner, "s1-first--2", {"option_index": 1}, listening_seconds=1)
+
+    replay = (await learner.post(COMPLETE)).json()
+
+    assert first["listening_seconds"] == 7.0
+    assert replay["listening_seconds"] == 3.0
+
+
+async def test_repeating_an_exercise_in_a_run_adds_no_more_time(learner: AsyncClient) -> None:
+    first = await attempt(learner, "s1-first--1", {"text": "x"}, listening_seconds=3600)
+
+    again = await attempt(learner, "s1-first--1", {"text": "x"}, listening_seconds=3600)
+
+    assert first["listening_seconds"] > 0
+    assert again["listening_seconds"] == 0
+    summary = (await learner.get("/api/v1/gamification/summary")).json()
+    assert summary["today"]["listening_minutes"] == round(first["listening_seconds"] / 60, 1)
+
+
+async def test_a_replay_logs_its_time_again(learner: AsyncClient) -> None:
+    await finish_first(learner)
+
+    replay = await attempt(learner, "s1-first--1", {"text": "x"}, listening_seconds=5)
+
+    assert replay["listening_seconds"] == 5
+
+
+async def test_attempts_sent_together_are_all_saved(learner: AsyncClient) -> None:
+    def body(exercise_id: str, answer: dict) -> dict:
+        return {
+            "client_attempt_id": str(uuid4()),
+            "exercise_id": exercise_id,
+            "answer": answer,
+            "listening_seconds": 5,
+        }
+
+    responses = await asyncio.gather(
+        learner.post(ATTEMPTS, json=body("s1-first--1", {"text": "No blockers for now"})),
+        learner.post(ATTEMPTS, json=body("s1-first--2", {"option_index": 1})),
+    )
+
+    assert [response.status_code for response in responses] == [200, 200]
+    hours = (await learner.get(PATH)).json()["stages"][0]["practice_hours"]
+    assert hours == round(10 / 3600, 2)
+    assert (await learner.post(COMPLETE)).status_code == 200
+
+
+async def test_the_same_attempt_sent_twice_together_is_saved_once(learner: AsyncClient) -> None:
+    body = {
+        "client_attempt_id": str(uuid4()),
+        "exercise_id": "s1-first--1",
+        "answer": {"text": "No blockers for now"},
+    }
+
+    first, second = await asyncio.gather(
+        learner.post(ATTEMPTS, json=body), learner.post(ATTEMPTS, json=body)
+    )
+
+    assert (first.status_code, second.status_code) == (200, 200)
+    assert first.json() == second.json()
+
+
+async def test_completing_twice_together_counts_once(learner: AsyncClient) -> None:
+    await attempt(learner, "s1-first--1", {"text": "No blockers for now"})
+    await attempt(learner, "s1-first--2", {"option_index": 1})
+
+    results = await asyncio.gather(learner.post(COMPLETE), learner.post(COMPLETE))
+
+    assert [response.status_code for response in results] == [200, 200]
+    assert sorted(response.json()["first_completion"] for response in results) == [False, True]
+    summary = (await learner.get("/api/v1/gamification/summary")).json()
+    assert summary["today"]["lessons_completed"] == 1
+
+
+async def test_going_back_to_an_earlier_exercise_keeps_the_resume_point(
+    learner: AsyncClient,
+) -> None:
+    await attempt(learner, "s1-first--1", {"text": "x"})
+    await attempt(learner, "s1-first--2", {"option_index": 0})
+
+    await attempt(learner, "s1-first--1", {"text": "No blockers for now"})
+
+    lesson_out = (await learner.get("/api/v1/learning/lessons/s1-first")).json()
+    assert lesson_out["start_index"] == 2

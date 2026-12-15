@@ -17,11 +17,11 @@ WORKDIR /app/apps/api
 COPY apps/api/pyproject.toml apps/api/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY apps/api/alembic.ini apps/api/docker-entrypoint.sh ./
+COPY apps/api/alembic.ini apps/api/docker-entrypoint.sh apps/api/predeploy.sh ./
 COPY apps/api/migrations ./migrations
 COPY apps/api/src ./src
 COPY content /app/content
-RUN uv sync --frozen --no-dev && chmod +x docker-entrypoint.sh
+RUN uv sync --frozen --no-dev && chmod +x docker-entrypoint.sh predeploy.sh
 
 RUN useradd --system --uid 10001 echopath && chown -R echopath /app
 USER echopath

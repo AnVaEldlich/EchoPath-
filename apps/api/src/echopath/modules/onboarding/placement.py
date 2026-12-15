@@ -111,7 +111,7 @@ class PlacementService:
     async def answer(
         self, user_id: UUID, test_id: UUID, body: PlacementAnswerIn
     ) -> PlacementAnswerOut:
-        test = await self._require_test(user_id, test_id, in_progress=True)
+        test = await self._require_test(user_id, test_id, in_progress=True, lock=True)
         bank = await self._bank(test.domain_id)
         items = {item.id: item for item in [*bank.listening, *bank.speaking]}
         item = items.get(body.item_id)
@@ -134,7 +134,7 @@ class PlacementService:
         return PlacementAnswerOut(item_id=body.item_id, listening_done=_listening_done(test, bank))
 
     async def complete(self, user_id: UUID, test_id: UUID) -> PlacementOut:
-        test = await self._require_test(user_id, test_id, in_progress=False)
+        test = await self._require_test(user_id, test_id, in_progress=False, lock=True)
         if test.status != IN_PROGRESS:
             return await self._out(test)
         bank = await self._bank(test.domain_id)
@@ -240,9 +240,9 @@ class PlacementService:
         return profile
 
     async def _require_test(
-        self, user_id: UUID, test_id: UUID, *, in_progress: bool
+        self, user_id: UUID, test_id: UUID, *, in_progress: bool, lock: bool = False
     ) -> PlacementTest:
-        test = await repository.get_placement(self._session, test_id)
+        test = await repository.get_placement(self._session, test_id, for_update=lock)
         if test is None or test.user_id != user_id:
             raise AppError("placement_not_found", "That placement test does not exist.", 404)
         if in_progress and test.status != IN_PROGRESS:

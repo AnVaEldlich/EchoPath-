@@ -1,9 +1,7 @@
 from dataclasses import dataclass
-from datetime import datetime
 from uuid import UUID
 
 from pydantic import ValidationError
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from echopath.core.clock import Clock, utcnow
@@ -16,7 +14,7 @@ from echopath.modules.gamification.service import GamificationService
 from echopath.modules.learning import repository
 from echopath.modules.learning.evaluators import EVALUATORS
 from echopath.modules.learning.events import ExerciseAttempted, LessonCompleted
-from echopath.modules.learning.models import ExerciseAttempt, LessonProgress, StageProgress
+from echopath.modules.learning.models import ExerciseAttempt, LessonProgress
 from echopath.modules.learning.schemas import (
     AttemptIn,
     AttemptOut,
@@ -249,10 +247,12 @@ class LearningService:
 
         evaluator = EVALUATORS[exercise.type]
         payload = parse_payload(exercise.type, exercise.payload)
+        max_speaking = evaluator.max_speaking_seconds(payload)
+        max_listening = evaluator.max_listening_seconds(payload)
         try:
             answer = evaluator.answer_model.model_validate(body.answer)
-            speaking = min(body.speaking_seconds, evaluator.max_speaking_seconds(payload))
-            listening = min(body.listening_seconds, evaluator.max_listening_seconds(payload))
+            speaking = min(body.speaking_seconds, max_speaking)
+            listening = min(body.listening_seconds, max_listening)
             evaluation = evaluator.evaluate(payload, answer, speaking)
         except (ValidationError, ValueError) as exc:
             raise AppError("invalid_answer", "That answer can't be checked.", 422) from exc
@@ -260,11 +260,32 @@ class LearningService:
             speaking = 0.0
 
         now = self._clock()
+        # Attempts of one lesson take turns from here on (concurrent requests, retries).
+        progress = await repository.lock_lesson_progress(
+            self._session, user_id, exercise.lesson_id, now=now
+        )
+        existing = await repository.get_attempt_by_client_id(
+            self._session, user_id, body.client_attempt_id
+        )
+        if existing is not None:  # the same attempt arrived twice at once
+            stored = _attempt_out(existing)
+            await self._session.rollback()
+            return stored
+
+        run = progress.times_completed + 1
+        # One exercise logs at most its cap per run, however many times it is answered.
+        logged_speaking, logged_listening = await repository.exercise_seconds(
+            self._session, user_id, exercise.id, run=run
+        )
+        speaking = max(0.0, min(speaking, max_speaking - logged_speaking))
+        listening = max(0.0, min(listening, max_listening - logged_listening))
+
         attempt = ExerciseAttempt(
             user_id=user_id,
             client_attempt_id=body.client_attempt_id,
             exercise_id=exercise.id,
             lesson_id=exercise.lesson_id,
+            run=run,
             answer=answer.model_dump(),
             score=evaluation.score,
             correct=evaluation.correct,
@@ -273,23 +294,16 @@ class LearningService:
             listening_seconds=round(listening, 2),
             created_at=now,
         )
-        progress = await self._advance(user_id, exercise.lesson_id, exercise.position, now)
-        attempt.run = progress.times_completed + 1
+        # Positions are 1-based, so the next exercise to show has index == position.
+        # Going back to an earlier exercise does not move the resume point back.
+        progress.current_exercise_index = max(progress.current_exercise_index, exercise.position)
         self._session.add(attempt)
-        detail_stage = self._stage_of(exercise.lesson_id, state)
-        if detail_stage is not None:
-            await self._add_time(user_id, detail_stage, speaking, listening)
-        try:
-            await self._session.commit()
-        except IntegrityError:
-            # The same attempt arrived twice at the same time: return the stored one.
-            await self._session.rollback()
-            stored = await repository.get_attempt_by_client_id(
-                self._session, user_id, body.client_attempt_id
-            )
-            if stored is None:
-                raise
-            return _attempt_out(stored)
+        stage_id = self._stage_of(exercise.lesson_id, state)
+        if stage_id is not None and speaking + listening > 0:
+            stage = await repository.lock_stage_progress(self._session, user_id, stage_id)
+            stage.speaking_seconds += speaking
+            stage.listening_seconds += listening
+        await self._session.commit()
         await bus.publish(
             ExerciseAttempted(user_id, exercise.lesson_id, speaking, listening, occurred_at=now)
         )
@@ -302,7 +316,8 @@ class LearningService:
         state = await self._state(user_id)
         if state.statuses.get(lesson_id, "locked") == "locked":
             raise _lesson_locked()
-        progress = state.progress.get(lesson_id)
+        # Locked until commit, so two completions sent together count once.
+        progress = await repository.lock_existing_lesson_progress(self._session, user_id, lesson_id)
         if progress is None:
             raise AppError("lesson_incomplete", "Finish every exercise first.", 400)
 
@@ -346,7 +361,10 @@ class LearningService:
     async def _result(
         self, user_id: UUID, lesson_id: str, xp: int, progress: LessonProgress, first: bool
     ) -> LessonResultOut:
-        speaking, listening = await repository.lesson_seconds(self._session, user_id, lesson_id)
+        # `times_completed` is the run just finished (or, on a retry, the one already done).
+        speaking, listening = await repository.lesson_seconds(
+            self._session, user_id, lesson_id, run=progress.times_completed
+        )
         next_state = await self._state(user_id)
         return LessonResultOut(
             lesson_id=lesson_id,
@@ -356,30 +374,10 @@ class LearningService:
             speaking_seconds=round(speaking, 1),
             listening_seconds=round(listening, 1),
             next_lesson_id=next_state.current_lesson_id,
-            # `times_completed` is the run just finished (or, on a retry, the one already done).
             daily_goal_reached=await self._gamification.goal_reached_by(
                 user_id, lesson_id, progress.times_completed
             ),
         )
-
-    async def _advance(
-        self, user_id: UUID, lesson_id: str, position: int, now: datetime
-    ) -> LessonProgress:
-        progress = await repository.get_lesson_progress(self._session, user_id, lesson_id)
-        if progress is None:
-            progress = LessonProgress(
-                user_id=user_id,
-                lesson_id=lesson_id,
-                status="in_progress",
-                current_exercise_index=0,
-                times_completed=0,
-                started_at=now,
-            )
-            self._session.add(progress)
-        # Positions are 1-based, so the next exercise to show has index == position.
-        # A replay of a completed lesson keeps it completed; only the resume point moves.
-        progress.current_exercise_index = position
-        return progress
 
     def _stage_of(self, lesson_id: str, state: _PathState) -> str | None:
         for stage in state.stages:
@@ -387,18 +385,6 @@ class LearningService:
                 if any(lesson.id == lesson_id for lesson in unit.lessons):
                     return stage.id
         return None
-
-    async def _add_time(
-        self, user_id: UUID, stage_id: str, speaking: float, listening: float
-    ) -> None:
-        row = await repository.get_stage_progress(self._session, user_id, stage_id)
-        if row is None:
-            row = StageProgress(
-                user_id=user_id, stage_id=stage_id, speaking_seconds=0.0, listening_seconds=0.0
-            )
-            self._session.add(row)
-        row.speaking_seconds += speaking
-        row.listening_seconds += listening
 
 
 def _attempt_out(attempt: ExerciseAttempt) -> AttemptOut:

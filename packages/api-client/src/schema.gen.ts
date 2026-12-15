@@ -1449,7 +1449,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            307: {
+            302: {
                 headers: {
                     [name: string]: unknown;
                 };
