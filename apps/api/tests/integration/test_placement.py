@@ -134,7 +134,8 @@ async def test_all_right_places_in_stage_5_with_a_c2_goal(learner: AsyncClient) 
     assert path["current_lesson_id"] == "s1-one"
     statuses = [lesson["status"] for lesson in path["stages"][0]["units"][0]["lessons"]]
     assert statuses == ["available", "available"]
-    assert {s["id"]: s["status"] for s in path["stages"]}["stage-5"] == "active"
+    stage_status = {s["id"]: s["status"] for s in path["stages"]}
+    assert stage_status["stage-2"] == "active" and stage_status["stage-5"] == "active"
 
 
 async def test_failing_a_band_stops_the_listening_and_sets_the_level(

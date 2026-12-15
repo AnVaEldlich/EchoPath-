@@ -42,6 +42,8 @@ function ContinueCard({ path, displayName }: { path: LearningPath; displayName: 
     path.stages.find((item) => item.status === "active") ??
     path.stages[0];
   const progress = stage ? Math.min(100, (stage.practice_hours / stage.target_hours) * 100) : 0;
+  // After placement the learner's stage may have no lessons yet: the next one comes from earlier.
+  const borrowed = current && stage && current.stage.id !== stage.id ? current.stage : null;
 
   return (
     <motion.div
@@ -66,6 +68,11 @@ function ContinueCard({ path, displayName }: { path: LearningPath; displayName: 
             {hoursText(stage.practice_hours)} of {stage.target_hours} h practised
           </p>
         </div>
+      ) : null}
+      {borrowed ? (
+        <p className="mt-4 text-sm font-bold">
+          Stage {stage?.position} lessons are on the way. Meanwhile, keep practising with Stage {borrowed.position}.
+        </p>
       ) : null}
       {current ? (
         <ActionButton

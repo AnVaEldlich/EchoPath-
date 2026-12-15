@@ -42,6 +42,7 @@ class _PathState:
     progress: dict[str, LessonProgress]
     current_lesson_id: str | None
     current_stage_id: str | None
+    start_stage: int
 
 
 def _lesson_locked() -> AppError:
@@ -117,7 +118,7 @@ class LearningService:
         placed = next((stage.id for stage in stages if stage.position == start), None)
         current_stage = current[0] if current else placed
         lesson_id = current[1] if current else (fallback[1] if fallback else None)
-        return _PathState(stages, statuses, progress, lesson_id, current_stage)
+        return _PathState(stages, statuses, progress, lesson_id, current_stage, start)
 
     @staticmethod
     def _status(row: LessonProgress | None, *, unlocked: bool) -> LessonStatus:
@@ -145,7 +146,12 @@ class LearningService:
                 stage_status = "coming_soon"
             elif lesson_statuses and all(s == "completed" for s in lesson_statuses):
                 stage_status = "completed"
-            elif stage.id == state.current_stage_id or any(s != "locked" for s in lesson_statuses):
+            elif (
+                stage.id == state.current_stage_id
+                or stage.position < state.start_stage
+                or any(s != "locked" for s in lesson_statuses)
+            ):
+                # Stages below the placement stay open even before their lessons exist.
                 stage_status = "active"
             else:
                 stage_status = "locked"
