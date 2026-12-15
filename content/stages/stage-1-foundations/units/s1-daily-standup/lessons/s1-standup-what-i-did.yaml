@@ -1,0 +1,35 @@
+id: s1-standup-what-i-did
+order: 2
+title: What I did yesterday
+kind: regular
+estimated_minutes: 6
+xp_reward: 15
+exercises:
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Yesterday I wrapped up the API changes for the search page.
+        voice: en-US-AvaNeural
+
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I also reviewed two pull requests and left some comments.
+        voice: en-US-AndrewNeural
+
+  - type: dictation
+    payload:
+      audio:
+        text: I spent most of the day debugging a flaky test.
+        voice: en-US-AvaNeural
+      accept: ["I spent most of the day debugging a flaky test."]
+
+  - type: speak_prompt
+    payload:
+      prompt: Tell your team what you did yesterday. Mention at least two things.
+      min_seconds: 20
+      max_seconds: 60
+      target_language:
+        - "Yesterday I wrapped up ..."
+        - "I also ..."
+        - "I spent most of the day ..."

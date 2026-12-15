@@ -8,7 +8,10 @@ alwaysApply: false
 
 - Todo el currículo vive en `content/` como YAML y se carga con `echopath content sync`. No crear lecciones directo en la base de datos.
 - Estructura: `content/stages/<etapa>/stage.yaml`, `content/stages/<etapa>/units/<unidad>/unit.yaml`, `.../lessons/<lección>.yaml`; packs de área en `content/domains/<área>.yaml`.
-- IDs en `kebab-case`, estables. Cambiar un ID rompe el progreso: se crea uno nuevo y se depreca el viejo.
+- IDs en `kebab-case`, estables y únicos en todo `content/`. La carpeta de la etapa y la de la unidad, y el archivo de la lección, se llaman igual que su `id` (por eso las unidades llevan prefijo de etapa: `s1-daily-standup`).
+- Cambiar un ID rompe el progreso: se crea uno nuevo y el viejo queda archivado al borrarlo del YAML (`echopath content sync` nunca elimina filas).
+- Los ejercicios no llevan `id`: es `<lección>--<posición>`. Reordenarlos en una lección publicada cambia sus IDs; para cambios grandes, lección nueva.
+- Antes de subir: `pnpm content:sync` (o `uv run echopath content validate`, que también corre en la CI). `pnpm content:stats` muestra cuánto falta contra la meta de cada etapa.
 - Cada ejercicio declara su `type` y un `payload` que valida contra el esquema de ese tipo.
 - Audios: se declara el texto y la voz; el comando `content tts` genera el audio y las marcas de tiempo. No subir audios a mano al repo.
 - Lenguaje real del área (lo que se dice en un stand-up de verdad), no frases de libro de texto.

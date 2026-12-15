@@ -1,0 +1,45 @@
+id: s1-standup-asking-for-help
+order: 5
+title: Asking for help
+kind: regular
+estimated_minutes: 7
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          Does anyone have a few minutes after the call? I'm not sure how the retry logic
+          works in the queue consumer, and I don't want to break anything.
+        voice: en-US-AndrewNeural
+      question: What does the speaker want to understand?
+      options:
+        - How the retry logic works
+        - How to join the call
+        - Who broke the queue consumer
+      answer_index: 0
+
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Does anyone have a few minutes after the call?
+        voice: en-US-AndrewNeural
+
+  - type: dictation
+    payload:
+      audio:
+        text: I don't want to break anything in production.
+        voice: en-US-AvaNeural
+      accept:
+        - "I don't want to break anything in production."
+        - "I do not want to break anything in production."
+
+  - type: speak_prompt
+    payload:
+      prompt: Ask a teammate for help with something you don't understand. Say what you tried already.
+      min_seconds: 20
+      max_seconds: 60
+      target_language:
+        - "Does anyone have a few minutes ...?"
+        - "I'm not sure how ..."
+        - "I've already tried ..."

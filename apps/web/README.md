@@ -1,4 +1,11 @@
-# apps/web — Next.js
+# apps/web — Next.js 16
 
-Se crea en la **Fase 0** con `pnpm create next-app` (App Router, TypeScript, Tailwind, ESLint, `src/`).
-Estructura objetivo y reglas: `docs/architecture.md` §5 y `.cursor/rules/frontend.mdc`, `design-ux.mdc`.
+Interfaz de EchoPath. Estructura y reglas: `docs/architecture.md` §5 y `.cursor/rules/frontend.mdc`, `design-ux.mdc`.
+
+```bash
+pnpm --filter @echopath/web dev        # http://localhost:3000 (necesita el API en :8000)
+pnpm --filter @echopath/web test       # Vitest
+pnpm --filter @echopath/web typecheck  # next typegen + tsc
+```
+
+Next.js 16 trae cambios respecto a versiones anteriores; su documentación está en `node_modules/next/dist/docs/` (ver `AGENTS.md`).

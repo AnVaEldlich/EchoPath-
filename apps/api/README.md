@@ -1,13 +1,12 @@
 # apps/api — FastAPI + worker arq
 
-Se crea en la **Fase 0** con `uv init --package` (paquete `echopath` en `src/echopath/`).
-Estructura objetivo y reglas: `docs/architecture.md` §4 y `.cursor/rules/backend.mdc`, `ai-integrations.mdc`.
-
-Comandos previstos:
+Paquete Python `echopath` (en `src/echopath/`), gestionado con uv. Estructura y reglas: `docs/architecture.md` §4 y `.cursor/rules/backend.mdc`, `ai-integrations.mdc`.
 
 ```bash
-uv run fastapi dev src/echopath/main.py   # API en :8000
-uv run arq echopath.worker.WorkerSettings # worker
-uv run alembic upgrade head               # migraciones
-uv run echopath content sync              # cargar currículo
+uv run fastapi dev src/echopath/main.py --port 8000   # API con recarga
+uv run arq echopath.worker.WorkerSettings             # worker
+uv run alembic upgrade head                           # migraciones
+uv run pytest                                         # pruebas (necesitan pnpm infra:up)
+uv run ruff check . && uv run mypy                    # lint y tipos
+uv run echopath openapi --output openapi.json         # exportar el esquema OpenAPI
 ```

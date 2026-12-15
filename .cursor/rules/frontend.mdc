@@ -6,12 +6,16 @@ alwaysApply: false
 
 # Frontend (apps/web)
 
-Next.js 15 App Router, React 19, TypeScript estricto, Tailwind v4, shadcn/ui, Motion, TanStack Query, Zustand.
+Next.js 16 App Router, React 19, TypeScript estricto, Tailwind v4, shadcn/ui, Motion, TanStack Query, Zustand.
+
+Next.js 16 cambió APIs respecto a versiones anteriores: antes de usar una API de Next, lee su guía en `apps/web/node_modules/next/dist/docs/` (ver `apps/web/AGENTS.md`).
 
 - Rutas en `src/app/` por grupos: `(marketing)`, `(auth)`, `(onboarding)`, `(app)`. Las páginas son delgadas: componen componentes de `features/`.
 - Código de un dominio en `src/features/<módulo>/{components,hooks,api,store}`. Compartido entre dominios en `src/components/shared/`. Primitivas shadcn en `src/components/ui/`.
 - Datos del servidor solo con TanStack Query, mediante hooks en `features/<m>/api/` que usan el cliente de `packages/api-client`. Ningún componente llama `fetch` directo.
 - Zustand solo para estado de UI que vive en el cliente (reproductor de lecciones, grabador). Nunca copiar datos del servidor a Zustand.
+- Llamadas al API solo con `api` de `src/lib/api.ts` + `unwrap()`. Los errores llegan como `ApiError` (`status`, `code`); los 422 se muestran en su campo con `applyApiFieldErrors`.
+- La protección de rutas va en `src/proxy.ts` (antes `middleware`). Cada zona autenticada nueva se agrega a su `matcher`.
 - Server Components por defecto; `"use client"` solo donde hay interacción, audio o animación.
 - Ejercicios: un directorio por tipo en `features/lesson-player/exercises/<tipo>/` registrado en `registry.ts`. El reproductor no conoce tipos concretos.
 - Audio: usar los hooks de `lib/audio/` (`useRecorder`, `usePlayer`). No instanciar `MediaRecorder` en un componente.

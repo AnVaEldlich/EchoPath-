@@ -4,26 +4,30 @@ Tablas en PostgreSQL. Claves primarias `uuid` (v7, ordenables por tiempo). Todas
 
 ## identity
 
-- **users** [identity]: `id`, `email` (único, minúsculas), `password_hash`, `display_name`, `timezone` (IANA, ej. `America/Bogota`), `explanation_language` (`en` | `es`), `status` (`active` | `pending_placement` | `not_admitted` | `deleted`), `last_seen_at`.
+- **users** [identity]: `id`, `email` (único, minúsculas), `password_hash`, `display_name`, `timezone` (IANA, ej. `America/Bogota`), `pending_timezone` y `pending_timezone_from` (un cambio de zona espera al siguiente día local para no romper ni regalar el streak; antes de la ubicación aplica de inmediato), `explanation_language` (`en` | `es`), `status` (`active` | `pending_placement` | `not_admitted` | `deleted`), `last_seen_at`.
 - **refresh_tokens** [identity]: `id`, `user_id`, `token_hash`, `family_id`, `expires_at`, `revoked_at`.
 
 ## onboarding
 
-- **learner_profiles** [onboarding]: `user_id` (PK), `domain` (ej. `it`), `subdomain` (ej. `backend`), `goal` (texto corto), `daily_goal_minutes`, `reminder_time` (hora local), `current_stage_id`.
-- **placement_tests** [onboarding]: `id`, `user_id`, `status`, `listening_score`, `speaking_scores` (jsonb, por criterio), `result_level` (`A2` | `B1` | `B1+` | `B2` | `B2+` | `C1`), `completed_at`.
+- **learner_profiles** [onboarding]: `user_id` (PK), `domain_id` (ej. `it`), `subdomain` (ej. `backend`), `goal` (texto corto), `target_level` (`C1` | `C2`, por defecto `C1`), `daily_goal_minutes` (10 | 20 | 30 | 45 | 60), `reminder_time` (hora local), `current_stage_id`. El usuario lo edita desde `/profile`; ver [ADR 0006](decisions/0006-ruta-c2.md).
+- **placement_tests** [onboarding]: `id`, `user_id`, `status`, `listening_score`, `speaking_scores` (jsonb, por criterio), `result_level` (`A2` | `B1` | `B1+` | `B2` | `B2+` | `C1`; C1 significa "C1 o más" y entra al tramo C2), `completed_at`.
 
 ## curriculum (cargado desde `content/`)
 
-- **stages**: `id` (slug, ej. `stage-1-foundations`), `order`, `level`, `title`, `target_hours`.
-- **units**: `id`, `stage_id`, `order`, `title`, `domain` (nullable = todas las áreas).
-- **lessons**: `id`, `unit_id`, `order`, `title`, `kind` (`regular` | `speak_up` | `review` | `checkpoint`), `estimated_minutes`, `xp_reward`, `content_version`.
-- **exercises**: `id`, `lesson_id`, `order`, `type` (ver metodología §6), `payload` (jsonb validado por el esquema de su tipo), `media` (jsonb: claves de audio en almacenamiento, marcas de tiempo por palabra).
+Solo las escribe `echopath content sync` ([ADR 0007](decisions/0007-carga-del-curriculo.md)). Todas tienen `archived_at`: lo que desaparece del YAML se archiva, nunca se borra. El `order` del YAML se guarda como `position`.
+
+- **stages**: `id` (slug, ej. `stage-1-foundations`), `position`, `track` (`c1` | `c2`), `level` (`B1` … `C2`), `title`, `target_hours`, `checkpoint_min_score` (0–5), `planned_lessons` (meta de [sizing.md](sizing.md#2-contenido-por-área)).
+- **units**: `id`, `stage_id`, `position`, `title`, `domain_id` (nullable = todas las áreas).
+- **lessons**: `id`, `unit_id`, `position`, `title`, `kind` (`regular` | `speak_up` | `review` | `checkpoint`), `estimated_minutes`, `xp_reward`, `content_version` (hash del YAML de la lección).
+- **exercises**: `id` (`<lección>--<posición>`), `lesson_id`, `position`, `type` (ver metodología §6), `payload` (jsonb validado por el esquema de su tipo), `media` (jsonb: claves de audio en almacenamiento, marcas de tiempo por palabra).
 - **domain_packs**: `id` (ej. `it`), `title`, `subdomains` (jsonb), `scenarios` (jsonb), `vocabulary` (jsonb).
 
 ## learning
 
-- **lesson_progress** [learning]: `user_id`, `lesson_id`, `status` (`available` | `in_progress` | `completed`), `best_score`, `current_exercise_index`, `started_at`, `completed_at`. PK `(user_id, lesson_id)`.
-- **exercise_attempts** [learning]: `id`, `user_id`, `exercise_id`, `client_attempt_id` (único por usuario → idempotencia), `answer` (jsonb), `recording_id` (nullable), `score` (0–1), `feedback` (jsonb), `speaking_seconds`, `listening_seconds`.
+- **lesson_progress** [learning]: `user_id`, `lesson_id`, `status` (`in_progress` | `completed`), `current_exercise_index`, `best_score`, `last_score`, `times_completed`, `started_at`, `first_completed_at`, `last_completed_at`. PK `(user_id, lesson_id)`.
+  - Sin fila, la lección está bloqueada o disponible: el API lo calcula (una lección abre cuando la anterior está completada).
+  - Los intentos posteriores a `last_completed_at` forman una nueva pasada (repetir la lección).
+- **exercise_attempts** [learning]: `id`, `user_id`, `exercise_id`, `lesson_id`, `client_attempt_id` (único por usuario → idempotencia), `answer` (jsonb), `score` (0–1), `correct`, `feedback` (jsonb), `speaking_seconds`, `listening_seconds` (acotados por ejercicio en el API), `run` (1 la primera vez por la lección, 2 en la primera repetición…). `recording_id` llega con E08.
 - **stage_progress** [learning]: `user_id`, `stage_id`, `speaking_seconds`, `listening_seconds`, `checkpoint_passed_at`.
 
 ## speech
@@ -38,9 +42,9 @@ Tablas en PostgreSQL. Claves primarias `uuid` (v7, ordenables por tiempo). Todas
 
 ## gamification
 
-- **daily_activity** [gamification]: `user_id`, `local_date`, `speaking_seconds`, `listening_seconds`, `xp`, `lessons_completed`, `goal_met`. PK `(user_id, local_date)`.
+- **daily_activity** [gamification]: `user_id`, `local_date`, `speaking_seconds`, `listening_seconds`, `practice_seconds` (lo que cuenta para la meta diaria), `xp`, `lessons_completed`, `goal_met_at`, `freeze_used`. PK `(user_id, local_date)`.
 - **streaks** [gamification]: `user_id` (PK), `current_length`, `longest_length`, `last_active_date`, `freezes_available`.
-- **xp_ledger** [gamification]: `id`, `user_id`, `amount`, `reason`, `source_id`. El total se suma desde aquí (nunca un contador suelto sin historia).
+- **xp_ledger** [gamification]: `id`, `user_id`, `amount`, `reason`, `source_id` (ej. `<lección>#<pasada>`), único por `(user_id, reason, source_id)`. El total se suma desde aquí (nunca un contador suelto sin historia).
 - **achievements** / **user_achievements** [gamification].
 
 ## tutor
@@ -53,4 +57,4 @@ Tablas en PostgreSQL. Claves primarias `uuid` (v7, ordenables por tiempo). Todas
 - `exercise_attempts (user_id, client_attempt_id)` único.
 - `mistakes (user_id, due_at)` para el repaso.
 - `daily_activity (user_id, local_date desc)` para el streak.
-- `lesson_progress (user_id, status)` para el mapa.
+- `lesson_progress` por su PK `(user_id, lesson_id)` para el mapa.

@@ -13,7 +13,7 @@ Hay dos tipos de audio: respuestas cortas en lecciones (≤ 60 s, se necesita re
 
 - `MediaRecorder` con `audio/webm;codecs=opus` (fallback `audio/mp4` en Safari), mono, 48 kHz.
 - Grabaciones largas: trozos de 10 s (`timeslice`), cada trozo se guarda en IndexedDB y se sube como parte de una subida multiparte S3 con URL prefirmada. Al recargar, el cliente reanuda desde IndexedDB.
-- El audio **no pasa por el API**; va directo a MinIO (local) o Cloudflare R2 (producción).
+- El audio **no pasa por el API**; va directo a SeaweedFS (local, ver ADR 0005) o Cloudflare R2 (producción).
 
 ### Transcripción (puerto `SpeechToText`)
 

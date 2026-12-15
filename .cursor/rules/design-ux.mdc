@@ -8,7 +8,7 @@ alwaysApply: false
 
 Objetivo: amigable, táctil y motivador. Mobile-first (diseñar a 375 px y escalar).
 
-- Colores, radios, sombras y tipografía solo desde los tokens de `src/styles/globals.css` (`@theme`). Nada de hex sueltos en componentes.
+- Colores, radios, sombras y tipografía solo desde los tokens de `src/app/globals.css` (`@theme`). Nada de hex sueltos en componentes.
 - Botones primarios grandes (alto ≥ 48 px), con sombra inferior "3D" y efecto de presión al tocar.
 - Una sola tarea por pantalla en el reproductor. Barra de progreso de la lección siempre visible arriba.
 - Feedback inmediato tras cada respuesta: panel inferior verde (bien) o ámbar (mejorable). Nunca rojo agresivo ni "vidas" que se pierden.

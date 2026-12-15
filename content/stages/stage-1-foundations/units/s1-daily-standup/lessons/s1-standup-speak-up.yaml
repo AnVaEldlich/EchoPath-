@@ -1,0 +1,32 @@
+id: s1-standup-speak-up
+order: 6
+title: "Speak up: your full stand-up"
+kind: speak_up
+estimated_minutes: 8
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          Hi all. Yesterday I finished the refactor of the user service and merged it.
+          Today I'm writing the migration script. I might need help from someone on the data team,
+          because I'm not sure about the indexes. That's it from me.
+        voice: en-US-EmmaNeural
+      question: Who might the speaker need help from?
+      expected_ideas:
+        - someone on the data team
+        - help with the indexes
+
+  - type: speak_prompt
+    payload:
+      prompt: >
+        Give your full stand-up update: what you did yesterday, what you'll do today,
+        and any blockers or help you need. Speak for at least one minute.
+      min_seconds: 60
+      max_seconds: 150
+      target_language:
+        - "Yesterday I ..."
+        - "Today I'm going to ..."
+        - "I might need help with ..."
+        - "That's it from me."

@@ -12,7 +12,7 @@
              │ (URLs prefirmadas S3)                                │         ▼
              ▼                                                      │   ┌─────────────┐
      ┌───────────────┐                                              │   │ worker (arq)│
-     │ R2 / MinIO    │ ◀────────────────────────────────────────────┼───│ transcribir,│
+     │ R2 / Seaweed  │ ◀────────────────────────────────────────────┼───│ transcribir,│
      │ audio         │                                              │   │ analizar,   │
      └───────────────┘                                              │   │ cron streak │
                                                                     ▼   └──────┬──────┘
@@ -39,7 +39,7 @@ EchoPath/
 │   └── api-client/          # Tipos y cliente TS generados desde el OpenAPI del API
 ├── content/                 # Currículo versionado en YAML (etapas, unidades, lecciones, packs por área)
 ├── infra/
-│   └── docker-compose.yml   # Postgres, Redis, MinIO para desarrollo
+│   └── docker-compose.yml   # Postgres, Redis, SeaweedFS (S3) para desarrollo
 ├── docs/                    # Plan, arquitectura, ADRs
 ├── .cursor/rules/           # Reglas para agentes y personas (fuente de verdad del estilo)
 ├── CLAUDE.md                # Punto de entrada para Claude Code → apunta a las reglas
@@ -57,7 +57,7 @@ Los mismos nombres se usan en el backend (`apps/api/src/echopath/modules/<módul
 | Módulo | Responsabilidad |
 |---|---|
 | `identity` | Usuarios, autenticación, sesiones, borrado de cuenta. |
-| `onboarding` | Perfil de aprendizaje (área, objetivo, meta diaria, zona horaria) y prueba de ubicación. |
+| `onboarding` | Perfil de aprendizaje (área, meta de nivel C1/C2, meta diaria) y su edición desde `/profile`, y prueba de ubicación. |
 | `curriculum` | Contenido: etapas, unidades, lecciones, ejercicios, packs por área. Solo lectura en tiempo de ejecución; se escribe con `content sync`. |
 | `learning` | Camino del usuario, desbloqueos, intentos de ejercicio, progreso de lección, horas acumuladas. |
 | `speech` | Grabaciones (cortas y Free Talk), subidas multiparte, transcripciones. |
@@ -95,7 +95,7 @@ apps/api/
 │   │   ├── stt/                   # port.py + faster_whisper.py + deepgram.py
 │   │   ├── tts/                   # port.py + azure.py
 │   │   ├── pronunciation/         # port.py + azure.py
-│   │   └── storage/               # port.py + s3.py (MinIO / R2)
+│   │   └── storage/               # port.py + s3.py (SeaweedFS en local / R2)
 │   └── modules/
 │       └── <módulo>/
 │           ├── router.py          # HTTP: valida entrada, llama al servicio, devuelve schema
@@ -136,11 +136,21 @@ apps/web/src/
 │           ├── dictation/
 │           └── ...
 ├── components/
-│   ├── ui/                       # shadcn/ui (no editar a mano salvo tokens)
+│   ├── ui/                       # shadcn/ui (generado con la CLI; no editar a mano)
 │   └── shared/                   # piezas reutilizables propias (ProgressRing, XPBadge...)
-├── lib/                          # api (cliente de packages/api-client), audio, utils
-└── styles/                       # globals.css con tokens Tailwind v4
+├── lib/                          # api.ts (cliente tipado), motion.ts, form-errors.ts, utils
+└── proxy.ts                      # protege las rutas de (app) (antes "middleware")
 ```
+
+Los tokens de diseño (colores, radios, sombra "3D") viven en `src/app/globals.css` (`@theme`), donde los espera shadcn/ui.
+
+### Sesión y llamadas al API
+
+- El navegador solo habla con el origen de la web. `next.config.ts` reenvía `/api/v1/*` a FastAPI (`API_URL`), así las cookies son de primera parte.
+- Cookies que pone el API: `ep_access` (JWT de 15 min, `httpOnly`, path `/`), `ep_refresh` (token rotativo, `httpOnly`, path `/api/v1/auth`) y `ep_session` (marcador sin secreto, path `/`).
+- `src/proxy.ts` revisa `ep_session` para mandar al login a quien no tiene sesión; es una barrera optimista, la autoridad es el API.
+- `packages/api-client` renueva la sesión y reintenta una vez cuando recibe 401; si no puede, la consulta falla con `ApiError` 401 y `AppShell` redirige a `/login?next=...`.
+- Datos del servidor en componentes cliente con TanStack Query (hooks en `features/<m>/api/`).
 
 ### Motor de ejercicios
 
@@ -157,7 +167,7 @@ Agregar un tipo nuevo = agregar esas tres piezas y registrarlo; el reproductor n
 ### 6.1 Intento de ejercicio hablado (corto)
 
 1. El navegador graba (≤ 60 s) y pide `POST /speech/uploads` → recibe URL prefirmada.
-2. Sube el audio directo a R2/MinIO.
+2. Sube el audio directo al almacenamiento (SeaweedFS en local, R2 en producción).
 3. `POST /learning/attempts` con `exercise_id`, `upload_id`, `client_attempt_id` (idempotencia).
 4. El API transcribe en línea si el audio es corto (< 20 s) o encola el job; evalúa con el evaluador del tipo.
 5. Responde (o emite por SSE) el resultado: transcripción, puntaje, correcciones breves.
@@ -174,7 +184,15 @@ Agregar un tipo nuevo = agregar esas tres piezas y registrarlo; el reproductor n
 ### 6.3 Streak
 
 - Un **día activo** es una fecha local (zona horaria del usuario) en la que se completó al menos una lección **o** se hablaron ≥ 5 minutos.
-- `daily_activity` acumula por `(user_id, local_date)`. El streak se recalcula al registrar actividad y en un cron de medianoche por zona horaria (aplica el freeze si existe, o reinicia).
+- `daily_activity` acumula por `(user_id, local_date)`. La fecha local usa la zona horaria vigente en el momento de la práctica (un cambio de zona espera al siguiente día local).
+- `gamification` escucha `ExerciseAttempted` y `LessonCompleted` de `learning`. Si un suscriptor falla, el error se registra en el log y la lección queda guardada igual.
+- **Sin cron de medianoche:** el streak se actualiza cuando hay actividad y se evalúa al leerlo.
+  - Al volver, los días perdidos se cubren con freezes si alcanzan; si no, el streak vuelve a 1.
+  - Mientras tanto, el resumen muestra 0 cuando los freezes ya no alcanzan.
+  - Las notificaciones de "streak en riesgo" (Fase 6) sí necesitarán un trabajo programado.
+- **Freezes:** 1 al empezar y 1 más cada 7 días de streak, con un máximo de 2 guardados.
+- **Meta diaria:** cada lección completada suma sus `estimated_minutes`, y el Free Talk sumará sus minutos reales. Las horas de etapa siguen usando los segundos medidos de habla y escucha.
+- **XP:** una lección da su `xp_reward` la primera vez y la mitad (redondeada hacia arriba) en cada repetición. Cada ganancia queda en `xp_ledger`, sin duplicados.
 
 Pipeline de voz en [ADR 0003](decisions/0003-speech-pipeline.md).
 
