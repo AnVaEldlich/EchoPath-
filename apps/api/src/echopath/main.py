@@ -18,6 +18,7 @@ from echopath.modules.gamification.router import router as gamification_router
 from echopath.modules.identity.router import router as identity_router
 from echopath.modules.learning.router import router as learning_router
 from echopath.modules.onboarding.router import router as onboarding_router
+from echopath.modules.privacy.router import router as privacy_router
 from echopath.modules.speech.router import router as speech_router
 
 API_PREFIX = "/api/v1"
@@ -68,6 +69,7 @@ def create_app() -> FastAPI:
     api.include_router(learning_router)
     api.include_router(gamification_router)
     api.include_router(speech_router)
+    api.include_router(privacy_router)
     app.include_router(api)
     return app
 

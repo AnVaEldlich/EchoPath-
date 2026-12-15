@@ -42,17 +42,20 @@ async def all_for_user(session: AsyncSession, user_id: UUID) -> list[Recording]:
 
 
 async def expired(
-    session: AsyncSession, *, now: datetime, abandoned_before: datetime
+    session: AsyncSession, *, now: datetime, abandoned_before: datetime, limit: int
 ) -> list[Recording]:
-    """Past their retention date, or never finished uploading."""
+    """Past their retention date, or never finished uploading; at most `limit`, oldest first."""
     result = await session.execute(
-        select(Recording).where(
+        select(Recording)
+        .where(
             (Recording.retain_until.is_not(None) & (Recording.retain_until <= now))
             | (
                 (Recording.upload_status == UploadStatus.UPLOADING)
                 & (Recording.created_at <= abandoned_before)
             )
         )
+        .order_by(Recording.id)
+        .limit(limit)
     )
     return list(result.scalars())
 

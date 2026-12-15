@@ -228,6 +228,13 @@ class IdentityService:
         )
         await self._session.commit()
 
+    async def purge_expired_tokens(self, now: datetime) -> int:
+        """Worker job. Revoked tokens stay until they expire: reusing one still revokes its
+        family (theft detection); once expired, a token is refused anyway."""
+        removed = await repository.delete_expired_tokens(self._session, now)
+        await self._session.commit()
+        return removed
+
     async def _require_user(self, user_id: UUID) -> User:
         user = await self.get_active_user(user_id)
         if user is None:

@@ -1,9 +1,9 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Depends, Query, status
 
-from echopath.modules.identity.dependencies import CurrentUser
+from echopath.modules.identity.dependencies import CurrentUser, limit_per_user
 from echopath.modules.speech.dependencies import SpeechServiceDep
 from echopath.modules.speech.schemas import (
     RecordingOut,
@@ -21,6 +21,7 @@ router = APIRouter(prefix="/speech", tags=["speech"])
     response_model=UploadOut,
     status_code=status.HTTP_201_CREATED,
     summary="Start saving a recording: get a short-lived upload URL",
+    dependencies=[Depends(limit_per_user("recording-uploads"))],
 )
 async def start_upload(body: UploadIn, user: CurrentUser, service: SpeechServiceDep) -> UploadOut:
     return await service.request_upload(user.id, body)

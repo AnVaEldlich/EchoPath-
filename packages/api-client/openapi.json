@@ -271,6 +271,38 @@
           }
         }
       },
+      "delete": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Delete your account, progress and recordings for good",
+        "operationId": "identity_delete_me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "patch": {
         "tags": [
           "identity"
@@ -1105,10 +1137,86 @@
           }
         }
       }
+    },
+    "/api/v1/me/export": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Download a copy of everything EchoPath keeps about you",
+        "operationId": "privacy_export_account",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExportOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccountExportOut": {
+        "properties": {
+          "format_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Format Version",
+            "default": 1
+          },
+          "exported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Exported At"
+          },
+          "account": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Account"
+          },
+          "onboarding": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Onboarding",
+            "description": "Profile and placement tests"
+          },
+          "learning": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Learning",
+            "description": "Lesson and stage progress, every answer"
+          },
+          "gamification": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Gamification",
+            "description": "Streak, practised days and XP"
+          },
+          "recordings": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Recordings",
+            "description": "Recordings with short-lived download links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exported_at",
+          "account",
+          "onboarding",
+          "learning",
+          "gamification",
+          "recordings"
+        ],
+        "title": "AccountExportOut",
+        "description": "Everything kept about the learner, one section per module. Audio comes as links."
+      },
       "AttemptIn": {
         "properties": {
           "client_attempt_id": {
@@ -1336,6 +1444,21 @@
           "goal_met"
         ],
         "title": "DayOut"
+      },
+      "DeleteAccountIn": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "DeleteAccountIn"
       },
       "DomainOut": {
         "properties": {
@@ -1975,6 +2098,24 @@
                 "type": "null"
               }
             ]
+          },
+          "can_start_new": {
+            "type": "boolean",
+            "title": "Can Start New",
+            "description": "A new test can start now: never placed, skipped, or the waiting time is over"
+          },
+          "new_test_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Test From",
+            "description": "When a new test can start, if it has to wait"
           }
         },
         "type": "object",
@@ -1985,7 +2126,9 @@
           "speaking",
           "answered",
           "listening_done",
-          "result"
+          "result",
+          "can_start_new",
+          "new_test_from"
         ],
         "title": "PlacementOut"
       },

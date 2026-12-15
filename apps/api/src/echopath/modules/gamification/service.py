@@ -1,11 +1,13 @@
 from datetime import datetime, timedelta
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from echopath.core.errors import AppError
+from echopath.core.export import columns, rows_for_user
 from echopath.modules.gamification import repository
-from echopath.modules.gamification.models import DailyActivity, Streak
+from echopath.modules.gamification.models import DailyActivity, Streak, XpEntry
 from echopath.modules.gamification.rules import (
     StreakState,
     is_active_day,
@@ -116,6 +118,19 @@ class GamificationService:
         streak.freezes_available = update.state.freezes
         for frozen_day in update.frozen_days:
             (await repository.lock_day(self._session, user_id, frozen_day)).freeze_used = True
+
+    async def export_for_user(self, user_id: UUID) -> dict[str, Any]:
+        """Streak, each practised day and every XP entry, for the personal data export."""
+        streak = await repository.get_streak(self._session, user_id)
+        days = await rows_for_user(
+            self._session, DailyActivity, user_id, order_by=DailyActivity.local_date
+        )
+        xp = await rows_for_user(self._session, XpEntry, user_id, order_by=XpEntry.id)
+        return {
+            "streak": columns(streak) if streak else None,
+            "days": [columns(row) for row in days],
+            "xp": [columns(row) for row in xp],
+        }
 
     async def summary(self, user_id: UUID, now: datetime) -> SummaryOut:
         timezone = await self._timezone(user_id, now)

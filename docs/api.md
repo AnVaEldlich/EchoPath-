@@ -10,6 +10,8 @@ Base: `/api/v1`. JSON en `snake_case`. Autenticación por cookies `httpOnly`: `e
 
 Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404, 409 conflicto/idempotencia, 422 validación de esquema, 429 límite, 500 `internal_error` (con `details.request_id` para buscarlo en los logs).
 
+Las acciones de escritura tienen un límite por hora (`core/rate_limit.py`, `REQUESTS_PER_HOUR`): registrarse por IP; intentos, finalizar lecciones, subidas, prueba de ubicación y exportar los datos por usuario. Pasado el límite responden 429 `rate_limited` con `details.retry_after_seconds`.
+
 Cada respuesta lleva `x-request-id`. Si el cliente manda uno (hasta 64 caracteres `A-Z a-z 0-9 . _ -`), se reutiliza.
 
 En producción no se publican `/docs` ni `/openapi.json`; el cliente TypeScript se genera desde el código (`echopath openapi`).
@@ -27,7 +29,7 @@ En producción no se publican `/docs` ni `/openapi.json`; el cliente TypeScript 
 | 1 | `GET /onboarding/options` | onboarding | Áreas con subáreas, metas de nivel y metas diarias con los meses estimados hasta C1 y C2. |
 | 1 | `PUT /onboarding/profile` | onboarding | Crear el perfil en el onboarding: área, subárea, objetivo, meta de nivel (C1/C2), meta diaria. |
 | 1 | `GET /onboarding/profile` · `PATCH /onboarding/profile` | onboarding | Leer (404 `profile_not_found` antes del onboarding) y editar el perfil desde `/profile`. Devuelve la estimación de horas y meses hasta la meta. |
-| 1 | `POST /onboarding/placement` · `GET /onboarding/placement` | onboarding | Iniciar (o retomar) la prueba de ubicación y consultar la última. 409 `already_placed`, `retake_not_yet` o `placement_unavailable`. |
+| 1 | `POST /onboarding/placement` · `GET /onboarding/placement` | onboarding | Iniciar (o retomar) la prueba de ubicación y consultar la última. Quien la saltó puede hacerla cuando quiera; quien tiene resultado, 30 días después (`can_start_new`, `new_test_from`). Repetirla solo sube la etapa de inicio, nunca la baja ni cambia el estado de la cuenta. 409 `retake_not_yet` o `placement_unavailable`. |
 | 1 | `POST /onboarding/placement/{id}/answers` | onboarding | Enviar una respuesta (listening o grabación); cuenta la primera. Devuelve `listening_done`. |
 | 1 | `POST /onboarding/placement/{id}/complete` · `POST /onboarding/placement/skip` | onboarding | Terminar la prueba (nivel, etapa de inicio y admisión) o saltarla y empezar en la Etapa 1. [ADR 0009](decisions/0009-prueba-de-ubicacion-provisional.md). |
 | 1 | `GET /learning/path` | learning | Mapa: etapas, unidades, lecciones con estado. |
@@ -35,6 +37,8 @@ En producción no se publican `/docs` ni `/openapi.json`; el cliente TypeScript 
 | 1 | `POST /learning/attempts` | learning | Registrar intento (idempotente con `client_attempt_id`). |
 | 1 | `POST /learning/lessons/{id}/complete` | learning | Cierra la lección; devuelve puntaje, XP, tiempo practicado, la siguiente lección y `daily_goal_reached` (true solo en la finalización que cumplió la meta del día, también si se reintenta la petición). 400 `lesson_incomplete`. |
 | 1 | `GET /gamification/summary` | gamification | XP total, meta del día, streak (actual, récord, freezes, en riesgo), los últimos 7 días y horas de práctica. |
+| 1 | `DELETE /me` | identity | Borra la cuenta para siempre (pide `password`): primero todos los archivos bajo `users/{id}/` en el almacenamiento, después el usuario y, en cascada, todo lo demás. Cierra la sesión. 400 `wrong_password` (con límite de intentos). |
+| 1 | `GET /me/export` | privacy | Copia en JSON de todo lo guardado del usuario, una sección por módulo; el audio va como enlaces que duran ≤ 15 min. `Cache-Control: no-store`. |
 | 1 | `POST /me/avatar/uploads` · `PUT /me/avatar` · `DELETE /me/avatar` | identity | Foto de perfil: URL prefirmada de subida, confirmación (el API verifica tipo y tamaño) y borrado. `UserOut.avatar_url` apunta a `GET /me/avatar`, que responde 302 a una URL prefirmada. [ADR 0010](decisions/0010-grabaciones-y-foto-de-perfil.md). |
 | 1 | `POST /speech/uploads` | speech | Anuncia una grabación corta y devuelve la URL prefirmada de subida (cuota, tipo, tamaño y duración validados). |
 | 1 | `POST /speech/recordings/{id}/complete` | speech | Confirma la subida (el API compara con lo anunciado) y fija `retain_until`. En la Fase 2 también cierra las grabaciones largas. |

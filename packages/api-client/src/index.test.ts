@@ -50,4 +50,31 @@ describe("createApiClient", () => {
     await expect(call).rejects.toBeInstanceOf(ApiError);
     expect(fetch).toHaveBeenCalledOnce();
   });
+
+  it("takes the cross-tab lock to refresh", async () => {
+    const order: string[] = [];
+    const locks = {
+      request: vi.fn(async (name: string, callback: () => Promise<unknown>) => {
+        order.push(`lock ${name}`);
+        const result = await callback();
+        order.push("unlock");
+        return result;
+      }),
+    } as unknown as Pick<LockManager, "request">;
+    const fetch = vi.fn<(r: Request) => Promise<Response>>(async (request) => {
+      order.push(new URL(request.url).pathname);
+      return order.length === 1 ? json(401, unauthorized) : json(200, order.includes("unlock") ? user : { user });
+    });
+    const api = createApiClient({ baseUrl: BASE, fetch, locks });
+
+    await unwrap(api.GET("/api/v1/me"));
+
+    expect(order).toEqual([
+      "/api/v1/me",
+      "lock echopath-session-refresh",
+      "/api/v1/auth/refresh",
+      "unlock",
+      "/api/v1/me",
+    ]);
+  });
 });

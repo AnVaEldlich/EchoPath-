@@ -117,7 +117,8 @@ export interface paths {
         get: operations["identity_me"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete your account, progress and recordings for good */
+        delete: operations["identity_delete_me"];
         options?: never;
         head?: never;
         /** Update the signed-in user */
@@ -435,10 +436,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a copy of everything EchoPath keeps about you */
+        get: operations["privacy_export_account"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccountExportOut
+         * @description Everything kept about the learner, one section per module. Audio comes as links.
+         */
+        AccountExportOut: {
+            /**
+             * Format Version
+             * @default 1
+             * @constant
+             */
+            format_version: 1;
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /** Account */
+            account: {
+                [key: string]: unknown;
+            };
+            /**
+             * Onboarding
+             * @description Profile and placement tests
+             */
+            onboarding: {
+                [key: string]: unknown;
+            };
+            /**
+             * Learning
+             * @description Lesson and stage progress, every answer
+             */
+            learning: {
+                [key: string]: unknown;
+            };
+            /**
+             * Gamification
+             * @description Streak, practised days and XP
+             */
+            gamification: {
+                [key: string]: unknown;
+            };
+            /**
+             * Recordings
+             * @description Recordings with short-lived download links
+             */
+            recordings: {
+                [key: string]: unknown;
+            };
+        };
         /** AttemptIn */
         AttemptIn: {
             /**
@@ -551,6 +618,11 @@ export interface components {
             frozen: boolean;
             /** Goal Met */
             goal_met: boolean;
+        };
+        /** DeleteAccountIn */
+        DeleteAccountIn: {
+            /** Password */
+            password: string;
         };
         /** DomainOut */
         DomainOut: {
@@ -827,6 +899,16 @@ export interface components {
              */
             listening_done: boolean;
             result: components["schemas"]["PlacementResultOut"] | null;
+            /**
+             * Can Start New
+             * @description A new test can start now: never placed, skipped, or the waiting time is over
+             */
+            can_start_new: boolean;
+            /**
+             * New Test From
+             * @description When a new test can start, if it has to wait
+             */
+            new_test_from: string | null;
         };
         /** PlacementResultOut */
         PlacementResultOut: {
@@ -1369,6 +1451,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+        };
+    };
+    identity_delete_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2038,6 +2151,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    privacy_export_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountExportOut"];
                 };
             };
         };

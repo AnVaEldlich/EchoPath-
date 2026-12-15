@@ -37,6 +37,8 @@ function isApiErrorBody(body: unknown): body is ApiErrorBody {
 }
 
 const REFRESH_PATH = "/api/v1/auth/refresh";
+/** Web Locks name shared by every tab of the app. */
+export const REFRESH_LOCK = "echopath-session-refresh";
 const NO_RETRY_PATHS = [REFRESH_PATH, "/api/v1/auth/login", "/api/v1/auth/register"];
 
 type ClientOptions = {
@@ -46,23 +48,43 @@ type ClientOptions = {
   onSessionExpired?: () => void;
   /** Custom transport (tests). Receives fully built Requests. */
   fetch?: (request: Request) => Promise<Response>;
+  /** Cross-tab lock (tests). Defaults to the browser's Web Locks API when there is one. */
+  locks?: Pick<LockManager, "request">;
 };
+
+function browserLocks(): Pick<LockManager, "request"> | undefined {
+  return typeof navigator !== "undefined" ? navigator.locks : undefined;
+}
 
 /**
  * Typed API client. When a request gets 401 because the short-lived access cookie expired,
  * it refreshes the session once (shared by concurrent requests) and retries the request.
+ *
+ * Tabs share the cookies, so two tabs refreshing at once would present the same refresh
+ * token twice, and the API treats a reused token as theft (it ends every session). A Web
+ * Lock makes the tabs take turns: the second one sends the cookie the first one just got.
  */
-export function createApiClient({ baseUrl = "", onSessionExpired, fetch: baseFetch }: ClientOptions = {}) {
+export function createApiClient({
+  baseUrl = "",
+  onSessionExpired,
+  fetch: baseFetch,
+  locks = browserLocks(),
+}: ClientOptions = {}) {
   const doFetch = baseFetch ?? ((input: Request) => globalThis.fetch(input));
   let refreshing: Promise<boolean> | null = null;
 
-  const refreshSession = () => {
-    refreshing ??= doFetch(new Request(`${baseUrl}${REFRESH_PATH}`, { method: "POST", credentials: "include" }))
+  const refresh = () =>
+    doFetch(new Request(`${baseUrl}${REFRESH_PATH}`, { method: "POST", credentials: "include" }))
       .then((response) => response.ok)
-      .catch(() => false)
-      .finally(() => {
-        refreshing = null;
-      });
+      .catch(() => false);
+
+  const refreshSession = () => {
+    // The lock resolves with what the callback resolves (DOM types nest the promise).
+    refreshing ??= (
+      locks ? (locks.request(REFRESH_LOCK, refresh) as unknown as Promise<boolean>) : refresh()
+    ).finally(() => {
+      refreshing = null;
+    });
     return refreshing;
   };
 

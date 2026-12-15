@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Any
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -7,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from echopath.core.clock import Clock, utcnow
 from echopath.core.errors import AppError
 from echopath.core.events import bus
+from echopath.core.export import columns, rows_for_user
 from echopath.modules.curriculum.exercise_types import parse_payload, public_payload
 from echopath.modules.curriculum.schemas import LessonSummary, StageSummary
 from echopath.modules.curriculum.service import CurriculumService
@@ -14,7 +16,7 @@ from echopath.modules.gamification.service import GamificationService
 from echopath.modules.learning import repository
 from echopath.modules.learning.evaluators import EVALUATORS
 from echopath.modules.learning.events import ExerciseAttempted, LessonCompleted
-from echopath.modules.learning.models import ExerciseAttempt, LessonProgress
+from echopath.modules.learning.models import ExerciseAttempt, LessonProgress, StageProgress
 from echopath.modules.learning.schemas import (
     AttemptIn,
     AttemptOut,
@@ -357,6 +359,22 @@ class LearningService:
             )
         )
         return await self._result(user_id, detail.id, detail.xp_reward, progress, first)
+
+    async def export_for_user(self, user_id: UUID) -> dict[str, Any]:
+        """Lessons, stages and every answer, for the personal data export."""
+        session = self._session
+        lessons = await rows_for_user(
+            session, LessonProgress, user_id, order_by=LessonProgress.started_at
+        )
+        stages = await rows_for_user(session, StageProgress, user_id)
+        attempts = await rows_for_user(
+            session, ExerciseAttempt, user_id, order_by=ExerciseAttempt.id
+        )
+        return {
+            "lessons": [columns(row) for row in lessons],
+            "stages": [columns(row) for row in stages],
+            "attempts": [columns(row, hide={"client_attempt_id"}) for row in attempts],
+        }
 
     async def _result(
         self, user_id: UUID, lesson_id: str, xp: int, progress: LessonProgress, first: bool

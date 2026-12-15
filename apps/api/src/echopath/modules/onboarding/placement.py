@@ -1,5 +1,6 @@
 """The placement test (ADR 0009): listening sets the level, speaking is recorded."""
 
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -60,6 +61,17 @@ def _listening_done(test: PlacementTest, bank: PlacementBank) -> bool:
     return True
 
 
+def _new_test_from(latest: PlacementTest | None) -> datetime | None:
+    """When the next test may start; None when it may start now (or nothing was taken)."""
+    if latest is None or latest.status == SKIPPED:
+        return None
+    if latest.retake_after is not None:
+        return latest.retake_after
+    if latest.completed_at is not None:
+        return latest.completed_at + rules.RETAKE_AFTER
+    return None
+
+
 class PlacementService:
     def __init__(
         self,
@@ -80,21 +92,24 @@ class PlacementService:
         return await self._out(test)
 
     async def start(self, user_id: UUID, user_status: str) -> PlacementOut:
-        """Start the test, or resume the one in progress."""
+        """Start the test, or resume the one in progress.
+
+        A learner who skipped it can take it at any time; one with a result, after the wait
+        (ADR 0009: the result is provisional and can be repeated).
+        """
         profile = await self._require_profile(user_id)
-        now = self._clock()
         latest = await repository.latest_placement(self._session, user_id)
-        if user_status == UserStatus.ACTIVE:
-            raise AppError("already_placed", "You already have a starting point.", 409)
         if latest is not None and latest.status == IN_PROGRESS:
             return await self._out(latest)
-        if latest is not None and latest.retake_after is not None and now < latest.retake_after:
+        wait_until = _new_test_from(latest)
+        if wait_until is not None and self._clock() < wait_until:
             raise AppError(
                 "retake_not_yet",
                 "You can take the test again later.",
                 409,
-                {"retake_after": latest.retake_after.isoformat()},
+                {"retake_after": wait_until.isoformat()},
             )
+        now = self._clock()
         bank = await self._bank(profile.domain_id)
         test = PlacementTest(
             user_id=user_id,
@@ -133,7 +148,7 @@ class PlacementService:
             await self._session.commit()
         return PlacementAnswerOut(item_id=body.item_id, listening_done=_listening_done(test, bank))
 
-    async def complete(self, user_id: UUID, test_id: UUID) -> PlacementOut:
+    async def complete(self, user_id: UUID, test_id: UUID, user_status: str) -> PlacementOut:
         test = await self._require_test(user_id, test_id, in_progress=False, lock=True)
         if test.status != IN_PROGRESS:
             return await self._out(test)
@@ -148,12 +163,15 @@ class PlacementService:
         test.listening_score = round(sum(score for _, score in scores) / len(scores), 3)
         test.completed_at = now
         admitted = rules.is_admitted(level)
+        placed_before = user_status == UserStatus.ACTIVE
         if admitted:
             profile = await self._require_profile(user_id)
-            self._place(profile, level)
+            self._place(profile, level, only_up=placed_before)
         else:
             test.retake_after = now + rules.RETAKE_AFTER
-        await self._identity.record_placement(user_id, admitted=admitted)
+        if not placed_before:
+            # A learner already learning keeps learning, whatever a retake says.
+            await self._identity.record_placement(user_id, admitted=admitted)
         await self._session.commit()
         return await self._out(test, bank)
 
@@ -177,8 +195,12 @@ class PlacementService:
         return await self._out(test)
 
     @staticmethod
-    def _place(profile: LearnerProfile, level: str | None) -> None:
-        profile.start_stage = rules.start_stage(level)
+    def _place(profile: LearnerProfile, level: str | None, *, only_up: bool = False) -> None:
+        """Sets the starting stage. A retake only moves it up: progress is never taken away."""
+        stage = rules.start_stage(level)
+        if only_up and profile.start_stage is not None and stage <= profile.start_stage:
+            return
+        profile.start_stage = stage
         profile.placement_level = level
         if level == "C1":
             profile.target_level = "C2"
@@ -192,6 +214,7 @@ class PlacementService:
             listening = [_item_out(item) for item in bank.listening]
             speaking = [_item_out(item) for item in bank.speaking]
             done = _listening_done(test, bank)
+        wait_until = None if test.status == IN_PROGRESS else _new_test_from(test)
         return PlacementOut(
             id=test.id,
             status=test.status,
@@ -200,6 +223,9 @@ class PlacementService:
             answered=list(test.answers),
             listening_done=done,
             result=await self._result(test),
+            can_start_new=test.status != IN_PROGRESS
+            and (wait_until is None or self._clock() >= wait_until),
+            new_test_from=wait_until,
         )
 
     async def _result(self, test: PlacementTest) -> PlacementResultOut | None:

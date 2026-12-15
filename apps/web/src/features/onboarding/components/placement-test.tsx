@@ -32,14 +32,18 @@ function formatDate(iso: string) {
 
 function Intro({
   resuming,
+  retaking,
   busy,
   onStart,
   onSkip,
+  onLeave,
 }: {
   resuming: boolean;
+  retaking: boolean;
   busy: boolean;
   onStart: () => void;
   onSkip: () => void;
+  onLeave: () => void;
 }) {
   return (
     <motion.section
@@ -54,10 +58,11 @@ function Intro({
           <Compass className="size-10" aria-hidden />
         </span>
         <h1 id="placement-title" className="text-2xl font-extrabold">
-          Find your starting point
+          {retaking ? "Check your starting point" : "Find your starting point"}
         </h1>
         <p className="text-muted-foreground">
           About {ESTIMATED_MINUTES} minutes. We use it to skip what you already know.
+          {retaking ? " It can only move you forward: your progress stays." : ""}
         </p>
       </motion.div>
       <motion.ol variants={fadeUp} className="flex flex-col gap-3">
@@ -85,9 +90,15 @@ function Intro({
         <ActionButton disabled={busy} onClick={onStart}>
           {resuming ? "Continue the test" : "Start the test"}
         </ActionButton>
-        <ActionButton tone="secondary" disabled={busy} onClick={onSkip}>
-          Skip and start at Stage 1
-        </ActionButton>
+        {retaking ? (
+          <ActionButton tone="secondary" disabled={busy} onClick={onLeave}>
+            Not now
+          </ActionButton>
+        ) : (
+          <ActionButton tone="secondary" disabled={busy} onClick={onSkip}>
+            Skip and start at Stage 1
+          </ActionButton>
+        )}
       </motion.div>
     </motion.section>
   );
@@ -189,9 +200,19 @@ function Runner({ test }: { test: Placement }) {
   );
 }
 
-function Admitted({ result, onContinue }: { result: PlacementResult; onContinue: () => void }) {
+function Admitted({
+  result,
+  keptStage,
+  onContinue,
+}: {
+  result: PlacementResult;
+  /** A retake never moves the start down: the stage the learner keeps, if higher. */
+  keptStage: number | null;
+  onContinue: () => void;
+}) {
   const reduceMotion = useReducedMotion();
   const stage = result.start_stage;
+  const kept = keptStage !== null && stage !== null && keptStage > stage.position ? keptStage : null;
   return (
     <motion.section
       initial="hidden"
@@ -210,9 +231,9 @@ function Admitted({ result, onContinue }: { result: PlacementResult; onContinue:
       </motion.div>
       <motion.div variants={fadeUp} className="flex flex-col gap-2">
         <h1 id="result-title" className="text-3xl font-extrabold">
-          {stage ? `You start at Stage ${stage.position}` : "You're all set"}
+          {kept ? `You stay at Stage ${kept}` : stage ? `You start at Stage ${stage.position}` : "You're all set"}
         </h1>
-        {stage ? (
+        {stage && !kept ? (
           <p className="text-lg font-bold text-muted-foreground">
             {stage.level} · {stage.title}
           </p>
@@ -221,7 +242,11 @@ function Admitted({ result, onContinue }: { result: PlacementResult; onContinue:
       <motion.div variants={fadeUp} className="flex w-full flex-col gap-3 rounded-3xl border-2 bg-card p-5 text-left">
         <p>
           Your listening is around <span className="font-extrabold">{result.level}</span>.
-          {stage && stage.position > 1 ? " The earlier stages stay open if you want to review them." : ""}
+          {kept
+            ? " A new test never takes progress away, so you keep your current stage."
+            : stage && stage.position > 1
+              ? " The earlier stages stay open if you want to review them."
+              : ""}
         </p>
         {result.target_level === "C2" ? (
           <p>
@@ -304,7 +329,14 @@ function NotAdmitted({
  * The placement test (ADR 0009): an intro, the listening items, the spoken tasks, then the result.
  * The API grades everything and decides the level; this only shows it.
  */
-export function PlacementTest({ alreadyPlaced }: { alreadyPlaced: boolean }) {
+export function PlacementTest({
+  alreadyPlaced,
+  startStage = null,
+}: {
+  alreadyPlaced: boolean;
+  /** The learner's current starting stage, from the profile. */
+  startStage?: number | null;
+}) {
   const router = useRouter();
   const placement = usePlacement();
   const start = useStartPlacement();
@@ -314,15 +346,19 @@ export function PlacementTest({ alreadyPlaced }: { alreadyPlaced: boolean }) {
   const notStarted = error?.code === "placement_not_found";
   const test = placement.data;
   const finishedHere = running || skip.isSuccess;
+  // A placed learner comes back to retake it (after skipping, or once the wait is over).
+  const retaking = alreadyPlaced && !finishedHere;
+  const canRetake = test !== undefined && (test.status === "in_progress" || test.can_start_new);
+  const leave = retaking && placement.isSuccess && !canRetake;
 
   useEffect(() => {
-    if (alreadyPlaced && !finishedHere) router.replace("/learn");
-  }, [alreadyPlaced, finishedHere, router]);
+    if (leave || (retaking && notStarted)) router.replace("/learn");
+  }, [leave, retaking, notStarted, router]);
 
   if (placement.error && !notStarted) {
     return <ErrorScreen onRetry={() => void placement.refetch()} what="the placement test" />;
   }
-  if ((!test && !notStarted) || (alreadyPlaced && !finishedHere)) return <LoadingScreen />;
+  if ((!test && !notStarted) || leave || (retaking && notStarted)) return <LoadingScreen />;
 
   const begin = () =>
     start.mutate(undefined, {
@@ -330,9 +366,13 @@ export function PlacementTest({ alreadyPlaced }: { alreadyPlaced: boolean }) {
       onError: () => toast.error("We couldn't start the test. Try again."),
     });
 
-  if (test?.status === "completed" && test.result) {
+  if (!retaking && test?.status === "completed" && test.result) {
     return test.result.admitted ? (
-      <Admitted result={test.result} onContinue={() => router.replace("/learn")} />
+      <Admitted
+        result={test.result}
+        keptStage={alreadyPlaced ? startStage : null}
+        onContinue={() => router.replace("/learn")}
+      />
     ) : (
       <NotAdmitted result={test.result} busy={start.isPending} onRetake={begin} />
     );
@@ -342,8 +382,10 @@ export function PlacementTest({ alreadyPlaced }: { alreadyPlaced: boolean }) {
   return (
     <Intro
       resuming={test?.status === "in_progress" && test.answered.length > 0}
+      retaking={retaking}
       busy={start.isPending || skip.isPending}
       onStart={begin}
+      onLeave={() => router.replace("/profile")}
       onSkip={() =>
         skip.mutate(undefined, {
           onSuccess: () => router.replace("/learn"),

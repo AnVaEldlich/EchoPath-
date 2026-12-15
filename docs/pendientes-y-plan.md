@@ -29,6 +29,8 @@
 3. **Lo mínimo para abrir una beta con personas reales**: recuperar contraseña, borrar cuenta, política de privacidad, monitoreo de errores, pruebas E2E y el despliegue en sí.
 4. **Varios bugs y huecos de seguridad pequeños**, listados abajo con su archivo.
 
+Además, las secciones J y K proponen funciones nuevas que no estaban en el plan original (practicar con material propio, comparar la voz en el tiempo, analítica, cobro, entre otras).
+
 ---
 
 ## 2. Inventario de pendientes
@@ -50,7 +52,7 @@
 | A6 ✅ | P2 | S | Registro con el mismo email en paralelo: se consulta y luego se inserta, así que el segundo da **500** (`IntegrityError`) en vez de 409 `email_taken`. | `identity/service.py` (`register`) | Capturar `IntegrityError` y devolver 409. |
 | A7 ✅ | P1 | S | Una excepción no controlada devuelve el 500 de texto plano de Starlette, no el formato `{ "error": {...} }`; el cliente lo muestra como "unexpected_error" sin `request_id`. | `core/errors.py` | Manejador genérico de `Exception` que registre el error (con `request_id`) y responda `internal_error`. |
 | A8 | P1 | M | Si un suscriptor del bus de eventos falla (BD caída un instante, deploy en mitad de la petición), el XP, la meta y el streak de esa lección **se pierden para siempre**: el error solo se registra. | `core/events.py`, `gamification/handlers.py` | Patrón *outbox*: guardar el evento en la misma transacción y procesarlo con un job de `arq` con reintentos (los handlers ya son idempotentes por `xp_ledger`). Ver C2. |
-| A9 | P1 | S | Quien **salta** la prueba de ubicación no puede hacerla después (`already_placed`), y el resultado "provisional" no se puede repetir aunque el ADR 0009 lo promete. | `onboarding/placement.py` (`start`, `skip`) | Permitir `start` a usuarios activos con resultado `skipped` o provisional; al terminar, mover `start_stage` solo hacia arriba (nunca borrar progreso). |
+| A9 ✅ | P1 | S | Quien **salta** la prueba de ubicación no puede hacerla después (`already_placed`), y el resultado "provisional" no se puede repetir aunque el ADR 0009 lo promete. | `onboarding/placement.py` (`start`, `skip`) | Permitir `start` a usuarios activos con resultado `skipped` o provisional; al terminar, mover `start_stage` solo hacia arriba (nunca borrar progreso). |
 | A10 ✅ | P2 | S | `purge_recordings` registra `extra={"count": …}`, pero el formateador JSON solo lee `extra["fields"]`: el conteo no aparece en los logs. | `speech/service.py` (`purge_expired`) | Usar `extra={"fields": {"count": …}}`. |
 | A11 ✅ | P2 | S | `GET /me/avatar` declara 307 en el OpenAPI pero responde 302. | `identity/router.py` | Alinear `status_code`. |
 | A12 ✅ | P2 | S | Sin almacenamiento configurado, el job horario `purge_recordings` falla cada hora (`get_storage` lanza `AppError`). | `worker.py` | Saltar el job con un aviso en el log si no hay almacenamiento. |
@@ -62,13 +64,13 @@
 |---|---|---|---|---|
 | B1 🔶 | **P0** | S | El límite de intentos de login usa `email + IP`, pero en producción la IP que ve el API es la del proxy (Vercel reescribe `/api/v1` hacia Render, y `fastapi run` no confía en `X-Forwarded-For` de otros hosts). En la práctica el límite queda **por email**: cualquiera puede bloquear la cuenta de otra persona con 10 intentos fallidos. **Verificar en staging.** | Leer la IP real de `X-Forwarded-For` solo desde proxies de confianza (`--forwarded-allow-ips` / middleware); agregar un límite por IP aparte del límite por email, y que el de email sea más alto. |
 | B2 | **P0** | L | No hay "olvidé mi contraseña" (ni siquiera está en el plan). Quien la olvida pierde la cuenta. | ADR de proveedor de correo (lo pide también la Fase 6) → `POST /auth/password-reset` + `POST /auth/password-reset/confirm` con token de un solo uso, 30 min, con hash en BD; cierra todas las sesiones. |
-| B3 | **P0** | M | No se puede **borrar ni exportar la cuenta**. `SpeechService.delete_all_for_user` existe pero ningún endpoint lo usa; la foto tampoco se borraría. La voz es dato personal (Ley 1581 en Colombia, GDPR si hay usuarios en la UE). | `DELETE /me` (pide contraseña): borra grabaciones y foto en S3, anonimiza o borra filas, revoca tokens; `GET /me/export` con JSON de perfil, progreso y lista de grabaciones. Era Fase 7: se adelanta a la beta. |
+| B3 ✅ | **P0** | M | No se puede **borrar ni exportar la cuenta**. `SpeechService.delete_all_for_user` existe pero ningún endpoint lo usa; la foto tampoco se borraría. La voz es dato personal (Ley 1581 en Colombia, GDPR si hay usuarios en la UE). | `DELETE /me` (pide contraseña): borra grabaciones y foto en S3, anonimiza o borra filas, revoca tokens; `GET /me/export` con JSON de perfil, progreso y lista de grabaciones. Era Fase 7: se adelanta a la beta. |
 | B4 | **P0** | M | No hay política de privacidad, términos ni consentimiento explícito para grabar y guardar la voz. | Páginas `/privacy` y `/terms`, casilla en el registro, aviso antes de la primera grabación, versión del consentimiento guardada en `users`. |
-| B5 | P1 | M | Dos pestañas que renuevan la sesión al mismo tiempo: la segunda presenta un refresh ya rotado, el API lo trata como robo y **cierra toda la familia** → el usuario queda deslogueado sin motivo. El cliente solo deduplica dentro de una pestaña. | Ventana de gracia de ~30 s para el token recién rotado (devolver el mismo par nuevo), o coordinar entre pestañas con Web Locks / `BroadcastChannel` en `packages/api-client`. |
-| B6 | P1 | S | Sin límites de uso en registro, intentos, subidas ni prueba de ubicación (la regla de seguridad los pide en login, tutor y Free Talk; hoy solo existe en login y contraseña). | Generalizar `core/rate_limit.py` a un limitador de ventana deslizante por usuario/IP y aplicarlo por endpoint. |
+| B5 ✅ | P1 | M | Dos pestañas que renuevan la sesión al mismo tiempo: la segunda presenta un refresh ya rotado, el API lo trata como robo y **cierra toda la familia** → el usuario queda deslogueado sin motivo. El cliente solo deduplica dentro de una pestaña. | Ventana de gracia de ~30 s para el token recién rotado (devolver el mismo par nuevo), o coordinar entre pestañas con Web Locks / `BroadcastChannel` en `packages/api-client`. |
+| B6 ✅ | P1 | S | Sin límites de uso en registro, intentos, subidas ni prueba de ubicación (la regla de seguridad los pide en login, tutor y Free Talk; hoy solo existe en login y contraseña). | Generalizar `core/rate_limit.py` a un limitador de ventana deslizante por usuario/IP y aplicarlo por endpoint. |
 | B7 ✅ | P1 | S | La web no envía cabeceras de seguridad: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy: microphone=(self)`, `frame-ancestors`. | `headers()` en `apps/web/next.config.ts`; CSP que permita el origen de R2 para audio e imágenes. |
 | B8 ✅ | P2 | S | `/api/v1/docs` y el OpenAPI quedan públicos en producción. | Desactivar `docs_url` cuando `APP_ENV=production` (el cliente se genera en CI, no lo necesita). |
-| B9 | P2 | S | Los refresh tokens vencidos o revocados nunca se borran; las fotos subidas y no confirmadas quedan huérfanas en S3. | Job diario en el worker para ambos. Regla de ciclo de vida en el bucket para `users/*/avatar/*` sin confirmar. |
+| B9 🔶 | P2 | S | Los refresh tokens vencidos o revocados nunca se borran; las fotos subidas y no confirmadas quedan huérfanas en S3. | Job diario en el worker para ambos. Regla de ciclo de vida en el bucket para `users/*/avatar/*` sin confirmar. |
 | B10 | P2 | S | El access token sigue sirviendo hasta 15 min tras cambiar la contraseña o cerrar sesión (JWT sin estado). | Aceptable; documentarlo o agregar `token_version` en `users` y en el JWT. |
 | B11 ✅ | P2 | S | `x-request-id` del cliente se acepta tal cual en los logs (longitud y caracteres libres). | Validar formato y longitud; si no cumple, generar uno. |
 | B12 | P1 | S | Sin escaneo de dependencias. | Dependabot (pip + npm + Actions) y `pip-audit` / `pnpm audit` en CI. |
@@ -81,7 +83,7 @@
 | C2 | P1 | M | Bus de eventos en proceso, sin persistencia ni reintentos (ver A8). En la Fase 2 los eventos `RecordingTranscribed` / `FeedbackReady` vendrán del worker, que es otro proceso: el bus actual no los entrega. | Tabla `outbox` + job de `arq`; el bus en proceso queda solo para efectos no críticos. Decidirlo con un ADR antes de la Fase 2. |
 | C3 ✅ | P1 | S | `content sync` no se ejecuta en el despliegue: el código puede llegar con un tipo de ejercicio nuevo y la BD con el contenido viejo, o al revés. | Agregarlo al `preDeployCommand` de `render.yaml` después de `alembic upgrade head` (es idempotente). |
 | C4 | P2 | S | El health check responde 200 aunque la BD o Redis estén caídos (`status: degraded`), así que Render nunca reinicia el servicio. | Separar `/health/live` (proceso vivo) y `/health/ready` (BD + Redis, 503 si fallan). |
-| C5 | P2 | S | El worker no cierra el engine al apagarse; `purge_expired` carga todas las filas vencidas de una vez. | `on_shutdown`; borrar por lotes de 500. |
+| C5 ✅ | P2 | S | El worker no cierra el engine al apagarse; `purge_expired` carga todas las filas vencidas de una vez. | `on_shutdown`; borrar por lotes de 500. |
 | C6 | P2 | S | Pool de conexiones con valores por defecto; Postgres `basic-256mb` admite pocas conexiones y API + worker comparten. | `pool_size` / `max_overflow` por configuración. |
 | C7 | P2 | S | La cuota de audio cuenta subidas aún no confirmadas y no bloquea (dos subidas en paralelo pueden pasarse del tope). | Aceptable en beta; contar solo `uploaded` + subidas de la última hora, con bloqueo por usuario. |
 
@@ -136,14 +138,16 @@ Agrupada por la fase del [plan](implementation-plan.md). Las fases 2–8 ya est�
 
 | ID | Prioridad | Esfuerzo | Pendiente |
 |---|---|---|---|
-| F1 | P1 | S | No existen `error.tsx`, `global-error.tsx` ni `not-found.tsx`: un error de renderizado o una URL mala muestran la pantalla por defecto de Next. |
-| F2 | P1 | S | La landing promete role-plays, Free Talk de 15–30 min, transcripciones y tutor, que todavía no existen. Ajustar el texto para la beta. |
+| F1 ✅ | P1 | S | No existen `error.tsx`, `global-error.tsx` ni `not-found.tsx`: un error de renderizado o una URL mala muestran la pantalla por defecto de Next. |
+| F2 ✅ | P1 | S | La landing promete role-plays, Free Talk de 15–30 min, transcripciones y tutor, que todavía no existen. Ajustar el texto para la beta. |
 | F3 | P1 | M | Probar grabación y reproducción en Safari iOS y Firefox: `MediaRecorder` sin `mimeType` elegido, `AudioContext` sin `resume()`, y `speechSynthesis` con eventos `boundary` limitados en algunos navegadores (resaltado del shadowing). |
-| F4 | P2 | S | El `matcher` de `proxy.ts` protege `/practice`, `/reports` y `/progress`, que aún no existen. Crear la página `/progress` (horas por etapa, historial) o quitarla hasta su fase. |
+| F4 | P2 | S | El `matcher` de `proxy.ts` protege `/practice`, `/reports` y `/progress`, que aún no existen. Crear la página `/progress` (horas por etapa, mapa de días practicados, mejores puntajes) o quitarla hasta su fase. |
 | F5 | P2 | S | PWA: `manifest`, íconos, imagen OG, `robots.txt` (no hay carpeta `public/`). |
 | F6 | P2 | S | Confirmación al salir de una lección mientras se graba. |
 | F7 | P2 | M | Auditoría de accesibilidad automatizada (axe en Playwright) y revisión de contraste AA de los tokens. |
 | F8 | P2 | S | Decidir y documentar las librerías del stack que no se instalaron: Zustand (el reproductor usa `useReducer`), wavesurfer.js y Lottie. Actualizar el ADR 0001 o instalarlas cuando hagan falta. |
+| F9 | P2 | S | Modo oscuro: `next-themes` ya está instalado; falta la variante oscura de los tokens de `globals.css` y un selector en `/profile`. |
+| F10 | P2 | S | Si llegan las ligas (Fase 6), que se puedan desactivar desde el perfil, para no presionar a quien aprende a su ritmo. |
 
 ### G. Infraestructura, despliegue y observabilidad
 
@@ -178,6 +182,32 @@ Agrupada por la fase del [plan](implementation-plan.md). Las fases 2–8 ya est�
 | I4 ✅ | P2 | S | `architecture.md` muestra `integrations/llm`, `stt`, `tts` y `pronunciation` como si existieran; marcarlos como "llega en la Fase N". |
 | I5 | P2 | S | Crear issues en GitHub con las etiquetas del plan (`E02`, `fase-1`, `hito-A`) a partir de este inventario. |
 
+### J. Funciones nuevas de aprendizaje (ideas fuera del plan original)
+
+Propuestas el 2026-12-14. Ninguna está en [implementation-plan.md](implementation-plan.md); al aprobar cada una, se suma a su fase allí y, si trae un tipo de ejercicio nuevo, a la lista de [learning-methodology.md §6](learning-methodology.md#6-técnicas-tipos-de-ejercicio) (regla de `exercises.mdc`).
+
+| ID | Prioridad | Esfuerzo | Idea | Por qué | Depende de | Ola |
+|---|---|---|---|---|---|---|
+| J1 | P1 | L | **Practica con tu propio material.** El usuario pega el texto de su próxima reunión, demo o entrevista, y la app arma un shadowing y preguntas habladas con ese texto. | Es lo que más diferencia el producto para profesionales: se practica lo que se va a decir mañana. Reusa `shadowing` y `speak_prompt`. | D6 (TTS), D9 (Claude). **ADR:** hoy el plan solo genera contenido "en tiempo de contenido, nunca en cada visita"; esto genera por usuario, así que cada lección debe pasar el mismo validador de esquema, con límite diario y costo registrado. | 3.5 |
+| J2 | P1 | M | **Tu voz antes y después.** Cada mes se graba la misma consigna y se comparan, lado a lado, palabras por minuto, muletillas, riqueza de vocabulario y el audio de hace 3 meses. | En speaking el progreso casi no se nota sin compararlo; motiva más que el XP. | D11 (métricas de fluidez). La retención de esas grabaciones debe ser aparte de `AUDIO_RETENTION_DAYS` y con consentimiento explícito (B4). | 3.5 |
+| J3 | P1 | L | **Errores típicos del hispanohablante.** Diagnóstico de pronunciación: /ɪ/ vs /iː/, consonantes finales, la "e" de más en "estack", th, v/b; luego práctica dirigida a lo que falle. | El público es hispanohablante y sus errores son predecibles; es más útil que un puntaje general. | Fase 5 (pronunciación con Azure) y `minimal_pairs` (Fase 4). | 4+ (Fase 5) |
+| J4 | P1 | M | **Vocabulario personal desde el listening.** En la transcripción se toca una palabra que no se entendió, se guarda con su audio y vuelve en repasos espaciados. | Complementa el banco de errores (lo que el usuario dijo mal) con lo que no entendió. | Marcas de tiempo por palabra (D6) y el repaso FSRS del banco de errores (Fase 5); vive en el módulo `feedback`. | 4+ (Fase 5) |
+| J5 | P2 | M | **Acentos y velocidad desde el inicio.** Inglés de India, Reino Unido o Australia y velocidades de 0.8x a 1.2x antes del tramo C2. | En IT los equipos son internacionales; hoy los acentos solo aparecen en las etapas C2. | D5/D6 (voces del proveedor de TTS) y contenido (E3). La velocidad ya existe en `AudioSpec`. | 3.5 |
+| J6 | P2 | L | **Simulacros completos.** Una entrevista técnica o un stand-up de 10 minutos con varios personajes, con reporte final y nota por rúbrica. | Le da a la práctica una meta concreta ("aprobé mi simulacro"). | `roleplay_ai` (Fase 4) y el reporte de D11. | 4+ (Fase 4) |
+| J7 | P2 | M | **Modo manos libres.** Lecciones de solo audio (escuchar y responder hablando) para el transporte o el gimnasio. | Facilita el hábito diario, la métrica clave del producto. | D8 (evaluación con transcripción) y un modo de solo audio en el reproductor; probar la reproducción con la pantalla bloqueada en iOS. | 4+ (Fase 6) |
+| J8 | P2 | M | **Calentamiento antes de la reunión.** Con el calendario conectado, si hay un stand-up a las 9:00, la app propone 5 minutos de práctica a las 8:50. | Lleva la práctica al momento en que se necesita. | **ADR:** OAuth con Google/Microsoft (permiso de solo lectura de horarios, sin guardar títulos ni asistentes) y Web Push (Fase 6). | 4+ (Fase 6) |
+
+### K. Producto y negocio
+
+| ID | Prioridad | Esfuerzo | Idea | Por qué | Depende de | Ola |
+|---|---|---|---|---|---|---|
+| K1 | **P0** | M | **Analítica de producto:** embudo registro → onboarding → primera lección, retención al día 1, 7 y 30, uso por tipo de ejercicio. | Sin esto la beta no deja aprendizajes medibles ni sirve para calibrar `target_hours`. Hoy solo hay monitoreo técnico (Sentry). | **ADR** (herramienta externa o tabla propia de eventos; sin datos personales ni audio en los eventos, y aceptado en el consentimiento B4). | 1 |
+| K2 | **P0** | S | **"Reportar un problema" en cada ejercicio** (audio malo, respuesta correcta marcada como incorrecta, texto raro), con el ID y la versión del contenido. | Es la forma más barata de controlar la calidad del contenido, sobre todo cuando llegue el generado. | — | 1 |
+| K3 | P1 | XL | **Monetización:** plan gratis y de pago, periodo de prueba, pagos y límites de uso de IA por plan. | Define los límites del tutor y del Free Talk y el costo por usuario de [sizing.md §3](sizing.md#3-consumo-de-ia-por-estudiante). | **ADR** de modelo de negocio y proveedor de pagos antes de la beta pública; el cobro en sí, después de la beta cerrada. | ADR en 3, código en 3.5 |
+| K4 | P1 | L | **Herramienta interna de contenido:** vista previa de una lección antes de publicarla y cola para aprobar las lecciones que genere Claude. | La Fase 4 genera ~500 lecciones con revisión humana; revisar YAML a mano no escala. | Rol de administrador en `identity` (hoy no existen roles). | 4+ (Fase 4) |
+| K5 | P2 | XL | **Versión para empresas:** una empresa paga el inglés de su equipo y ve el avance agregado (sin grabaciones ni transcripciones individuales). | Fuente de ingresos natural para un producto enfocado en IT. | K3, organizaciones y roles en `identity`, ADR de privacidad. | Después del hito B |
+| K6 | P2 | M | **Compartir una grabación con un mentor** para que deje comentarios. | Más simple y seguro que una comunidad abierta, que necesitaría moderación. | **ADR:** el [ADR 0010](decisions/0010-grabaciones-y-foto-de-perfil.md) prohíbe los enlaces públicos; haría falta un enlace con vencimiento, revocable y con registro de accesos. | 4+ |
+
 ---
 
 ## 3. Plan de implementación
@@ -189,7 +219,8 @@ Ola 0  Estabilizar          ~1 semana     bugs, seguridad rápida, docs al día
 Ola 1  Listo para usuarios  ~2–3 semanas  privacidad, recuperar cuenta, staging, E2E, Sentry
 Ola 2  Voz real (Fase 2)    ~4–5 semanas  TTS, STT, Claude, Free Talk y reportes
 Ola 3  Tutor + beta         ~2 semanas    Fase 3 y apertura del hito A
-Ola 4+ Hito B y C           fases 4, 5, 6 y 8 del plan
+Ola 3.5 Diferenciales       ~3–4 semanas  tu propio material, tu voz antes y después, acentos, cobro
+Ola 4+ Hito B y C           fases 4, 5, 6 y 8 del plan, con las ideas J y K que les tocan
 Contenido (paralelo)        Etapa 1 completa para el hito A; etapas 1–5 para el hito B
 ```
 
@@ -220,8 +251,11 @@ Contenido (paralelo)        Etapa 1 completa para el hito A; etapas 1–5 para e
 6. F1 páginas de error; F2 texto de la landing; F3 pruebas en Safari iOS y Firefox.
 7. G1 + G2 + G4: staging en Render/Vercel/R2 con backups y restauración probada. G3 Sentry. B12 Dependabot y auditoría.
 8. H1 Playwright con el flujo completo; H3 build de Docker en CI.
+9. K1 analítica de producto (con su ADR) y K2 botón de reportar un ejercicio, para que la beta deje datos.
 
 **Hecho cuando:** en staging, una persona nueva se registra desde el celular, acepta el consentimiento, hace la ubicación, completa una lección, recupera su contraseña por correo y borra su cuenta (sus audios desaparecen del bucket). Sentry recibe un error de prueba. E2E en verde en CI.
+
+**Avance (2026-12-15, rama `feature/ola-1-cuenta`):** hechos B3 (borrar y exportar la cuenta), A9 (repetir la ubicación), B5 (Web Lock entre pestañas), B6 (límites por hora), C5 (purga por lotes), F1 (páginas de error) y F2 (texto de la landing). De B9 se hizo el borrado diario de sesiones vencidas y de archivos de cuentas borradas; faltan las fotos subidas y no confirmadas de cuentas que siguen activas (regla de ciclo de vida del bucket). E2 ya tiene el aviso de lecciones "prestadas" en el camino; falta decidir si además se limita la etapa de inicio. Lo que sigue en esta ola necesita decisiones o cuentas externas: ADR de correo (B2), textos legales (B4), ADR de outbox (A8), staging (G1–G4), Sentry (G3) y E2E (H1).
 
 ### Ola 2 — Voz real: Fase 2 (≈4–5 semanas)
 
@@ -242,12 +276,24 @@ Contenido (paralelo)        Etapa 1 completa para el hito A; etapas 1–5 para e
 1. Fase 3 completa (tutor Echo) según [ADR 0004](decisions/0004-ai-tutor.md), con límite diario y costo por usuario.
 2. G6 métricas y alertas; panel de costo de IA por usuario comparado con [sizing.md §3](sizing.md#3-consumo-de-ia-por-estudiante).
 3. Despliegue a producción, invitaciones a la beta cerrada y recolección de datos para calibrar `target_hours`.
+4. ADR de monetización y pagos (K3), con lo aprendido del costo de IA por usuario.
 
 **Hecho cuando:** hito A cerrado (onboarding, lecciones diarias, streak, Free Talk con reporte, tutor y perfil) con 36 lecciones de la Etapa 1 en producción.
 
+### Ola 3.5 — Diferenciales de la beta (≈3–4 semanas)
+
+**Objetivo:** las funciones que hacen que alguien elija EchoPath y se quede, antes de abrir la beta pública.
+
+1. ADR de lecciones generadas por usuario → J1 "practica con tu propio material".
+2. J2 "tu voz antes y después" (grabación base al terminar el onboarding y luego una vez al mes).
+3. J5 acentos y velocidades en el contenido de la Etapa 1 y siguientes.
+4. K3 cobro según el ADR de la Ola 3; los límites de uso pasan a depender del plan.
+
+**Hecho cuando:** un usuario pega las notas de su stand-up y en menos de un minuto practica un shadowing con ellas; al mes ve su grabación base al lado de la nueva con las métricas comparadas; puede pasar al plan de pago.
+
 ### Ola 4 en adelante — Hitos B y C
 
-Siguen el plan de implementación sin cambios de orden: **Fase 4** (personalización, 7 ejercicios nuevos, generación de contenido con revisión) → **Fase 5** (pronunciación, banco de errores, checkpoints y **avance real entre etapas**) → **Fase 6** (PWA, recordatorios con `reminder_time`, logros, Google, verificación de email) → **Fase 8** (ruta C2). La Fase 7 (producción) ya quedó cubierta en las olas 0–3 y sigue como trabajo continuo.
+Siguen el plan de implementación sin cambios de orden: **Fase 4** (personalización, 7 ejercicios nuevos, generación de contenido con revisión; más J6 simulacros y K4 herramienta de contenido) → **Fase 5** (pronunciación, banco de errores, checkpoints y **avance real entre etapas**; más J3 errores del hispanohablante y J4 vocabulario personal) → **Fase 6** (PWA, recordatorios con `reminder_time`, logros, Google, verificación de email; más J7 manos libres, J8 calentamiento con calendario y F10) → **Fase 8** (ruta C2). K5 (empresas) y K6 (compartir con mentor) quedan para después del hito B. La Fase 7 (producción) ya quedó cubierta en las olas 0–3 y sigue como trabajo continuo.
 
 ### Pista de contenido (en paralelo)
 

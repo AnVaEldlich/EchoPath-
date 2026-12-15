@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Cuenta y robustez (Ola 1, rama `feature/ola-1-cuenta`).**
+- Borrar la cuenta: `DELETE /me` con la contraseña borra las grabaciones, la foto (también las subidas sin confirmar) y todas las filas del usuario, y cierra la sesión. En `/profile`, sección "Your data" con confirmación en dos pasos.
+- Exportar los datos: `GET /me/export` (nuevo módulo `privacy`) devuelve en JSON el perfil, las pruebas de ubicación, el progreso, cada respuesta, el streak, el XP y las grabaciones con enlaces de descarga. Botón "Download my data" en el perfil.
+- La prueba de ubicación se puede hacer después de saltarla, y repetir 30 días después de un resultado (ADR 0009). Repetirla nunca baja la etapa de inicio ni cambia el estado de la cuenta. El perfil muestra de dónde salió el punto de inicio y el botón para hacer la prueba.
+- Varias pestañas abiertas ya no cierran la sesión al renovarla a la vez: el cliente toma un Web Lock compartido antes de renovar.
+- Límites por hora en registrarse (por IP), intentos, finalizar lecciones, subidas de audio y de foto, prueba de ubicación y exportación: 429 `rate_limited` con `retry_after_seconds`.
+- Worker: borra a diario las sesiones vencidas y los archivos de cuentas que ya no existen (por ejemplo, una subida que llegó después del borrado). La purga de grabaciones va por lotes de 500.
+- Puerto de almacenamiento: `list_folders` y `delete_prefix`. Se quita `SpeechService.delete_all_for_user`, reemplazado por el borrado de la carpeta del usuario.
+- Web: páginas propias de error, de error global y 404. La landing describe solo lo que la beta ya hace.
+
 - **Estabilización (Ola 0 de [pendientes-y-plan.md](docs/pendientes-y-plan.md)).**
 - Corregido: el resumen de una lección repetida sumaba el tiempo de todas las pasadas; ahora muestra solo el de la pasada que se termina.
 - Corregido: repetir un ejercicio dentro de la misma pasada ya no suma más tiempo de práctica (cada ejercicio registra como máximo su tope por pasada). Esto también evita inflar las horas de la etapa y el streak.
