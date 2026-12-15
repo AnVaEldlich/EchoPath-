@@ -666,6 +666,11 @@ export interface components {
             listening_seconds: number;
             /** Next Lesson Id */
             next_lesson_id: string | null;
+            /**
+             * Daily Goal Reached
+             * @description This completion is the one that reached the learner's daily goal
+             */
+            daily_goal_reached: boolean;
         };
         /** LoginIn */
         LoginIn: {

@@ -91,3 +91,6 @@ class LessonResultOut(BaseModel):
     speaking_seconds: float
     listening_seconds: float
     next_lesson_id: str | None
+    daily_goal_reached: bool = Field(
+        description="This completion is the one that reached the learner's daily goal"
+    )

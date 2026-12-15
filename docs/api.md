@@ -28,7 +28,7 @@ Códigos HTTP: 400 validación de negocio, 401 sin sesión, 403 sin permiso, 404
 | 1 | `GET /learning/path` | learning | Mapa: etapas, unidades, lecciones con estado. |
 | 1 | `GET /learning/lessons/{id}` | learning | Lección con ejercicios sin las respuestas y el punto donde retomar. 403 `lesson_locked`. |
 | 1 | `POST /learning/attempts` | learning | Registrar intento (idempotente con `client_attempt_id`). |
-| 1 | `POST /learning/lessons/{id}/complete` | learning | Cierra la lección; devuelve puntaje, XP, tiempo practicado y la siguiente lección. 400 `lesson_incomplete`. |
+| 1 | `POST /learning/lessons/{id}/complete` | learning | Cierra la lección; devuelve puntaje, XP, tiempo practicado, la siguiente lección y `daily_goal_reached` (true solo en la finalización que cumplió la meta del día, también si se reintenta la petición). 400 `lesson_incomplete`. |
 | 1 | `GET /gamification/summary` | gamification | XP total, meta del día, streak (actual, récord, freezes, en riesgo), los últimos 7 días y horas de práctica. |
 | 1 | `POST /me/avatar/uploads` · `PUT /me/avatar` · `DELETE /me/avatar` | identity | Foto de perfil: URL prefirmada de subida, confirmación (el API verifica tipo y tamaño) y borrado. `UserOut.avatar_url` apunta a `GET /me/avatar`, que responde 302 a una URL prefirmada. [ADR 0010](decisions/0010-grabaciones-y-foto-de-perfil.md). |
 | 1 | `POST /speech/uploads` | speech | Anuncia una grabación corta y devuelve la URL prefirmada de subida (cuota, tipo, tamaño y duración validados). |

@@ -25,6 +25,8 @@ class DailyActivity(TimestampMixin, Base):
     xp: Mapped[int] = mapped_column(Integer, default=0)
     lessons_completed: Mapped[int] = mapped_column(Integer, default=0)
     goal_met_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The lesson completion (`<lesson>#<run>`, as in the XP ledger) that crossed the goal.
+    goal_met_ref: Mapped[str | None] = mapped_column(String(160))
     # A day without practice that a streak freeze covered.
     freeze_used: Mapped[bool] = mapped_column(default=False)
 

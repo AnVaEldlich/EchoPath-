@@ -12,6 +12,7 @@ from echopath.core.events import bus
 from echopath.modules.curriculum.exercise_types import parse_payload, public_payload
 from echopath.modules.curriculum.schemas import LessonSummary, StageSummary
 from echopath.modules.curriculum.service import CurriculumService
+from echopath.modules.gamification.service import GamificationService
 from echopath.modules.learning import repository
 from echopath.modules.learning.evaluators import EVALUATORS
 from echopath.modules.learning.events import ExerciseAttempted, LessonCompleted
@@ -59,9 +60,11 @@ class LearningService:
         session: AsyncSession,
         curriculum: CurriculumService,
         onboarding: OnboardingService,
+        gamification: GamificationService,
         clock: Clock = utcnow,
     ) -> None:
         self._session = session
+        self._gamification = gamification
         self._clock = clock
         self._curriculum = curriculum
         self._onboarding = onboarding
@@ -353,6 +356,10 @@ class LearningService:
             speaking_seconds=round(speaking, 1),
             listening_seconds=round(listening, 1),
             next_lesson_id=next_state.current_lesson_id,
+            # `times_completed` is the run just finished (or, on a retry, the one already done).
+            daily_goal_reached=await self._gamification.goal_reached_by(
+                user_id, lesson_id, progress.times_completed
+            ),
         )
 
     async def _advance(

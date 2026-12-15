@@ -92,8 +92,16 @@ class GamificationService:
         goal_minutes = (await self._onboarding.get_profile(user_id)).daily_goal_minutes
         if row.goal_met_at is None and row.practice_seconds >= goal_minutes * 60:
             row.goal_met_at = at
+            row.goal_met_ref = f"{lesson_id}#{run}"
         await self._touch_streak(user_id, row)
         await self._session.commit()
+
+    async def goal_reached_by(self, user_id: UUID, lesson_id: str, run: int) -> bool:
+        """True when that completion is the one that met the learner's daily goal.
+
+        Stored, not recomputed, so a retried request gets the same answer as the first one.
+        """
+        return await repository.goal_met_by(self._session, user_id, f"{lesson_id}#{run}")
 
     async def _touch_streak(self, user_id: UUID, row: DailyActivity) -> None:
         if not _active(row):

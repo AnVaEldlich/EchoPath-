@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends
 
 from echopath.core.clock import ClockDep
 from echopath.core.db import SessionDep
+from echopath.core.redis import RedisDep
 from echopath.modules.curriculum.service import CurriculumService
+from echopath.modules.gamification.dependencies import build_service as build_gamification
 from echopath.modules.identity.dependencies import CurrentUser
 from echopath.modules.learning.schemas import (
     AttemptIn,
@@ -19,9 +21,15 @@ from echopath.modules.onboarding.service import OnboardingService
 router = APIRouter(prefix="/learning", tags=["learning"])
 
 
-def get_learning_service(session: SessionDep, clock: ClockDep) -> LearningService:
+def get_learning_service(session: SessionDep, redis: RedisDep, clock: ClockDep) -> LearningService:
     curriculum = CurriculumService(session)
-    return LearningService(session, curriculum, OnboardingService(session, curriculum), clock)
+    return LearningService(
+        session,
+        curriculum,
+        OnboardingService(session, curriculum),
+        build_gamification(session, redis),
+        clock,
+    )
 
 
 LearningServiceDep = Annotated[LearningService, Depends(get_learning_service)]

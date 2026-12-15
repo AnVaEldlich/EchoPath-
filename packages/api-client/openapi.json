@@ -1584,6 +1584,11 @@
               }
             ],
             "title": "Next Lesson Id"
+          },
+          "daily_goal_reached": {
+            "type": "boolean",
+            "title": "Daily Goal Reached",
+            "description": "This completion is the one that reached the learner's daily goal"
           }
         },
         "type": "object",
@@ -1594,7 +1599,8 @@
           "xp_reward",
           "speaking_seconds",
           "listening_seconds",
-          "next_lesson_id"
+          "next_lesson_id",
+          "daily_goal_reached"
         ],
         "title": "LessonResultOut"
       },

@@ -191,6 +191,7 @@ Agregar un tipo nuevo = agregar esas tres piezas y registrarlo; el reproductor n
   - Mientras tanto, el resumen muestra 0 cuando los freezes ya no alcanzan.
   - Las notificaciones de "streak en riesgo" (Fase 6) sí necesitarán un trabajo programado.
 - **Freezes:** 1 al empezar y 1 más cada 7 días de streak, con un máximo de 2 guardados.
+- **Felicitación por la meta:** la finalización que cruza la meta queda registrada (`daily_activity.goal_met_ref`, con el mismo formato `<lección>#<pasada>` del libro de XP). `POST /learning/lessons/{id}/complete` la devuelve como `daily_goal_reached`, así que reintentar la petición da la misma respuesta y repetir la lección ese día no vuelve a celebrar. La web solo muestra el aviso.
 - **Meta diaria:** cada lección completada suma sus `estimated_minutes`, y el Free Talk sumará sus minutos reales. Las horas de etapa siguen usando los segundos medidos de habla y escucha.
 - **XP:** una lección da su `xp_reward` la primera vez y la mitad (redondeada hacia arriba) en cada repetición. Cada ganancia queda en `xp_ledger`, sin duplicados.
 

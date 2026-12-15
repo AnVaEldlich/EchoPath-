@@ -156,7 +156,7 @@ Cada fase termina con algo usable. Las estimaciones son para una persona a medio
   `listen_and_repeat`, `shadowing`, `dictation`, `listen_and_answer`, `speak_prompt` (respuesta hablada corta con transcripción).
   - Los ejercicios hablados se califican por participación hasta que llegue la transcripción (E08).
 - [x] [E05] **Guardado de progreso** por intento de ejercicio (idempotente y reanudable a mitad de lección).
-- [x] [E07] **Gamificación v1**: XP, meta diaria, **streak** con zona horaria del usuario y **streak freeze**. Reglas en [architecture.md §6.3](architecture.md#63-streak).
+- [x] [E07] **Gamificación v1**: XP, meta diaria, **streak** con zona horaria del usuario y **streak freeze**. Reglas en [architecture.md §6.3](architecture.md#63-streak). Al cumplir la meta del día, el resumen de la lección felicita al usuario (solo en la lección que la cruza).
 - [ ] [Contenido] Etapa 1 de IT, unidades 1–6 (≈ 36 lecciones, escritas a mano). La etapa completa necesita ~75 lecciones; el resto llega con la generación de la Fase 4.
 
 **Hecho cuando:**
