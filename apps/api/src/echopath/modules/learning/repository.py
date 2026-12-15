@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -126,3 +126,32 @@ async def _seconds(session: AsyncSession, *conditions: ColumnElement[bool]) -> t
     ).where(*conditions)
     speaking, listening = (await session.execute(statement)).one()
     return float(speaking), float(listening)
+
+
+async def reset_stage(
+    session: AsyncSession, user_id: UUID, stage_id: str, lesson_ids: Sequence[str]
+) -> None:
+    """Forgets the learner's lessons, answers and hours in one stage.
+
+    The lesson rows are locked first, so an attempt arriving now waits and lands after.
+    """
+    await session.execute(
+        select(LessonProgress.lesson_id)
+        .where(LessonProgress.user_id == user_id, LessonProgress.lesson_id.in_(lesson_ids))
+        .with_for_update()
+    )
+    await session.execute(
+        delete(ExerciseAttempt).where(
+            ExerciseAttempt.user_id == user_id, ExerciseAttempt.lesson_id.in_(lesson_ids)
+        )
+    )
+    await session.execute(
+        delete(LessonProgress).where(
+            LessonProgress.user_id == user_id, LessonProgress.lesson_id.in_(lesson_ids)
+        )
+    )
+    await session.execute(
+        delete(StageProgress).where(
+            StageProgress.user_id == user_id, StageProgress.stage_id == stage_id
+        )
+    )

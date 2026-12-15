@@ -882,6 +882,41 @@
         }
       }
     },
+    "/api/v1/learning/stages/{stage_id}/reset": {
+      "post": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Start the current stage again: its lessons, answers and hours",
+        "operationId": "learning_reset_stage",
+        "parameters": [
+          {
+            "name": "stage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Stage Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/gamification/summary": {
       "get": {
         "tags": [
@@ -1648,6 +1683,16 @@
             "title": "Start Index",
             "description": "Index of the exercise to resume from"
           },
+          "min_speaking_seconds": {
+            "type": "number",
+            "title": "Min Speaking Seconds",
+            "description": "Speaking the lesson needs in one run before it can be finished"
+          },
+          "spoken_seconds": {
+            "type": "number",
+            "title": "Spoken Seconds",
+            "description": "Speaking counted so far in the current run"
+          },
           "exercises": {
             "items": {
               "$ref": "#/components/schemas/ExerciseOut"
@@ -1667,6 +1712,8 @@
           "stage_title",
           "status",
           "start_index",
+          "min_speaking_seconds",
+          "spoken_seconds",
           "exercises"
         ],
         "title": "LessonOut"
@@ -1861,6 +1908,11 @@
             "title": "Current Lesson Id",
             "description": "The next lesson to do, if any"
           },
+          "practice_more": {
+            "type": "boolean",
+            "title": "Practice More",
+            "description": "Every open lesson is done but the stage needs more hours: `current_lesson_id` is a lesson to practise again"
+          },
           "current_stage_id": {
             "anyOf": [
               {
@@ -1878,6 +1930,7 @@
         "required": [
           "stages",
           "current_lesson_id",
+          "practice_more",
           "current_stage_id"
         ],
         "title": "PathOut"
@@ -1916,6 +1969,16 @@
             "type": "number",
             "title": "Practice Hours"
           },
+          "hours_met": {
+            "type": "boolean",
+            "title": "Hours Met",
+            "description": "The stage's practice hours are done"
+          },
+          "locked_by_hours": {
+            "type": "boolean",
+            "title": "Locked By Hours",
+            "description": "Closed until the stage before it reaches its practice hours"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -1943,6 +2006,8 @@
           "title",
           "target_hours",
           "practice_hours",
+          "hours_met",
+          "locked_by_hours",
           "status",
           "units"
         ],

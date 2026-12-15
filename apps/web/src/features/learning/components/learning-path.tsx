@@ -13,14 +13,10 @@ import { cn } from "@/lib/utils";
 
 import { type LearningPath, type PathLesson, type PathStage, useLearningPath } from "../api/use-path";
 import { PathNode } from "./path-node";
+import { hoursText, stageHoursText } from "./stage-hours";
 
 // Horizontal offsets that give the path its winding shape.
 const OFFSETS = [0, 52, 78, 52, 0, -52, -78, -52];
-
-function hoursText(hours: number) {
-  if (hours < 1) return `${Math.round(hours * 60)} min`;
-  return `${hours.toFixed(1)} h`;
-}
 
 function findLesson(path: LearningPath, id: string | null | undefined) {
   if (!id) return undefined;
@@ -65,9 +61,16 @@ function ContinueCard({ path, displayName }: { path: LearningPath; displayName: 
           />
           <p className="flex items-center gap-1.5 text-sm opacity-90">
             <Clock className="size-4" aria-hidden />
-            {hoursText(stage.practice_hours)} of {stage.target_hours} h practised
+            {stageHoursText(stage)}
           </p>
         </div>
+      ) : null}
+      {path.practice_more && stage ? (
+        <p className="mt-4 text-sm font-bold">
+          You&apos;ve done every lesson here. Stage {stage.position} still needs{" "}
+          {hoursText(Math.max(0, stage.target_hours - stage.practice_hours))} of speaking and listening: practise a
+          lesson again to open the next stage.
+        </p>
       ) : null}
       {borrowed ? (
         <p className="mt-4 text-sm font-bold">
@@ -81,7 +84,12 @@ function ContinueCard({ path, displayName }: { path: LearningPath; displayName: 
           className="mt-5 w-full border-0 text-primary shadow-[0_4px_0_var(--color-primary-shadow)]"
         >
           <Link href={`/lesson/${current.lesson.id}`}>
-            {current.lesson.status === "in_progress" ? "Resume" : "Start"}: {current.lesson.title}
+            {current.lesson.status === "in_progress"
+              ? "Resume"
+              : current.lesson.status === "completed"
+                ? "Practise again"
+                : "Start"}
+            : {current.lesson.title}
           </Link>
         </ActionButton>
       ) : (
@@ -108,6 +116,9 @@ function StageBanner({ stage }: { stage: PathStage }) {
           {stage.track === "c2" ? " · C2 track" : ""}
         </p>
         <h2 className="font-extrabold text-foreground">{stage.title}</h2>
+        {stage.locked_by_hours ? (
+          <p className="text-xs font-bold">Opens after the hours of Stage {stage.position - 1}</p>
+        ) : null}
       </div>
       {stage.status === "coming_soon" ? (
         <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">

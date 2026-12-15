@@ -40,6 +40,23 @@ def test_unknown_exercise_type_is_reported(tmp_path: Path) -> None:
     assert any("unknown type 'karaoke'" in p for p in problems)
 
 
+def test_a_lesson_without_speaking_is_reported(tmp_path: Path) -> None:
+    quiz = {
+        "type": "listen_and_answer",
+        "payload": {
+            "audio": {"text": "We ship on Friday.", "voice": "en-US-AvaNeural"},
+            "question": "When?",
+            "options": ["Friday", "Monday"],
+            "answer_index": 0,
+        },
+    }
+    write_content(tmp_path, lessons=[lesson(exercises=[quiz])])
+
+    problems = _problems(tmp_path)
+
+    assert any("a lesson needs at least one spoken exercise" in p for p in problems)
+
+
 def test_invalid_payload_points_at_the_field(tmp_path: Path) -> None:
     payload = {
         "audio": {"text": "Hi", "voice": "en-US-AvaNeural"},

@@ -9,6 +9,7 @@ import { AvatarEditor } from "@/features/identity/components/avatar-editor";
 import { ChangePasswordForm } from "@/features/identity/components/change-password-form";
 import { DeleteAccountForm } from "@/features/identity/components/delete-account-form";
 import { CurrentStage } from "@/features/learning/components/current-stage";
+import { ResetStage } from "@/features/learning/components/reset-stage";
 import { useOnboardingOptions } from "@/features/onboarding/api/use-onboarding";
 import { subdomainLabel } from "@/features/onboarding/components/labels";
 import { LearningSettingsForm } from "@/features/onboarding/components/learning-settings-form";
@@ -38,6 +39,7 @@ export default function ProfilePage() {
             <div className="grid gap-4">
               <CurrentStage />
               <ProgressOverview />
+              <ResetStage />
             </div>
           </SettingsSection>
 

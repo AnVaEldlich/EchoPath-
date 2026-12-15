@@ -28,6 +28,11 @@ FIRST = lesson(
                 "answer_index": 1,
             },
         },
+        # Every lesson asks for some speaking (ADR 0013): this one, 10 seconds.
+        {
+            "type": "listen_and_answer",
+            "payload": {"audio": AUDIO, "question": "Your plans?", "expected_ideas": ["a plan"]},
+        },
     ],
 )
 SECOND = lesson("s1-second", order=2)
@@ -51,9 +56,14 @@ async def attempt(client: AsyncClient, exercise_id: str, answer: dict, **extra: 
     return response.json()
 
 
+async def speak_third(client: AsyncClient, **extra: object) -> dict:
+    return await attempt(client, "s1-first--3", {}, speaking_seconds=10, **extra)
+
+
 async def finish_first(client: AsyncClient) -> dict:
     await attempt(client, "s1-first--1", {"text": "No blockers for now"})
     await attempt(client, "s1-first--2", {"option_index": 1})
+    await speak_third(client)
     response = await client.post("/api/v1/learning/lessons/s1-first/complete")
     assert response.status_code == 200, response.text
     return response.json()
@@ -90,11 +100,13 @@ async def test_locked_lesson_cannot_be_opened(learner: AsyncClient) -> None:
 async def test_lesson_hides_the_answers(learner: AsyncClient) -> None:
     lesson_out = (await learner.get("/api/v1/learning/lessons/s1-first")).json()
 
-    dictation, choice = lesson_out["exercises"]
+    dictation, choice, spoken = lesson_out["exercises"]
     assert "accept" not in dictation["payload"]
     assert "answer_index" not in choice["payload"]
     assert choice["payload"]["answer_mode"] == "choice"
+    assert spoken["payload"]["answer_mode"] == "spoken"
     assert lesson_out["start_index"] == 0
+    assert lesson_out["min_speaking_seconds"] == 10
 
 
 async def test_attempt_is_graded_and_resumes_there(learner: AsyncClient) -> None:
@@ -152,7 +164,7 @@ async def test_lesson_needs_every_exercise_before_completing(learner: AsyncClien
     response = await learner.post("/api/v1/learning/lessons/s1-first/complete")
 
     assert response.status_code == 400
-    assert response.json()["error"]["details"] == {"missing": [2]}
+    assert response.json()["error"]["details"] == {"missing": [2, 3]}
 
 
 async def test_completing_unlocks_the_next_lesson(learner: AsyncClient) -> None:
@@ -182,11 +194,12 @@ async def test_replaying_a_lesson_needs_the_exercises_again(learner: AsyncClient
 
     incomplete = await learner.post("/api/v1/learning/lessons/s1-first/complete")
     await attempt(learner, "s1-first--2", {"option_index": 0})
+    await speak_third(learner)
     replay = await learner.post("/api/v1/learning/lessons/s1-first/complete")
 
     assert incomplete.status_code == 400
     assert replay.json()["first_completion"] is False
-    assert replay.json()["score"] == 0.25  # (0.5 + 0) / 2
+    assert replay.json()["score"] == 0.5  # (0.5 + 0 + 1) / 3
     path = (await learner.get(PATH)).json()
     assert path["stages"][0]["units"][0]["lessons"][0]["best_score"] == 1.0
 
@@ -197,9 +210,11 @@ COMPLETE = "/api/v1/learning/lessons/s1-first/complete"
 async def test_replay_summary_shows_only_the_time_of_that_run(learner: AsyncClient) -> None:
     await attempt(learner, "s1-first--1", {"text": "No blockers for now"}, listening_seconds=4)
     await attempt(learner, "s1-first--2", {"option_index": 1}, listening_seconds=3)
+    await speak_third(learner)
     first = (await learner.post(COMPLETE)).json()
     await attempt(learner, "s1-first--1", {"text": "No blockers for now"}, listening_seconds=2)
     await attempt(learner, "s1-first--2", {"option_index": 1}, listening_seconds=1)
+    await speak_third(learner)
 
     replay = (await learner.post(COMPLETE)).json()
 
@@ -243,6 +258,7 @@ async def test_attempts_sent_together_are_all_saved(learner: AsyncClient) -> Non
     assert [response.status_code for response in responses] == [200, 200]
     hours = (await learner.get(PATH)).json()["stages"][0]["practice_hours"]
     assert hours == round(10 / 3600, 2)
+    await speak_third(learner)
     assert (await learner.post(COMPLETE)).status_code == 200
 
 
@@ -264,6 +280,7 @@ async def test_the_same_attempt_sent_twice_together_is_saved_once(learner: Async
 async def test_completing_twice_together_counts_once(learner: AsyncClient) -> None:
     await attempt(learner, "s1-first--1", {"text": "No blockers for now"})
     await attempt(learner, "s1-first--2", {"option_index": 1})
+    await speak_third(learner)
 
     results = await asyncio.gather(learner.post(COMPLETE), learner.post(COMPLETE))
 

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Horas y habla obligatorias ([ADR 0013](docs/decisions/0013-horas-y-habla-obligatorias.md)).**
+- Una etapa se abre solo cuando la anterior tiene sus horas de práctica; cuenta como terminada con todas sus lecciones y sus horas. Si faltan horas y no quedan lecciones nuevas, el camino propone repetir una ("Practise again") y la etapa bloqueada dice "Opens after the hours of Stage N".
+- Cada lección pide un mínimo de habla por pasada (la suma de los mínimos de sus ejercicios hablados). Si falta, completar responde 400 `not_enough_speaking` y el reproductor ofrece volver a hablar. Un contador en la lección muestra lo hablado.
+- `echopath content validate` exige al menos un ejercicio hablado por lección.
+- **Reiniciar la etapa.** En el perfil, bajo "More options" en "Your progress", se puede empezar de nuevo la etapa actual tras una advertencia que hay que confirmar. Borra las lecciones, respuestas y horas de esa etapa; XP, racha, grabaciones y las demás etapas se quedan.
+- Las tarjetas de la etapa dicen "3 min practised · Stage 1 goal: 25 h", para no confundir la meta con el tiempo practicado.
+
 - **Cuenta y robustez (Ola 1, rama `feature/ola-1-cuenta`).**
 - Borrar la cuenta: `DELETE /me` con la contraseña borra las grabaciones, la foto (también las subidas sin confirmar) y todas las filas del usuario, y cierra la sesión. En `/profile`, sección "Your data" con confirmación en dos pasos.
 - Exportar los datos: `GET /me/export` (nuevo módulo `privacy`) devuelve en JSON el perfil, las pruebas de ubicación, el progreso, cada respuesta, el streak, el XP y las grabaciones con enlaces de descarga. Botón "Download my data" en el perfil.

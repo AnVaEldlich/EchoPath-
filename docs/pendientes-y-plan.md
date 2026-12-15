@@ -119,7 +119,7 @@ Agrupada por la fase del [plan](implementation-plan.md). Las fases 2–8 ya est�
 
 - **Fase 3:** tutor Echo (módulo `tutor`, SSE, límites, uso de tokens).
 - **Fase 4:** 7 tipos de ejercicio nuevos, packs por área, generación de lecciones con revisión, recomendador.
-- **Fase 5:** pronunciación (Azure), banco de errores con FSRS, **checkpoints y avance entre etapas**. Hoy el camino es una línea continua: se pasa de la Etapa 1 a la 2 al terminar la última lección, sin mirar horas ni checkpoint.
+- **Fase 5:** pronunciación (Azure), banco de errores con FSRS, **checkpoints y avance entre etapas**. Las horas de la etapa ya se exigen desde el [ADR 0013](decisions/0013-horas-y-habla-obligatorias.md); falta el checkpoint.
 - **Fase 6:** PWA, Web Push y hora del recordatorio (la columna `reminder_time` del modelo de dominio **no existe** todavía), logros, login con Google, verificación y cambio de email. El ítem "foto de perfil" de esta fase ya está hecho.
 - **Fase 7:** ver secciones B, G y H.
 - **Fase 8:** ruta C2.

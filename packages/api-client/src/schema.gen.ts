@@ -334,6 +334,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/stages/{stage_id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the current stage again: its lessons, answers and hours */
+        post: operations["learning_reset_stage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gamification/summary": {
         parameters: {
             query?: never;
@@ -719,6 +736,16 @@ export interface components {
              * @description Index of the exercise to resume from
              */
             start_index: number;
+            /**
+             * Min Speaking Seconds
+             * @description Speaking the lesson needs in one run before it can be finished
+             */
+            min_speaking_seconds: number;
+            /**
+             * Spoken Seconds
+             * @description Speaking counted so far in the current run
+             */
+            spoken_seconds: number;
             /** Exercises */
             exercises: components["schemas"]["ExerciseOut"][];
         };
@@ -793,6 +820,11 @@ export interface components {
              */
             current_lesson_id: string | null;
             /**
+             * Practice More
+             * @description Every open lesson is done but the stage needs more hours: `current_lesson_id` is a lesson to practise again
+             */
+            practice_more: boolean;
+            /**
              * Current Stage Id
              * @description The learner's stage: the next lesson's, or where the placement put them
              */
@@ -817,6 +849,16 @@ export interface components {
             target_hours: number;
             /** Practice Hours */
             practice_hours: number;
+            /**
+             * Hours Met
+             * @description The stage's practice hours are done
+             */
+            hours_met: boolean;
+            /**
+             * Locked By Hours
+             * @description Closed until the stage before it reaches its practice hours
+             */
+            locked_by_hours: boolean;
             /**
              * Status
              * @enum {string}
@@ -1965,6 +2007,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LessonResultOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    learning_reset_stage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

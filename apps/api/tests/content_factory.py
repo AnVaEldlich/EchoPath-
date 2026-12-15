@@ -110,3 +110,13 @@ def write_content(
     if placement_test is not None:
         _dump(root / "placement" / f"{placement_test['domain']}.yaml", placement_test)
     return root
+
+
+def add_unit(
+    root: Path, stage_id: str, unit: dict[str, Any], lessons: list[dict[str, Any]]
+) -> None:
+    """Another unit, in any stage of a tree made by `write_content`."""
+    unit_dir = root / "stages" / stage_id / "units" / unit["id"]
+    _dump(unit_dir / "unit.yaml", unit)
+    for data in lessons:
+        _dump(unit_dir / "lessons" / f"{data['id']}.yaml", data)

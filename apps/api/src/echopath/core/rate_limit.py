@@ -60,6 +60,7 @@ REQUESTS_PER_HOUR: dict[str, int] = {
     "avatar-uploads": 30,
     "placement": 300,
     "export": 10,
+    "stage-reset": 10,
 }
 _HOUR = 3600
 

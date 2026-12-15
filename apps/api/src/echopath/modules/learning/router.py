@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 
 from echopath.core.clock import ClockDep
 from echopath.core.db import SessionDep
@@ -67,3 +67,13 @@ async def complete_lesson(
     lesson_id: str, user: CurrentUser, service: LearningServiceDep
 ) -> LessonResultOut:
     return await service.complete_lesson(user.id, lesson_id)
+
+
+@router.post(
+    "/stages/{stage_id}/reset",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Start the current stage again: its lessons, answers and hours",
+    dependencies=[Depends(limit_per_user("stage-reset"))],
+)
+async def reset_stage(stage_id: str, user: CurrentUser, service: LearningServiceDep) -> None:
+    await service.reset_stage(user.id, stage_id)

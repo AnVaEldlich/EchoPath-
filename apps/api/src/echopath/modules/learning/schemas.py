@@ -31,6 +31,10 @@ class PathStageOut(BaseModel):
     title: str
     target_hours: int
     practice_hours: float
+    hours_met: bool = Field(description="The stage's practice hours are done")
+    locked_by_hours: bool = Field(
+        description="Closed until the stage before it reaches its practice hours"
+    )
     status: StageStatus
     units: list[PathUnitOut]
 
@@ -38,6 +42,10 @@ class PathStageOut(BaseModel):
 class PathOut(BaseModel):
     stages: list[PathStageOut]
     current_lesson_id: str | None = Field(description="The next lesson to do, if any")
+    practice_more: bool = Field(
+        description="Every open lesson is done but the stage needs more hours: "
+        "`current_lesson_id` is a lesson to practise again"
+    )
     current_stage_id: str | None = Field(
         description="The learner's stage: the next lesson's, or where the placement put them"
     )
@@ -63,6 +71,10 @@ class LessonOut(BaseModel):
     stage_title: str
     status: LessonStatus
     start_index: int = Field(description="Index of the exercise to resume from")
+    min_speaking_seconds: float = Field(
+        description="Speaking the lesson needs in one run before it can be finished"
+    )
+    spoken_seconds: float = Field(description="Speaking counted so far in the current run")
     exercises: list[ExerciseOut]
 
 

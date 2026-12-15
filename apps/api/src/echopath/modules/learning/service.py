@@ -10,7 +10,7 @@ from echopath.core.errors import AppError
 from echopath.core.events import bus
 from echopath.core.export import columns, rows_for_user
 from echopath.modules.curriculum.exercise_types import parse_payload, public_payload
-from echopath.modules.curriculum.schemas import LessonSummary, StageSummary
+from echopath.modules.curriculum.schemas import ExerciseData, LessonSummary, StageSummary
 from echopath.modules.curriculum.service import CurriculumService
 from echopath.modules.gamification.service import GamificationService
 from echopath.modules.learning import repository
@@ -44,6 +44,39 @@ class _PathState:
     current_lesson_id: str | None
     current_stage_id: str | None
     start_stage: int
+    hours: dict[str, float]
+    locked_by_hours: frozenset[str]
+    practice_more: bool
+
+
+def _lessons(stage: StageSummary) -> list[LessonSummary]:
+    return [lesson for unit in stage.units for lesson in unit.lessons]
+
+
+def _replay_choice(stage: StageSummary, progress: dict[str, LessonProgress]) -> str | None:
+    """The completed lesson to practise again: the lowest best score, then the longest ago."""
+    done = [
+        progress[lesson.id]
+        for lesson in _lessons(stage)
+        if lesson.id in progress and progress[lesson.id].times_completed > 0
+    ]
+    if not done:
+        return None
+    pick = min(
+        done, key=lambda row: (row.best_score or 0.0, row.last_completed_at or row.started_at)
+    )
+    return pick.lesson_id
+
+
+def required_speaking_seconds(exercises: list[ExerciseData]) -> float:
+    """What a lesson asks the learner to speak in one run: each spoken exercise's minimum."""
+    total = sum(
+        EVALUATORS[exercise.type].required_speaking_seconds(
+            parse_payload(exercise.type, exercise.payload)
+        )
+        for exercise in exercises
+    )
+    return round(total, 1)
 
 
 def _lesson_locked() -> AppError:
@@ -70,7 +103,8 @@ class LearningService:
         self._onboarding = onboarding
 
     async def _state(self, user_id: UUID) -> _PathState:
-        """Unlock rule (phase 1): the path is one line; a lesson opens when the previous is done."""
+        """Unlock rules: a lesson opens when the previous one is done, and the first lesson of a
+        stage also needs the practice hours of the stage before it (ADR 0013)."""
         profile = await self._onboarding.get_profile(user_id)
         if profile.start_stage is None:
             raise AppError("placement_required", "Take the placement test first.", 409)
@@ -80,48 +114,73 @@ class LearningService:
             row.lesson_id: row
             for row in await repository.list_lesson_progress(self._session, user_id)
         }
+        hours = {
+            row.stage_id: (row.speaking_seconds + row.listening_seconds) / 3600
+            for row in await repository.list_stage_progress(self._session, user_id)
+        }
         open_stages = [stage for stage in stages if stage.track in OPEN_TRACKS]
-        # Stages below the placement stay open for practice; the line starts at `start`.
-        earlier: list[tuple[str, LessonSummary]] = [
-            (stage.id, lesson)
-            for stage in open_stages
-            if stage.position < start
-            for unit in stage.units
-            for lesson in unit.lessons
-        ]
-        sequence: list[tuple[str, LessonSummary]] = [
-            (stage.id, lesson)
-            for stage in open_stages
-            if stage.position >= start
-            for unit in stage.units
-            for lesson in unit.lessons
-        ]
         statuses: dict[str, LessonStatus] = {}
+        # Stages below the placement stay open for practice; the line starts at `start`.
+        earlier = [stage for stage in open_stages if stage.position < start]
+        for stage in earlier:
+            for lesson in _lessons(stage):
+                statuses[lesson.id] = self._status(progress.get(lesson.id), unlocked=True)
+
         current: tuple[str, str] | None = None
-        fallback: tuple[str, str] | None = None
-        for _, lesson in earlier:
-            statuses[lesson.id] = self._status(progress.get(lesson.id), unlocked=True)
+        locked_by_hours: set[str] = set()
         previous_done = True
-        for stage_id, lesson in sequence:
-            status = self._status(progress.get(lesson.id), unlocked=previous_done)
-            statuses[lesson.id] = status
-            if current is None and status in ("available", "in_progress"):
-                current = (stage_id, lesson.id)
-            previous_done = status == "completed"
-        if current is None:
+        hours_open = True
+        last_open: StageSummary | None = None
+        previous: StageSummary | None = None
+        for stage in (stage for stage in open_stages if stage.position >= start):
+            if previous is not None and hours.get(previous.id, 0.0) < previous.target_hours:
+                hours_open = False
+            if not hours_open:
+                locked_by_hours.add(stage.id)
+            elif _lessons(stage):
+                last_open = stage
+            for lesson in _lessons(stage):
+                unlocked = previous_done and hours_open
+                status = self._status(progress.get(lesson.id), unlocked=unlocked)
+                statuses[lesson.id] = status
+                if current is None and status in ("available", "in_progress"):
+                    current = (stage.id, lesson.id)
+                previous_done = status == "completed"
+            previous = stage
+
+        practice_more = False
+        lesson_id: str | None = current[1] if current else None
+        placed = next((stage.id for stage in stages if stage.position == start), None)
+        current_stage = current[0] if current else placed
+        if current is None and last_open is not None:
+            short = hours.get(last_open.id, 0.0) < last_open.target_hours
+            if short:
+                # Every open lesson is done but the stage still needs hours: practise again.
+                practice_more = True
+                current_stage = last_open.id
+                lesson_id = _replay_choice(last_open, progress)
+        if lesson_id is None:
             # The placed stage has no lessons yet: offer the earlier ones meanwhile.
-            fallback = next(
+            lesson_id = next(
                 (
-                    (stage_id, lesson.id)
-                    for stage_id, lesson in earlier
+                    lesson.id
+                    for stage in earlier
+                    for lesson in _lessons(stage)
                     if statuses[lesson.id] in ("available", "in_progress")
                 ),
                 None,
             )
-        placed = next((stage.id for stage in stages if stage.position == start), None)
-        current_stage = current[0] if current else placed
-        lesson_id = current[1] if current else (fallback[1] if fallback else None)
-        return _PathState(stages, statuses, progress, lesson_id, current_stage, start)
+        return _PathState(
+            stages,
+            statuses,
+            progress,
+            lesson_id,
+            current_stage,
+            start,
+            hours,
+            frozenset(locked_by_hours),
+            practice_more,
+        )
 
     @staticmethod
     def _status(row: LessonProgress | None, *, unlocked: bool) -> LessonStatus:
@@ -133,10 +192,7 @@ class LearningService:
 
     async def path(self, user_id: UUID) -> PathOut:
         state = await self._state(user_id)
-        hours = {
-            row.stage_id: (row.speaking_seconds + row.listening_seconds) / 3600
-            for row in await repository.list_stage_progress(self._session, user_id)
-        }
+        hours = state.hours
         stages: list[PathStageOut] = []
         for stage in state.stages:
             lesson_statuses = [
@@ -147,7 +203,12 @@ class LearningService:
             stage_status: StageStatus
             if stage.track not in OPEN_TRACKS:
                 stage_status = "coming_soon"
-            elif lesson_statuses and all(s == "completed" for s in lesson_statuses):
+            elif (
+                lesson_statuses
+                and all(s == "completed" for s in lesson_statuses)
+                and hours.get(stage.id, 0.0) >= stage.target_hours
+            ):
+                # Done means every lesson and the stage's practice hours.
                 stage_status = "completed"
             elif (
                 stage.id == state.current_stage_id
@@ -167,6 +228,8 @@ class LearningService:
                     title=stage.title,
                     target_hours=stage.target_hours,
                     practice_hours=round(hours.get(stage.id, 0.0), 2),
+                    hours_met=hours.get(stage.id, 0.0) >= stage.target_hours,
+                    locked_by_hours=stage.id in state.locked_by_hours,
                     status=stage_status,
                     units=[
                         PathUnitOut(
@@ -197,6 +260,7 @@ class LearningService:
             stages=stages,
             current_lesson_id=state.current_lesson_id,
             current_stage_id=state.current_stage_id,
+            practice_more=state.practice_more,
         )
 
     async def lesson(self, user_id: UUID, lesson_id: str) -> LessonOut:
@@ -209,6 +273,8 @@ class LearningService:
             raise _lesson_locked()
         row = state.progress.get(lesson_id)
         start = row.current_exercise_index if row and status == "in_progress" else 0
+        run = row.times_completed + 1 if row else 1
+        spoken, _ = await repository.lesson_seconds(self._session, user_id, lesson_id, run=run)
         return LessonOut(
             id=detail.id,
             title=detail.title,
@@ -220,6 +286,8 @@ class LearningService:
             status=status,
             # == len(exercises) when every exercise is answered: the player just finishes.
             start_index=min(start, len(detail.exercises)),
+            min_speaking_seconds=required_speaking_seconds(detail.exercises),
+            spoken_seconds=round(spoken, 1),
             exercises=[
                 ExerciseOut(
                     id=exercise.id,
@@ -311,6 +379,19 @@ class LearningService:
         )
         return _attempt_out(attempt)
 
+    async def reset_stage(self, user_id: UUID, stage_id: str) -> None:
+        """Starts the stage the learner is in again: its lessons, answers and hours.
+
+        XP, the streak, daily activity and recordings stay: they are history, not progress.
+        """
+        state = await self._state(user_id)
+        if stage_id != state.current_stage_id:
+            raise AppError("stage_not_current", "You can only reset the stage you are in.", 409)
+        stage = next(item for item in state.stages if item.id == stage_id)
+        lesson_ids = [lesson.id for lesson in _lessons(stage)]
+        await repository.reset_stage(self._session, user_id, stage_id, lesson_ids)
+        await self._session.commit()
+
     async def complete_lesson(self, user_id: UUID, lesson_id: str) -> LessonResultOut:
         detail = await self._curriculum.get_lesson(lesson_id)
         if detail is None:
@@ -333,6 +414,15 @@ class LearningService:
         if missing:
             raise AppError(
                 "lesson_incomplete", "Finish every exercise first.", 400, {"missing": missing}
+            )
+        required = required_speaking_seconds(detail.exercises)
+        spoken, _ = await repository.lesson_seconds(self._session, user_id, lesson_id, run=run)
+        if spoken + 0.05 < required:
+            raise AppError(
+                "not_enough_speaking",
+                "Speak a little more to finish this lesson.",
+                400,
+                {"required_seconds": required, "spoken_seconds": round(spoken, 1)},
             )
 
         score = round(sum(best[e.id] for e in detail.exercises) / len(detail.exercises), 2)

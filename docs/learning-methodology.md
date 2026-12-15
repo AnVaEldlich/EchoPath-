@@ -42,7 +42,7 @@ Duración: ~8 minutos.
 Etapa (nivel)  →  Unidad (tema del área)  →  Lección (5–10 min)  →  Ejercicios (3–8)
 ```
 
-- Cada **lección** sigue el patrón **input → imitación → producción**: escuchar un audio real del área, imitarlo (shadowing / repetición) y luego producir algo propio.
+- Cada **lección** tiene al menos un ejercicio hablado y sigue el patrón **input → imitación → producción**: escuchar un audio real del área, imitarlo (shadowing / repetición) y luego producir algo propio.
 - Cada **unidad** cierra con una lección de "Speak up" más larga (respuesta de 2–3 min sobre el tema).
 - Cada **etapa** cierra con un **checkpoint** (fase 5).
 
@@ -60,7 +60,7 @@ Las horas cuentan solo **práctica efectiva**: segundos con el micrófono graban
 | 6. Advanced Command | C2 | C1+ | Charlas de 10 min sin preparación, liderar reuniones, persuadir, responder preguntas difíciles, entender podcasts y conferencias a velocidad real. | 70 h | 290 h | 4.4 |
 | 7. Mastery | C2 | C2 | Precisión y matiz casi nativos, mediación (explicar lo complejo a cualquier audiencia), ironía y significado implícito, cualquier acento, negociar bajo presión. | 80 h | **370 h** | 4.8 |
 
-Para avanzar de etapa hacen falta **las dos cosas**: cumplir las horas de la etapa y aprobar el checkpoint. Las etapas altas exigen más horas porque cada salto de nivel cuesta más que el anterior. Con 30 minutos diarios, de B1 a C1 son ~14 meses y de C1 a C2, ~10 más. La tabla completa por meta diaria está en [sizing.md](sizing.md#1-tiempo-del-estudiante).
+Para avanzar de etapa hacen falta **las dos cosas**: cumplir las horas de la etapa y aprobar el checkpoint. Las horas ya se exigen ([ADR 0013](decisions/0013-horas-y-habla-obligatorias.md)); el checkpoint llega en la Fase 5. Además, cada lección pide un mínimo de habla por pasada: la suma de lo que cada ejercicio hablado necesita para la nota completa. Las etapas altas exigen más horas porque cada salto de nivel cuesta más que el anterior. Con 30 minutos diarios, de B1 a C1 son ~14 meses y de C1 a C2, ~10 más. La tabla completa por meta diaria está en [sizing.md](sizing.md#1-tiempo-del-estudiante).
 
 **Mezcla de práctica por etapa.** La mezcla cambia con el nivel: en los niveles altos se produce más y se imita menos.
 
