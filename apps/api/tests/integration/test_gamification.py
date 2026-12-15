@@ -48,6 +48,7 @@ async def learner(registered: AsyncClient, tmp_path: Path, clock: FakeClock) -> 
         await CurriculumService(session).sync(load_curriculum(root))
     profile = {"domain": "it", "subdomain": "backend", "daily_goal_minutes": 10}
     assert (await registered.put("/api/v1/onboarding/profile", json=profile)).status_code == 200
+    assert (await registered.post("/api/v1/onboarding/placement/skip")).status_code == 200
     return registered
 
 
@@ -126,6 +127,58 @@ async def test_second_lesson_meets_the_daily_goal(learner: AsyncClient) -> None:
     assert data["streak"]["current"] == 1
 
 
+async def finish(client: AsyncClient, lesson_id: str) -> dict:
+    """Completes a lesson and returns the result the player shows."""
+    await attempt(client, f"{lesson_id}--1", answer={"skipped": True}, listening_seconds=4)
+    await attempt(client, f"{lesson_id}--2", answer={"skipped": True})
+    response = await client.post(f"/api/v1/learning/lessons/{lesson_id}/complete")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+async def test_only_the_lesson_that_reaches_the_goal_celebrates(learner: AsyncClient) -> None:
+    first = await finish(learner, "s1-one")  # 6 of 10 minutes
+    second = await finish(learner, "s1-two")  # 12 of 10: the goal is met here
+    third = await finish(learner, "s1-three")  # already met today
+
+    assert first["daily_goal_reached"] is False
+    assert second["daily_goal_reached"] is True
+    assert third["daily_goal_reached"] is False
+
+
+async def test_a_retried_completion_still_reports_the_goal(learner: AsyncClient) -> None:
+    await finish(learner, "s1-one")
+    await finish(learner, "s1-two")
+
+    retry = await learner.post("/api/v1/learning/lessons/s1-two/complete")
+
+    assert retry.status_code == 200
+    assert retry.json()["daily_goal_reached"] is True  # the first response may have been lost
+
+
+async def test_replaying_the_lesson_that_met_the_goal_does_not_celebrate_again(
+    learner: AsyncClient,
+) -> None:
+    await finish(learner, "s1-one")
+    await finish(learner, "s1-two")
+
+    replay = await finish(learner, "s1-two")
+
+    assert replay["daily_goal_reached"] is False
+
+
+async def test_the_goal_can_be_reached_again_the_next_day(
+    learner: AsyncClient, clock: FakeClock
+) -> None:
+    await finish(learner, "s1-one")
+    await finish(learner, "s1-two")
+    clock.advance(days=1)
+
+    tomorrow = [await finish(learner, "s1-one"), await finish(learner, "s1-two")]
+
+    assert [result["daily_goal_reached"] for result in tomorrow] == [False, True]
+
+
 async def test_replay_pays_half_and_a_retried_completion_pays_nothing(learner: AsyncClient) -> None:
     await complete(learner, "s1-one")
     await complete(learner, "s1-one")
@@ -200,12 +253,7 @@ async def test_five_minutes_spoken_keep_the_streak_without_a_lesson(learner: Asy
 async def test_time_zone_change_waits_for_the_next_local_day(
     learner: AsyncClient, clock: FakeClock
 ) -> None:
-    # Activate the user so a time zone change is deferred (it is immediate before placement).
-    from sqlalchemy import text
-
-    async with SessionFactory() as session:
-        await session.execute(text("UPDATE users SET status = 'active'"))
-        await session.commit()
+    # The fixture skipped placement, so the user is active and the change is deferred.
     await complete(learner, "s1-one")
     response = await learner.patch("/api/v1/me", json={"timezone": "Asia/Tokyo"})
     assert response.status_code == 200, response.text

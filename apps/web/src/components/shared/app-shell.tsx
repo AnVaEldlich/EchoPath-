@@ -19,7 +19,8 @@ function isApiError(error: unknown, status: number): error is ApiError {
 
 /**
  * Layout for signed-in screens: top bar with streak and account, then the page.
- * Sends the user to /login when the session is gone and to /onboarding until the profile exists.
+ * Sends the user to /login when the session is gone, to /onboarding until the profile exists,
+ * and to the placement test until it is done or skipped.
  */
 export function AppShell({ children }: { children: (context: ShellContext) => ReactNode }) {
   const me = useMe();
@@ -28,11 +29,14 @@ export function AppShell({ children }: { children: (context: ShellContext) => Re
   const pathname = usePathname();
   const sessionExpired = isApiError(me.error, 401) || isApiError(profile.error, 401);
   const needsOnboarding = isApiError(profile.error, 404);
+  // Until the placement test is done (or skipped) there is no path to show.
+  const needsPlacement = Boolean(me.data && me.data.status !== "active");
 
   useEffect(() => {
     if (sessionExpired) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     else if (needsOnboarding) router.replace("/onboarding");
-  }, [sessionExpired, needsOnboarding, router, pathname]);
+    else if (needsPlacement) router.replace("/onboarding/placement");
+  }, [sessionExpired, needsOnboarding, needsPlacement, router, pathname]);
 
   const failed = me.error ?? profile.error;
   if (failed && !sessionExpired && !needsOnboarding) {
@@ -45,7 +49,7 @@ export function AppShell({ children }: { children: (context: ShellContext) => Re
       />
     );
   }
-  if (!me.data || !profile.data) return <LoadingScreen />;
+  if (!me.data || !profile.data || needsPlacement) return <LoadingScreen />;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -54,7 +58,7 @@ export function AppShell({ children }: { children: (context: ShellContext) => Re
           <Logo href="/learn" />
           <div className="flex items-center gap-4">
             <StreakBadge />
-            <UserMenu displayName={me.data.display_name} />
+            <UserMenu displayName={me.data.display_name} avatarUrl={me.data.avatar_url} />
           </div>
         </div>
       </header>

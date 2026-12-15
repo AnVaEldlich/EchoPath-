@@ -39,6 +39,7 @@ async def learner(registered: AsyncClient, tmp_path: Path) -> AsyncClient:
         await CurriculumService(session).sync(load_curriculum(root))
     profile = {"domain": "it", "subdomain": "backend", "daily_goal_minutes": 20}
     assert (await registered.put("/api/v1/onboarding/profile", json=profile)).status_code == 200
+    assert (await registered.post("/api/v1/onboarding/placement/skip")).status_code == 200
     return registered
 
 

@@ -41,7 +41,16 @@ pnpm dev                      # web :3000, API :8000 (recarga en caliente) y wor
 
 ## Pruebas del API
 
-Usan la base `echopath_test` (se crea sola) y la base 15 de Redis, así no tocan tus datos de desarrollo. Necesitan `pnpm infra:up`.
+Usan la base `echopath_test` (se crea sola) y la base 15 de Redis, así no tocan tus datos de desarrollo. Necesitan `pnpm infra:up`. El almacenamiento se simula con un fake en memoria (`tests/fakes.py`), así que no usan SeaweedFS.
+
+## Almacenamiento de archivos (foto y grabaciones)
+
+El navegador sube y descarga **directo** del almacenamiento con URLs prefirmadas ([ADR 0010](decisions/0010-grabaciones-y-foto-de-perfil.md)), así que el bucket debe aceptar CORS desde `WEB_ORIGIN`:
+
+- **Local (SeaweedFS):** no hace falta nada. Responde a `PUT` y `GET` desde cualquier origen.
+- **Producción (Cloudflare R2):** en la política CORS del bucket, permite los métodos `GET` y `PUT`, el origen de la web, el encabezado `Content-Type` y expón `ETag`.
+- Sin `S3_ACCESS_KEY_ID` y `S3_SECRET_ACCESS_KEY`, la foto y las grabaciones responden `503 storage_unavailable`.
+- Los audios caducan a los `AUDIO_RETENTION_DAYS` días; el worker (`purge_recordings`) los borra cada hora.
 
 ## Agregar un componente de shadcn/ui
 

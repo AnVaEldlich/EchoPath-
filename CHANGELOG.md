@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Felicitación al cumplir la meta diaria.** `POST /learning/lessons/{id}/complete` devuelve `daily_goal_reached`: true solo en la finalización que cruza la meta (estable ante reintentos, y repetir la lección ese día no celebra otra vez). El resumen de la lección muestra "Daily goal reached!" con una animación breve (sin movimiento si el usuario lo reduce). Migración `record which lesson met the daily goal`.
+- **Foto de perfil y grabaciones en el perfil** ([ADR 0010](docs/decisions/0010-grabaciones-y-foto-de-perfil.md)).
+- Puerto `integrations/storage` con adaptador S3 (`boto3`) y fake para pruebas. Las URLs prefirmadas duran ≤ 15 minutos y firman tipo y tamaño. CORS de SeaweedFS comprobado con subida real desde el navegador.
+- Foto: `POST /me/avatar/uploads`, `PUT /me/avatar`, `DELETE /me/avatar` y `GET /me/avatar` (302 a la foto). La web recorta a 256 px y se ve en el perfil y en la barra superior.
+- Módulo `speech` con la tabla `recordings`: `POST /speech/uploads`, `POST /speech/recordings/{id}/complete`, `GET /speech/recordings`, `GET /speech/recordings/{id}/url` y `DELETE /speech/recordings/{id}`.
+- El reproductor guarda la toma final de cada ejercicio hablado al comprobar la respuesta. En `/profile`, "Your recordings" permite escuchar, descargar, compartir y borrar.
+- Retención (`AUDIO_RETENTION_DAYS`, 30 por defecto, 0 = sin caducidad) con un trabajo del worker cada hora, cuota por usuario (`AUDIO_QUOTA_MB`) y borrado de todo al eliminar una cuenta (`SpeechService.delete_all_for_user`).
+- Migración `add avatar and recordings`.
 - **Fase 1: gamificación (E07).**
 - Módulo `gamification` con las tablas `daily_activity`, `streaks` y `xp_ledger`, y `GET /gamification/summary`. Escucha los eventos de `learning`.
 - Streak por día local con freezes (1 al empezar y 1 cada 7 días, máximo 2). Se evalúa al leerlo, sin cron.

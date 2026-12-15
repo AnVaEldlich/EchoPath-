@@ -22,7 +22,7 @@ type Payload = z.infer<typeof schema>;
 
 function Shadowing({ exercise, payload, checked, onDraft, onListened }: ExerciseProps<Payload>) {
   const player = usePlayer({ onListened });
-  const recorder = useRecorder({ onRecorded: (seconds) => onDraft({ answer: {}, speakingSeconds: seconds }) });
+  const recorder = useRecorder({ onRecorded: (seconds, recording) => onDraft({ answer: {}, speakingSeconds: seconds, recording }) });
   const [speed, setSpeed] = useState(payload.speeds[0] ?? 1);
   const [withText, setWithText] = useState(payload.modes[0] !== "without_text");
   const source = { ...payload.audio, url: audioUrl(exercise) };

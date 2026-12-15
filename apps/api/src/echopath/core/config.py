@@ -31,6 +31,22 @@ class Settings(BaseSettings):
 
     content_dir: Path = REPO_ROOT / "content"
 
+    # Object storage (SeaweedFS in development, Cloudflare R2 in production). Without keys the
+    # storage-backed features answer 503 instead of failing at startup.
+    s3_endpoint_url: str = "http://localhost:9000"
+    s3_bucket: str = "echopath-audio"
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: str | None = None
+    s3_region: str = "auto"
+    presign_seconds: int = Field(default=900, ge=60, le=900)  # security.mdc: <= 15 minutes
+
+    # Recordings (ADR 0010). 0 days keeps them until the learner deletes them.
+    audio_retention_days: int = Field(default=30, ge=0)
+    audio_quota_mb: int = Field(default=500, ge=1)
+    audio_max_mb: int = Field(default=10, ge=1)
+    audio_max_seconds: int = Field(default=300, ge=1)
+    avatar_max_kb: int = Field(default=512, ge=16)
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"

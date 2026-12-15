@@ -1,0 +1,147 @@
+# Placement test for Information Technology (ADR 0009, docs/learning-methodology.md §2).
+# Listening items go from B1 to C1 and decide the level: a band passes with an average
+# score of 0.5 or more. Every option-based item needs `options` and `answer_index`.
+domain: it
+
+listening:
+  - id: b1-deploy-time
+    level: B1
+    type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          Hi everyone. The deploy is moving from Tuesday to Thursday, because we still need
+          to fix two bugs in the login page.
+        voice: en-US-AvaNeural
+      question: When is the deploy now?
+      options:
+        - On Tuesday
+        - On Thursday
+        - Today, after the bugs are fixed
+      answer_index: 1
+
+  - id: b1-reset-password
+    level: B1
+    type: dictation
+    payload:
+      audio:
+        text: Please restart your laptop before you call support.
+        voice: en-US-AndrewNeural
+      accept:
+        - Please restart your laptop before you call support.
+
+  - id: b1plus-review-delay
+    level: B1+
+    type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          I haven't reviewed your pull request yet, sorry. I got pulled into the incident
+          this morning. I'll look at it first thing after lunch, and if it's urgent, ask Priya.
+        voice: en-US-AndrewNeural
+      question: What should you do if your pull request is urgent?
+      options:
+        - Ask Priya to review it
+        - Wait until tomorrow morning
+        - Join the incident call
+        - Merge it without a review
+      answer_index: 0
+
+  - id: b1plus-cache-reason
+    level: B1+
+    type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          The page was slow because every request went to the database. We added a cache,
+          so now most requests never reach it, and the page loads in under a second.
+        voice: en-US-EmmaNeural
+      question: Why is the page faster now?
+      options:
+        - The database was moved to a bigger server
+        - Requests are sent in parallel
+        - Most requests are answered by a cache
+        - The page has less content
+      answer_index: 2
+
+  - id: b2-scope-tradeoff
+    level: B2
+    type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          We could ship the whole feature in March, but only if we drop the export to PDF.
+          Personally, I'd rather launch a smaller version in February and get real feedback,
+          than wait another month for something users might not even need.
+        voice: en-US-AvaNeural
+      question: What does the speaker prefer?
+      options:
+        - Shipping everything in March
+        - Building the PDF export first
+        - Waiting until users ask for the feature
+        - Launching a smaller version earlier
+      answer_index: 3
+
+  - id: b2-postmortem
+    level: B2
+    type: dictation
+    payload:
+      audio:
+        text: The outage lasted forty minutes because the alert went to the wrong channel.
+        voice: en-US-AndrewNeural
+      accept:
+        - The outage lasted forty minutes because the alert went to the wrong channel.
+        - The outage lasted 40 minutes because the alert went to the wrong channel.
+
+  - id: b2plus-migration-risk
+    level: B2+
+    type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          I'm not against the migration as such. My concern is that we'd be doing it in the
+          middle of the busiest quarter, with half the team on the new billing project.
+          If we can push it to after the holidays, you'll have my full support.
+        voice: en-US-EmmaNeural
+      question: What is the speaker's position on the migration?
+      options:
+        - They think the migration is a bad idea
+        - They support it, but not at this moment
+        - They want the billing project cancelled
+        - They want to do it before the holidays
+      answer_index: 1
+
+  - id: c1-implied-meaning
+    level: C1
+    type: listen_and_answer
+    payload:
+      audio:
+        text: >
+          Well, the numbers certainly look impressive on paper. I'd just be curious to see how
+          the model performs once it's exposed to data that wasn't hand-picked by the people
+          who built it.
+        voice: en-US-AndrewNeural
+      question: What is the speaker suggesting?
+      options:
+        - The model is ready to go to production
+        - The team should collect more data by hand
+        - The results may be less reliable than they seem
+        - The numbers were calculated incorrectly
+      answer_index: 2
+
+speaking:
+  - id: speak-your-job
+    type: speak_prompt
+    payload:
+      prompt: Describe your job. What do you work on, and what does a normal day look like?
+      min_seconds: 30
+      max_seconds: 60
+
+  - id: speak-opinion
+    type: speak_prompt
+    payload:
+      prompt: >
+        Some teams let developers deploy to production on Fridays and some never do.
+        What do you think, and why?
+      min_seconds: 45
+      max_seconds: 90

@@ -14,6 +14,9 @@ from echopath.modules.curriculum.schemas import (
     ExerciseData,
     LessonDetail,
     LessonSummary,
+    PlacementBank,
+    PlacementItem,
+    StageRef,
     StageSummary,
     TargetLevel,
     UnitSummary,
@@ -58,6 +61,7 @@ class CurriculumService:
         now = datetime.now(UTC)
         report = SyncReport()
 
+        placements = {p.domain: p.model_dump(mode="json") for p in curriculum.placements}
         domains = [
             {
                 "id": d.id,
@@ -65,6 +69,7 @@ class CurriculumService:
                 "subdomains": list(d.subdomains),
                 "scenarios": [s.model_dump() for s in d.scenarios],
                 "vocabulary": [v.model_dump() for v in d.vocabulary],
+                "placement": placements.get(d.id),
             }
             for d in curriculum.domains
         ]
@@ -195,8 +200,29 @@ class CurriculumService:
         exercise = await repository.get_exercise(self._session, exercise_id)
         return _exercise_data(exercise) if exercise else None
 
-    async def hours_to_target(self) -> dict[TargetLevel, int]:
-        """Practice hours from Stage 1 to the end of each track."""
-        stages = await repository.list_stages(self._session)
+    async def hours_to_target(self, from_stage: int = 1) -> dict[TargetLevel, int]:
+        """Practice hours from the stage at position `from_stage` to the end of each track."""
+        stages = [
+            s for s in await repository.list_stages(self._session) if s.position >= from_stage
+        ]
         c1 = sum(s.target_hours for s in stages if s.track == "c1")
         return {"C1": c1, "C2": c1 + sum(s.target_hours for s in stages if s.track == "c2")}
+
+    async def placement_bank(self, domain_id: str) -> PlacementBank | None:
+        domain = await repository.get_domain(self._session, domain_id)
+        if domain is None or domain.placement is None:
+            return None
+        canonical = json.dumps(domain.placement, sort_keys=True, ensure_ascii=False)
+        return PlacementBank(
+            version=hashlib.sha256(canonical.encode()).hexdigest()[:16],
+            listening=[PlacementItem(**item) for item in domain.placement["listening"]],
+            speaking=[PlacementItem(level=None, **task) for task in domain.placement["speaking"]],
+        )
+
+    async def stage_at(self, position: int) -> StageRef | None:
+        for stage in await repository.list_stages(self._session):
+            if stage.position == position:
+                return StageRef(
+                    id=stage.id, position=stage.position, level=stage.level, title=stage.title
+                )
+        return None

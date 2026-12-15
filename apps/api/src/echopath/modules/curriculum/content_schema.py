@@ -66,6 +66,34 @@ class LessonFile(ContentModel):
     exercises: list[ExerciseFile] = Field(min_length=1, max_length=12)
 
 
+PlacementLevel = Literal["B1", "B1+", "B2", "B2+", "C1"]
+
+
+class PlacementItemFile(ContentModel):
+    """A listening item of the placement test, at the level it checks."""
+
+    id: Slug
+    level: PlacementLevel
+    type: Literal["listen_and_answer", "dictation"]
+    payload: dict[str, Any]
+
+
+class PlacementTaskFile(ContentModel):
+    """A spoken task of the placement test."""
+
+    id: Slug
+    type: Literal["speak_prompt"]
+    payload: dict[str, Any]
+
+
+class PlacementFile(ContentModel):
+    """content/placement/<domain>.yaml: the placement test of one area (ADR 0009)."""
+
+    domain: Slug
+    listening: list[PlacementItemFile] = Field(min_length=4, max_length=12)
+    speaking: list[PlacementTaskFile] = Field(min_length=1, max_length=3)
+
+
 @dataclass(frozen=True, slots=True)
 class LoadedUnit:
     unit: UnitFile
@@ -84,6 +112,7 @@ class Curriculum:
 
     domains: list[DomainPackFile]
     stages: list[LoadedStage]
+    placements: list[PlacementFile] = field(default_factory=list)
 
     def lessons(self) -> list[tuple[StageFile, UnitFile, LessonFile]]:
         return [

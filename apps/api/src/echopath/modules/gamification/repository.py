@@ -25,6 +25,14 @@ async def lock_day(session: AsyncSession, user_id: UUID, day: date) -> DailyActi
     return (await session.scalars(statement)).one()
 
 
+async def goal_met_by(session: AsyncSession, user_id: UUID, ref: str) -> bool:
+    """Whether this lesson completion is the one that reached a daily goal."""
+    statement = select(DailyActivity.user_id).where(
+        DailyActivity.user_id == user_id, DailyActivity.goal_met_ref == ref
+    )
+    return (await session.scalar(statement)) is not None
+
+
 async def lock_streak(session: AsyncSession, user_id: UUID) -> Streak:
     await session.execute(
         insert(Streak).values(user_id=user_id).on_conflict_do_nothing(index_elements=["user_id"])

@@ -158,6 +158,14 @@ class IdentityService:
         await self._session.commit()
         return user
 
+    async def record_placement(self, user_id: UUID, *, admitted: bool) -> None:
+        """Placement finished: the learner starts learning, or is not admitted (yet).
+
+        Does not commit: the onboarding module commits it with the placement result.
+        """
+        user = await self._require_user(user_id)
+        user.status = UserStatus.ACTIVE if admitted else UserStatus.NOT_ADMITTED
+
     def _change_timezone(self, user: User, timezone: str, now: datetime) -> None:
         if timezone == user.timezone:
             user.pending_timezone = None

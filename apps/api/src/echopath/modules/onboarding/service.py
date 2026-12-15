@@ -102,7 +102,7 @@ class OnboardingService:
     async def _to_out(self, profile: LearnerProfile) -> ProfileOut:
         domain = await self._curriculum.get_domain(profile.domain_id)
         target: TargetLevel = "C2" if profile.target_level == "C2" else "C1"
-        hours = (await self._curriculum.hours_to_target())[target]
+        hours = (await self._curriculum.hours_to_target(profile.start_stage or 1))[target]
         return ProfileOut(
             domain=profile.domain_id,
             domain_title=domain.title if domain else profile.domain_id,
@@ -110,6 +110,8 @@ class OnboardingService:
             target_level=target,
             daily_goal_minutes=profile.daily_goal_minutes,
             goal=profile.goal,
+            start_stage=profile.start_stage,
+            placement_level=profile.placement_level,
             estimate=Estimate(
                 target_level=target,
                 hours=hours,

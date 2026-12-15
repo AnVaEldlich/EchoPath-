@@ -59,3 +59,25 @@ class LessonDetail(LessonSummary):
     stage_id: str
     stage_title: str
     exercises: list[ExerciseData]
+
+
+class StageRef(BaseModel):
+    id: str
+    position: int
+    level: str
+    title: str
+
+
+class PlacementItem(BaseModel):
+    """A placement item or task, answers included. Internal: strip them before sending."""
+
+    id: str
+    level: str | None
+    type: str
+    payload: dict[str, Any]
+
+
+class PlacementBank(BaseModel):
+    version: str
+    listening: list[PlacementItem]
+    speaking: list[PlacementItem]

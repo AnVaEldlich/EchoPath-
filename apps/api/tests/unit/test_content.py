@@ -5,7 +5,7 @@ import pytest
 from echopath.core.config import get_settings
 from echopath.modules.curriculum.loader import ContentError, load_curriculum
 from echopath.modules.curriculum.stats import content_stats
-from tests.content_factory import lesson, stage, write_content
+from tests.content_factory import lesson, placement, stage, write_content
 
 
 def _problems(root: Path) -> list[str]:
@@ -20,6 +20,7 @@ def test_repository_content_is_valid() -> None:
     assert [s.stage.order for s in curriculum.stages] == [1, 2, 3, 4, 5, 6, 7]
     assert sum(s.stage.target_hours for s in curriculum.stages if s.stage.track == "c1") == 220
     assert sum(s.stage.target_hours for s in curriculum.stages) == 370
+    assert [p.domain for p in curriculum.placements] == ["it"]
 
 
 def test_valid_tree_loads_sorted(tmp_path: Path) -> None:
@@ -97,3 +98,28 @@ def test_stats_compare_written_lessons_with_the_plan(tmp_path: Path) -> None:
     assert stats.total("c2") == (0, 10)
     assert stats.stages[0].coverage == 0.2
     assert stats.exercises_by_type == {"listen_and_repeat": 2, "speak_prompt": 2}
+
+
+def test_placement_test_loads(tmp_path: Path) -> None:
+    write_content(tmp_path, placement_test=placement())
+
+    (loaded,) = load_curriculum(tmp_path).placements
+
+    assert loaded.domain == "it"
+    assert [item.level for item in loaded.listening][:2] == ["B1", "B1"]
+
+
+def test_placement_problems_are_reported(tmp_path: Path) -> None:
+    bad = placement()
+    bad["listening"] = [item for item in bad["listening"] if item["level"] != "B1"]
+    bad["listening"][0]["payload"].pop("options")
+    bad["listening"][0]["payload"].pop("answer_index")
+    bad["listening"][0]["payload"]["expected_ideas"] = ["anything"]
+    bad["speaking"].append(dict(bad["speaking"][0]))
+    write_content(tmp_path, placement_test=bad)
+
+    problems = _problems(tmp_path)
+
+    assert any("placement questions need options" in p for p in problems)
+    assert any("needs at least one B1 item" in p for p in problems)
+    assert any("duplicate item id 'speak-job'" in p for p in problems)

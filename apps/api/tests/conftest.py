@@ -1,6 +1,6 @@
 import asyncio
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 
 # Tests use their own database and Redis db; set before any echopath import reads settings.
@@ -22,7 +22,9 @@ from echopath.core.config import get_settings
 from echopath.core.db import engine
 from echopath.core.redis import redis_client
 from echopath.db_models import Base
+from echopath.integrations.storage import get_storage
 from echopath.main import app
+from tests.fakes import FakeStorage
 
 API_ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,6 +59,15 @@ async def clean_state() -> None:
     async with engine.begin() as conn:
         await conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
     await redis_client.flushdb()
+
+
+@pytest.fixture(autouse=True)
+def storage() -> Iterator[FakeStorage]:
+    """Every test talks to an in-memory storage instead of S3."""
+    fake = FakeStorage()
+    app.dependency_overrides[get_storage] = lambda: fake
+    yield fake
+    app.dependency_overrides.pop(get_storage, None)
 
 
 def make_client(cookies: dict[str, str] | None = None) -> AsyncClient:
