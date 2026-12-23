@@ -1,0 +1,76 @@
+id: s2-emails-out-loud-formal-and-informal-language
+order: 3
+title: Formal and informal language
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'With my team I write casually, something like: Hey, can you take a look at this when you have a minute? With a client, I''d write: Dear Ms. Taylor, I would be grateful if you could review the attached document at your earliest convenience. They mean the same thing, but the second one sounds more respectful and more careful.'
+        voice: en-US-EmmaNeural
+      question: How is the second email different from the first?
+      options:
+        - It is much shorter
+        - It sounds more respectful and formal
+        - It is more direct
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Can you take a look at this when you have a minute?
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I would be grateful if you could review the attached document.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: At your earliest convenience, please let me know.
+        voice: en-US-AvaNeural
+      accept:
+        - At your earliest convenience, please let me know.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'With my team I write casually, something like: Hey, can you take a look at this when you have a minute? With a client, I''d write: Dear Ms. Taylor, I would be grateful if you could review the attached document at your earliest convenience. They mean the same thing, but the second one sounds more respectful and more careful.'
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Ask the same request twice: first casually to a teammate, then formally to a client. Notice how the words change.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Hey, can you ...?
+        - I would be grateful if you could ...
+        - at your earliest convenience
+        - Would it be possible to ...?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I made a mistake in tone last week. I wrote to a senior manager the same way I write to my friends, and I used a lot of abbreviations. He didn't complain, but I could tell it wasn't appropriate. Now I always read my emails twice before I send them.
+        voice: en-US-AvaNeural
+      question: What did the speaker learn?
+      expected_ideas:
+        - the tone was too informal for a senior manager
+        - used many abbreviations
+        - now reads emails twice before sending
+  - type: speak_prompt
+    payload:
+      prompt: Tell a short story about a communication mistake you or someone else made at work because the tone was wrong. Say what happened, how people reacted and what you do differently now.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I made a mistake in tone.
+        - I could tell it wasn't appropriate.
+        - Now I always ...
+        - I learned that ...

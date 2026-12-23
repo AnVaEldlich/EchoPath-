@@ -1,0 +1,76 @@
+id: s2-explaining-delays-announcing-a-delay
+order: 1
+title: Announcing a delay
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I wanted to let you know as soon as possible that the release is going to be delayed by about a week. We found a performance problem during the final tests, and we don't think it's safe to release with it. I know this is disappointing. I'll explain exactly what we found and what we are doing.
+        voice: en-US-AndrewNeural
+      question: What caused the delay?
+      options:
+        - A performance problem found in the final tests
+        - A lack of people
+        - A change in the client's request
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I wanted to let you know as soon as possible.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We don't think it's safe to release with this problem.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I know this is disappointing.
+        voice: en-GB-SoniaNeural
+      accept:
+        - I know this is disappointing.
+  - type: shadowing
+    payload:
+      audio:
+        text: I wanted to let you know as soon as possible that the release is going to be delayed by about a week. We found a performance problem during the final tests, and we don't think it's safe to release with it. I know this is disappointing. I'll explain exactly what we found and what we are doing.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Tell your team that a release will be late. Say the news first, then the reason, the new date and what you are doing about it.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I wanted to let you know that ...
+        - The reason is ...
+        - The new date is ...
+        - In the meantime, we are ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'There are two reasons for the delay. The first is technical: the new library does not work with our old servers. The second is organizational: we lost two engineers last month, and we have not replaced them yet. Both problems are real, and both need a solution.'
+        voice: en-GB-SoniaNeural
+      question: What are the two reasons for the delay?
+      expected_ideas:
+        - the new library does not work with the old servers
+        - two engineers left last month
+        - they have not been replaced
+  - type: speak_prompt
+    payload:
+      prompt: Your manager asks why the project is late. Explain two different causes honestly, one technical and one organizational, and say what each one needs to be solved.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - There are two reasons.
+        - The first is ...
+        - The second is ...
+        - Both need ...

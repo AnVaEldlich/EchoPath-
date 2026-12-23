@@ -1,0 +1,76 @@
+id: s2-team-meetings-making-sure-everyone-is-on-the-same-page
+order: 4
+title: Making sure everyone is on the same page
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let me just check that we're all on the same page. So, the plan is to freeze the code on Thursday, test on Friday, and release on Monday morning. Dev, you'll update the documentation, and Sam, you'll talk to support. Is that right? Does anyone see a problem with that timeline?
+        voice: en-GB-SoniaNeural
+      question: Who will talk to the support team?
+      options:
+        - Dev
+        - Sam
+        - Maria
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Let me just check that we're all on the same page.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Does anyone see a problem with that timeline?
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: So, to confirm, you'll update the documentation by Friday.
+        voice: en-US-AndrewNeural
+      accept:
+        - So, to confirm, you'll update the documentation by Friday.
+  - type: shadowing
+    payload:
+      audio:
+        text: Let me just check that we're all on the same page. So, the plan is to freeze the code on Thursday, test on Friday, and release on Monday morning. Dev, you'll update the documentation, and Sam, you'll talk to support. Is that right? Does anyone see a problem with that timeline?
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Summarize a plan to your team and check that everyone understands it. Include at least three actions and who does each one.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let me just check that we're all on the same page.
+        - So the plan is to ...
+        - will ...
+        - Is that right?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Sorry, I'm not sure I followed that. Are you saying we should migrate the old users first, or the new ones? I want to make sure I understand before we start, because it affects my part of the work.
+        voice: en-US-AndrewNeural
+      question: What does the speaker want to clarify and why?
+      expected_ideas:
+        - which users to migrate first
+        - wants to understand before starting
+        - it affects their part of the work
+  - type: speak_prompt
+    payload:
+      prompt: Someone gave instructions and you are not sure you understood. Ask polite questions to clarify, repeat the plan in your own words and ask for confirmation.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Sorry, I'm not sure I followed.
+        - Are you saying that ...?
+        - So, to confirm, ...
+        - Did I get that right?

@@ -1,0 +1,76 @@
+id: s2-onboarding-a-teammate-welcoming-a-new-teammate
+order: 1
+title: Welcoming a new teammate
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Welcome to the team, we're really happy that you're here. Today, I'll show you around and introduce you to people. Tomorrow, we'll set up your laptop and your accounts. This week there's nothing urgent, so please take your time to read the documentation and ask as many questions as you like. There are no silly questions.
+        voice: en-US-AndrewNeural
+      question: What will happen tomorrow?
+      options:
+        - A client meeting
+        - Setting up the laptop and accounts
+        - A big release
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Welcome to the team, we're really happy that you're here.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: There are no silly questions.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Take your time to read the documentation.
+        voice: en-GB-SoniaNeural
+      accept:
+        - Take your time to read the documentation.
+  - type: shadowing
+    payload:
+      audio:
+        text: Welcome to the team, we're really happy that you're here. Today, I'll show you around and introduce you to people. Tomorrow, we'll set up your laptop and your accounts. This week there's nothing urgent, so please take your time to read the documentation and ask as many questions as you like. There are no silly questions.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Welcome a new teammate on their first day. Explain what will happen today, tomorrow and this week, and make them feel comfortable.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Welcome to the team.
+        - Today, I'll ...
+        - Tomorrow, we'll ...
+        - Please ask as many questions as you like.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thank you for the warm welcome. I'm a bit nervous, to be honest. I have a lot of experience, but I don't know your systems yet. Could you tell me what is the most important thing I should learn in the first month? I'd like to be useful as soon as possible.
+        voice: en-GB-SoniaNeural
+      question: What does the new person want to know?
+      expected_ideas:
+        - the most important thing to learn in the first month
+        - wants to be useful quickly
+        - is a bit nervous
+  - type: speak_prompt
+    payload:
+      prompt: You are the new teammate. Thank them, admit that you are nervous, say what experience you have and ask for the most important priorities.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Thank you for the warm welcome.
+        - I'm a bit nervous.
+        - I have experience in ..., but ...
+        - What should I learn first?

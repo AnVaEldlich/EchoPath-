@@ -1,0 +1,76 @@
+id: s2-status-reports-talking-about-numbers-and-trends
+order: 2
+title: Talking about numbers and trends
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let's look at the graph. Response time started the month at around two hundred milliseconds. It went up sharply in the second week, reaching almost eight hundred, and then it dropped back to normal after we added the cache. Since then it has stayed stable, with only a few small peaks in the evening.
+        voice: en-GB-RyanNeural
+      question: What happened after the cache was added?
+      options:
+        - The response time doubled
+        - The system stopped working
+        - The response time went back to normal
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Response time started the month at around two hundred milliseconds.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: It went up sharply in the second week.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Since then it has stayed stable.
+        voice: en-US-BrianNeural
+      accept:
+        - Since then it has stayed stable.
+  - type: shadowing
+    payload:
+      audio:
+        text: Let's look at the graph. Response time started the month at around two hundred milliseconds. It went up sharply in the second week, reaching almost eight hundred, and then it dropped back to normal after we added the cache. Since then it has stayed stable, with only a few small peaks in the evening.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Describe a graph of your choice (for example, traffic or errors) with a clear story: where it started, what changed, why and how it looks now.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - It started at around ...
+        - It went up / down sharply.
+        - It reached a peak of ...
+        - Since then it has ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: The error rate is below one percent, which is within our target, but I'm worried about the trend. Three weeks ago it was point two percent, and now it's point nine. If it keeps growing at this speed, we'll pass the limit before the end of the quarter.
+        voice: en-US-BrianNeural
+      question: Why is the speaker worried even though the rate is low?
+      expected_ideas:
+        - the error rate is growing steadily
+        - it was 0.2 percent three weeks ago and now 0.9
+        - the limit could be passed this quarter
+  - type: speak_prompt
+    payload:
+      prompt: Explain to your team why a number that looks good today is a problem for the future. Give the current figure, the trend, the risk and the action you propose.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - The current figure is ...
+        - Three weeks ago it was ...
+        - If it keeps growing at this speed, ...
+        - I propose that we ...

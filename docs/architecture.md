@@ -65,6 +65,7 @@ Los mismos nombres se usan en el backend (`apps/api/src/echopath/modules/<módul
 | `gamification` | XP, meta diaria, streak, freezes, logros. |
 | `tutor` | Conversaciones con el tutor Echo, límites y uso. |
 | `notifications` | Eventos en vivo (SSE), recordatorios, Web Push. |
+| `privacy` | Exportar los datos del usuario: junta lo que cada módulo entrega con `export_for_user` en su servicio. El borrado de la cuenta vive en `identity`. |
 
 ### Comunicación entre módulos
 

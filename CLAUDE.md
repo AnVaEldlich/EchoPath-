@@ -17,3 +17,4 @@ Reglas que más se rompen:
 - Un módulo no importa modelos ni repositorios de otro.
 - Proveedores (Claude, STT, TTS, S3) solo vía `integrations/<x>/port.py`; en pruebas, fakes.
 - Tipos del API en el frontend solo desde `packages/api-client`.
+- La meta de horas es fija: de B1 a C1, 450 h de práctica oral; de C1 a C2, 307 h más (757 h en total). Es la meta que ve el alumno según el nivel que eligió. Para destrabar etapas se ajusta la exigencia (`unlock_hours`) o se escribe contenido, nunca `target_hours` (ADR 0014 y 0016, `content.mdc`).

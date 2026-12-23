@@ -16,6 +16,13 @@ class UserStatus(StrEnum):
     DELETED = "deleted"
 
 
+class UserRole(StrEnum):
+    LEARNER = "learner"
+    # Sees every stage with every lesson open, to build and check content (ADR 0015).
+    # Only `echopath users set-role` grants it; no endpoint can.
+    ADMIN = "admin"
+
+
 class User(TimestampMixin, Base):
     __tablename__ = "users"
 
@@ -29,6 +36,9 @@ class User(TimestampMixin, Base):
     pending_timezone_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     explanation_language: Mapped[str] = mapped_column(String(2), default="en")
     status: Mapped[str] = mapped_column(String(32), default=UserStatus.PENDING_PLACEMENT)
+    role: Mapped[str] = mapped_column(
+        String(16), default=UserRole.LEARNER, server_default=UserRole.LEARNER.value
+    )
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Object key of the profile photo; the version changes with each upload so browsers refetch.
     avatar_key: Mapped[str | None] = mapped_column(String(255))

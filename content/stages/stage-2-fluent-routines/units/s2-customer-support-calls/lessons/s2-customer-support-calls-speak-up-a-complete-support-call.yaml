@@ -1,0 +1,53 @@
+id: s2-customer-support-calls-speak-up-a-complete-support-call
+order: 6
+title: 'Speak up: a complete support call'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Good afternoon, thank you for calling technical support. My name is Lena. How can I help you today? I'm sorry to hear that you cannot log in. Let me ask a few questions. Do you see an error message? Which browser are you using? Did it work yesterday? Okay, let's try something. Please open the settings. Do you see the menu? Good. Now choose Security, and then Reset sessions. Tell me what you see. Great, it looks like everything is working. Just to summarize, we reset your sessions. I'll send you an email with the steps. Is there anything else I can help you with? Thank you, and have a lovely day.
+        voice: en-US-AvaNeural
+      question: What did the agent do to solve the problem?
+      expected_ideas:
+        - asked diagnostic questions
+        - guided the customer to reset sessions
+        - will send an email with the steps
+  - type: shadowing
+    payload:
+      audio:
+        text: Good afternoon, thank you for calling technical support. My name is Lena. How can I help you today? I'm sorry to hear that you cannot log in. Let me ask a few questions. Do you see an error message? Which browser are you using? Did it work yesterday? Okay, let's try something. Please open the settings. Do you see the menu? Good. Now choose Security, and then Reset sessions. Tell me what you see. Great, it looks like everything is working. Just to summarize, we reset your sessions. I'll send you an email with the steps. Is there anything else I can help you with? Thank you, and have a lovely day.
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Is there anything else I can help you with today?
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: 'Play a complete support call as the agent: open, ask diagnostic questions, give step-by-step instructions, deal with one difficulty and close with a summary and follow-up. Speak for at least two minutes.'
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Thank you for calling.
+        - Let me ask a few questions.
+        - Let's try something.
+        - Just to summarize, ...
+  - type: speak_prompt
+    payload:
+      prompt: Now play the customer in the same situation, but you are upset and not technical. Explain the problem, say what you do not understand, express your frustration politely and ask for a reference number.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'm calling because ...
+        - I'm not very technical.
+        - I'm a bit frustrated because ...
+        - Could you give me a reference number?

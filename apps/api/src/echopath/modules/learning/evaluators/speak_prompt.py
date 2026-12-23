@@ -13,7 +13,11 @@ class SpeakPromptEvaluator(Evaluator[SpeakPromptPayload, SpokenAnswer]):
     def evaluate(
         self, payload: SpeakPromptPayload, answer: SpokenAnswer, speaking_seconds: float
     ) -> Evaluation:
-        return participation(answer, speaking_seconds, needed=payload.min_seconds)
+        needed = self.required_speaking_seconds(payload)
+        return participation(answer, speaking_seconds, needed=needed)
+
+    def required_speaking_seconds(self, payload: SpeakPromptPayload) -> float:
+        return float(payload.min_seconds)
 
     def max_speaking_seconds(self, payload: SpeakPromptPayload) -> float:
         return payload.max_seconds * 2.0  # one retake

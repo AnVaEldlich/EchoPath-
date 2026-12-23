@@ -1,0 +1,77 @@
+id: s2-interview-warm-up-introducing-yourself-professionally
+order: 1
+title: Introducing yourself professionally
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thank you for having me. My name is Elena, and I'm a backend developer with six years of experience. I started my career in a small startup, where I learned to build features end to end. For the last three years, I've worked in a bigger team, focusing on payments and reliability. I'm now looking for a role where I can work on more complex systems.
+        voice: en-US-AndrewNeural
+      question: What kind of role is the speaker looking for?
+      options:
+        - One with more complex systems
+        - One with less responsibility
+        - One in a startup
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Thank you for having me.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'm a backend developer with six years of experience.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'm looking for a role where I can work on more complex systems.
+        voice: en-GB-SoniaNeural
+      accept:
+        - I'm looking for a role where I can work on more complex systems.
+        - I am looking for a role where I can work on more complex systems.
+  - type: shadowing
+    payload:
+      audio:
+        text: Thank you for having me. My name is Elena, and I'm a backend developer with six years of experience. I started my career in a small startup, where I learned to build features end to end. For the last three years, I've worked in a bigger team, focusing on payments and reliability. I'm now looking for a role where I can work on more complex systems.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Introduce yourself as if you were in a job interview. Say your name, your experience, one achievement and what you look for next. Keep it under one minute.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Thank you for having me.
+        - I'm a ... with ... years of experience.
+        - For the last ..., I've ...
+        - I'm now looking for ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Tell me a little about yourself. Please keep it short and focus on what is relevant for this role. We have about forty-five minutes today, so after this introduction, I'd like to ask you about your technical experience and some situations from your previous jobs.
+        voice: en-GB-SoniaNeural
+      question: What will the interviewer ask next?
+      expected_ideas:
+        - about technical experience
+        - situations from previous jobs
+        - the interview lasts forty-five minutes
+  - type: speak_prompt
+    payload:
+      prompt: 'The interviewer says: "Tell me about yourself." Answer with a clear structure of past, present and future, and connect it to the job.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I started my career in ...
+        - Currently, I ...
+        - In the future, I'd like to ...
+        - That's why I'm interested in this role.

@@ -1,3 +1,4 @@
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -5,9 +6,11 @@ from fastapi import Depends, Request
 from echopath.core.clock import ClockDep
 from echopath.core.db import SessionDep
 from echopath.core.errors import AppError
+from echopath.core.rate_limit import REQUESTS_PER_HOUR, count_request
 from echopath.core.redis import RedisDep
 from echopath.core.security import decode_access_token
 from echopath.integrations.storage import StorageDep
+from echopath.modules.identity.account import AccountService
 from echopath.modules.identity.avatar import AvatarService
 from echopath.modules.identity.schemas import UserOut
 from echopath.modules.identity.service import IdentityService
@@ -32,6 +35,15 @@ def get_avatar_service(session: SessionDep, storage: StorageDep, clock: ClockDep
 AvatarServiceDep = Annotated[AvatarService, Depends(get_avatar_service)]
 
 
+def get_account_service(
+    session: SessionDep, storage: StorageDep, redis: RedisDep
+) -> AccountService:
+    return AccountService(session, storage, redis)
+
+
+AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]
+
+
 def _token_from(request: Request) -> str | None:
     cookie = request.cookies.get(ACCESS_COOKIE)
     if cookie:
@@ -50,3 +62,14 @@ async def get_current_user(request: Request, service: IdentityServiceDep) -> Use
 
 
 CurrentUser = Annotated[UserOut, Depends(get_current_user)]
+
+
+def limit_per_user(namespace: str) -> Callable[..., Awaitable[None]]:
+    """Route dependency: counts the request against the signed-in learner's hourly limit."""
+    if namespace not in REQUESTS_PER_HOUR:
+        raise KeyError(namespace)
+
+    async def dependency(user: CurrentUser, redis: RedisDep) -> None:
+        await count_request(redis, namespace, str(user.id))
+
+    return dependency

@@ -210,7 +210,40 @@ async def test_skip_starts_at_stage_1(learner: AsyncClient) -> None:
     path = (await learner.get("/api/v1/learning/path")).json()
     assert path["current_lesson_id"] == "s1-one" and path["current_stage_id"] == "stage-1"
     assert (await learner.post(f"{PLACEMENT}/skip")).status_code == 409
-    assert (await learner.post(PLACEMENT)).json()["error"]["code"] == "already_placed"
+    assert response.json()["can_start_new"] and response.json()["new_test_from"] is None
+
+
+async def test_after_skipping_the_test_can_move_the_start_up(learner: AsyncClient) -> None:
+    await learner.post(f"{PLACEMENT}/skip")
+
+    result = (await take(learner, passed_bands=3))["result"]
+
+    assert result["level"] == "B2"
+    profile = (await learner.get("/api/v1/onboarding/profile")).json()
+    assert profile["start_stage"] == 3 and profile["placement_level"] == "B2"
+    assert (await learner.get("/api/v1/me")).json()["status"] == "active"
+
+
+async def test_a_retake_waits_30_days_and_never_moves_the_start_down(
+    learner: AsyncClient, clock: FakeClock
+) -> None:
+    await take(learner, passed_bands=3)
+    latest = (await learner.get(PLACEMENT)).json()
+    assert not latest["can_start_new"] and latest["new_test_from"] is not None
+    retry = await learner.post(PLACEMENT)
+    assert retry.status_code == 409 and retry.json()["error"]["code"] == "retake_not_yet"
+
+    clock.now += timedelta(days=30, minutes=1)
+    assert (await learner.get(PLACEMENT)).json()["can_start_new"]
+    assert (await take(learner, passed_bands=1))["result"]["level"] == "B1"
+    clock.now += timedelta(days=31)
+    assert (await take(learner, passed_bands=0))["result"]["level"] == "A2"
+
+    profile = (await learner.get("/api/v1/onboarding/profile")).json()
+    assert profile["start_stage"] == 3 and profile["placement_level"] == "B2"
+    assert (await learner.get("/api/v1/me")).json()["status"] == "active"
+    path = await learner.get("/api/v1/learning/path")
+    assert path.status_code == 200
 
 
 async def test_unknown_items_and_other_users_tests_are_not_found(learner: AsyncClient) -> None:

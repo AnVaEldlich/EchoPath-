@@ -1,0 +1,76 @@
+id: s2-customer-support-calls-closing-a-call-and-following-up
+order: 5
+title: Closing a call and following up
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Great, it looks like everything is working now. Just to summarize: we reset your sessions, and you can log in again. I''ll send you an email with the steps in case it happens again. If you have any other problem, please contact us. Is there anything else I can help you with today? Thank you, and have a lovely day.'
+        voice: en-US-BrianNeural
+      question: What will the agent send by email?
+      options:
+        - An invoice
+        - A new password
+        - The steps to follow if it happens again
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: 'Just to summarize: we reset your sessions.'
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'll send you an email with the steps.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Is there anything else I can help you with?
+        voice: en-GB-RyanNeural
+      accept:
+        - Is there anything else I can help you with?
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Great, it looks like everything is working now. Just to summarize: we reset your sessions, and you can log in again. I''ll send you an email with the steps in case it happens again. If you have any other problem, please contact us. Is there anything else I can help you with today? Thank you, and have a lovely day.'
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Close a support call. Summarize what you did, say what you will send afterwards, ask if there is anything else and end politely.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Just to summarize, ...
+        - I'll send you ...
+        - Is there anything else I can help you with?
+        - Thank you, and have a great day.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thank you so much, you've been really helpful. Before we hang up, could you give me a reference number for this call? If the problem comes back, I'd like to say that I already talked to you, so I don't have to start from the beginning.
+        voice: en-GB-RyanNeural
+      question: Why does the customer want a reference number?
+      expected_ideas:
+        - to avoid starting from the beginning if the problem returns
+        - wants to refer to this call
+        - thanks the agent
+  - type: speak_prompt
+    payload:
+      prompt: As a customer, you want proof that you contacted support. Thank the agent, ask for a reference number, confirm any follow-up and ask when you will receive it.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Thank you, you've been really helpful.
+        - Could you give me a reference number?
+        - Will I receive ...?
+        - When can I expect it?

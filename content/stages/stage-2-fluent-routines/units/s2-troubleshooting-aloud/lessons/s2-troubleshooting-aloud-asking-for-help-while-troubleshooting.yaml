@@ -1,0 +1,76 @@
+id: s2-troubleshooting-aloud-asking-for-help-while-troubleshooting
+order: 4
+title: Asking for help while troubleshooting
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I've been stuck on this for two hours, so I'd like a second opinion. Here's what I know. The service responds correctly in my local environment, but fails in staging. I compared the configuration and the versions, and they are the same. What else could be different? Maybe the network rules? Do you have any ideas?
+        voice: en-GB-SoniaNeural
+      question: Why does the speaker ask for help?
+      options:
+        - They have been stuck for two hours
+        - They want to go home
+        - They broke the service
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I've been stuck on this for two hours.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'd like a second opinion.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: What else could be different?
+        voice: en-US-AndrewNeural
+      accept:
+        - What else could be different?
+  - type: shadowing
+    payload:
+      audio:
+        text: I've been stuck on this for two hours, so I'd like a second opinion. Here's what I know. The service responds correctly in my local environment, but fails in staging. I compared the configuration and the versions, and they are the same. What else could be different? Maybe the network rules? Do you have any ideas?
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Ask a colleague for help with a problem you have not solved. Say what you tried, what you know for sure and what you don't understand, and ask for ideas.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I've been stuck on this for ...
+        - Here's what I know.
+        - I already checked ...
+        - What else could be different?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Thanks for looking at this with me. You asked a question that I had never thought about: what changed recently? It turns out that someone updated a library last week. That''s probably the cause. Sometimes you need another person to ask the obvious question.'
+        voice: en-US-AndrewNeural
+      question: What question helped the speaker?
+      expected_ideas:
+        - what changed recently
+        - someone updated a library last week
+        - another person asks the obvious question
+  - type: speak_prompt
+    payload:
+      prompt: A colleague helped you find a bug with one simple question. Describe the situation, the question, how it changed your thinking and what you learned about asking for help.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Thanks for looking at this with me.
+        - You asked a question I had never thought about.
+        - It turns out that ...
+        - Sometimes you need ...

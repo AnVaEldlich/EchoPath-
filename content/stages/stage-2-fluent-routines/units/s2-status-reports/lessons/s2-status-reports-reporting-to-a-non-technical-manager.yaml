@@ -1,0 +1,76 @@
+id: s2-status-reports-reporting-to-a-non-technical-manager
+order: 4
+title: Reporting to a non-technical manager
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let me explain this without technical details. The old system is like a very old car. It still works, but it breaks often, and each repair is more expensive. We want to replace it with a new one. The cost is higher now, but we will save money over the next two years and have fewer problems.
+        voice: en-GB-SoniaNeural
+      question: What does the old car stand for?
+      options:
+        - The new system
+        - The old system
+        - The budget
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Let me explain this without technical details.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: 'It''s like an old car: it works, but it breaks often.'
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: We will save money over the next two years.
+        voice: en-US-AndrewNeural
+      accept:
+        - We will save money over the next two years.
+  - type: shadowing
+    payload:
+      audio:
+        text: Let me explain this without technical details. The old system is like a very old car. It still works, but it breaks often, and each repair is more expensive. We want to replace it with a new one. The cost is higher now, but we will save money over the next two years and have fewer problems.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Explain a technical problem you know to a manager with no technical background. Use a simple comparison and focus on the cost, the risk and the benefit.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let me explain this without technical details.
+        - It's like ...
+        - The cost is ...
+        - The benefit is ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: What this means for the business is simple. If we don't update the system, we could lose customers during the busiest weeks of the year. If we update it now, the risk is much lower. I know it's a big investment, so I'm happy to answer any question.
+        voice: en-US-AndrewNeural
+      question: What does the speaker want the manager to understand?
+      expected_ideas:
+        - the risk of losing customers in busy weeks
+        - updating now lowers the risk
+        - it is a big investment
+  - type: speak_prompt
+    payload:
+      prompt: 'A manager asks, "Why do we need this?" about a technical project. Answer in plain English: say what happens if you do nothing, what happens if you do it and what you need to decide.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - What this means for the business is ...
+        - If we don't ..., ...
+        - If we do, ...
+        - What I need from you is ...

@@ -1,0 +1,53 @@
+id: s2-postmortem-basics-speak-up-running-a-post-incident-review
+order: 6
+title: 'Speak up: running a post-incident review'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Welcome to the post-incident review. The goal is to learn, not to blame anyone. Let's go through the timeline. At ten fifteen a new configuration was deployed. At ten twenty, an alert fired, but it was low priority. We lost twenty-five minutes before reacting. Let me ask why a few times. The service failed because the configuration was wrong, which happened because it was changed by hand, because our tool doesn't support that setting. So the root cause is the missing feature. Let's turn this into three actions, each with an owner and a date. Maria changes the alert by Wednesday, Tom updates the runbook by Friday, and I'll talk to security about access. Thank you all.
+        voice: en-US-AvaNeural
+      question: What is the root cause according to the speaker?
+      expected_ideas:
+        - the missing feature in the tool
+        - the configuration was changed by hand
+        - the alert was low priority
+  - type: shadowing
+    payload:
+      audio:
+        text: Welcome to the post-incident review. The goal is to learn, not to blame anyone. Let's go through the timeline. At ten fifteen a new configuration was deployed. At ten twenty, an alert fired, but it was low priority. We lost twenty-five minutes before reacting. Let me ask why a few times. The service failed because the configuration was wrong, which happened because it was changed by hand, because our tool doesn't support that setting. So the root cause is the missing feature. Let's turn this into three actions, each with an owner and a date. Maria changes the alert by Wednesday, Tom updates the runbook by Friday, and I'll talk to security about access. Thank you all.
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Each action has an owner and a date.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Lead a complete post-incident review. Set the tone, walk through a timeline, find the root cause with a chain of whys, define three actions with owners and dates and close. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - The goal is to learn, not to blame.
+        - Let's go through the timeline.
+        - So the root cause is ...
+        - Each action has an owner and a date.
+  - type: speak_prompt
+    payload:
+      prompt: Now one person insists that a single engineer is responsible. Redirect the conversation respectfully, bring one fact and ask for ideas to improve the process.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I understand why you see it that way.
+        - The fact is that ...
+        - The process allowed it because ...
+        - What could we change?

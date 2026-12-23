@@ -9,6 +9,7 @@
     "content:validate": "uv run echopath content validate",
     "content:sync": "uv run echopath content sync",
     "content:stats": "uv run echopath content stats",
+    "content:difficulty": "uv run echopath content difficulty",
     "lint": "uv run ruff check . && uv run ruff format --check .",
     "typecheck": "uv run mypy",
     "test": "uv run pytest",

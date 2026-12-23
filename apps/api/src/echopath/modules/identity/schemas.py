@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, fie
 
 UserStatusValue = Literal["pending_placement", "active", "not_admitted", "deleted"]
 LanguageCode = Literal["en", "es"]
+UserRoleValue = Literal["learner", "admin"]
 
 
 def _check_timezone(value: str) -> str:
@@ -67,6 +68,7 @@ class UserOut(BaseModel):
     pending_timezone_from: datetime | None = None
     explanation_language: LanguageCode
     status: UserStatusValue
+    role: UserRoleValue = "learner"
     created_at: datetime
     avatar_updated_at: datetime | None = Field(default=None, exclude=True)
 
@@ -100,6 +102,10 @@ class UserUpdateIn(BaseModel):
 class ChangePasswordIn(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=8, max_length=128)
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
 
 
 class SessionOut(BaseModel):

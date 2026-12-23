@@ -51,3 +51,14 @@ class FakeStorage:
     async def delete(self, keys: Sequence[str]) -> None:
         for key in keys:
             self.objects.pop(key, None)
+
+    async def list_folders(self, prefix: str) -> list[str]:
+        return sorted(
+            {key[len(prefix) :].split("/", 1)[0] for key in self.objects if key.startswith(prefix)}
+        )
+
+    async def delete_prefix(self, prefix: str) -> int:
+        assert prefix.endswith("/")
+        keys = [key for key in self.objects if key.startswith(prefix)]
+        await self.delete(keys)
+        return len(keys)

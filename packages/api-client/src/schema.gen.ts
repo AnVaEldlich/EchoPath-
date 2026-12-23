@@ -117,7 +117,8 @@ export interface paths {
         get: operations["identity_me"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete your account, progress and recordings for good */
+        delete: operations["identity_delete_me"];
         options?: never;
         head?: never;
         /** Update the signed-in user */
@@ -333,6 +334,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/stages/{stage_id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the current stage again: its lessons, answers and hours */
+        post: operations["learning_reset_stage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gamification/summary": {
         parameters: {
             query?: never;
@@ -435,10 +453,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a copy of everything EchoPath keeps about you */
+        get: operations["privacy_export_account"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccountExportOut
+         * @description Everything kept about the learner, one section per module. Audio comes as links.
+         */
+        AccountExportOut: {
+            /**
+             * Format Version
+             * @default 1
+             * @constant
+             */
+            format_version: 1;
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /** Account */
+            account: {
+                [key: string]: unknown;
+            };
+            /**
+             * Onboarding
+             * @description Profile and placement tests
+             */
+            onboarding: {
+                [key: string]: unknown;
+            };
+            /**
+             * Learning
+             * @description Lesson and stage progress, every answer
+             */
+            learning: {
+                [key: string]: unknown;
+            };
+            /**
+             * Gamification
+             * @description Streak, practised days and XP
+             */
+            gamification: {
+                [key: string]: unknown;
+            };
+            /**
+             * Recordings
+             * @description Recordings with short-lived download links
+             */
+            recordings: {
+                [key: string]: unknown;
+            };
+        };
         /** AttemptIn */
         AttemptIn: {
             /**
@@ -552,6 +636,11 @@ export interface components {
             /** Goal Met */
             goal_met: boolean;
         };
+        /** DeleteAccountIn */
+        DeleteAccountIn: {
+            /** Password */
+            password: string;
+        };
         /** DomainOut */
         DomainOut: {
             /** Id */
@@ -595,6 +684,29 @@ export interface components {
             media: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * GoalOut
+         * @description Hours of speaking and listening practice to reach the level the learner chose.
+         */
+        GoalOut: {
+            /** Target Level */
+            target_level: string;
+            /**
+             * Hours
+             * @description From the learner's start stage to the end of the level
+             */
+            hours: number;
+            /**
+             * Practice Hours
+             * @description Practised so far, every stage included
+             */
+            practice_hours: number;
+            /**
+             * Speaking Hours
+             * @description The part of `practice_hours` spent speaking
+             */
+            speaking_hours: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -647,6 +759,16 @@ export interface components {
              * @description Index of the exercise to resume from
              */
             start_index: number;
+            /**
+             * Min Speaking Seconds
+             * @description Speaking the lesson needs in one run before it can be finished
+             */
+            min_speaking_seconds: number;
+            /**
+             * Spoken Seconds
+             * @description Speaking counted so far in the current run
+             */
+            spoken_seconds: number;
             /** Exercises */
             exercises: components["schemas"]["ExerciseOut"][];
         };
@@ -715,11 +837,23 @@ export interface components {
         PathOut: {
             /** Stages */
             stages: components["schemas"]["PathStageOut"][];
+            goal: components["schemas"]["GoalOut"];
+            /**
+             * Unlocked All
+             * @description Admin view: every stage and lesson is open (ADR 0015)
+             * @default false
+             */
+            unlocked_all: boolean;
             /**
              * Current Lesson Id
              * @description The next lesson to do, if any
              */
             current_lesson_id: string | null;
+            /**
+             * Practice More
+             * @description Every open lesson is done but the stage needs more hours: `current_lesson_id` is a lesson to practise again
+             */
+            practice_more: boolean;
             /**
              * Current Stage Id
              * @description The learner's stage: the next lesson's, or where the placement put them
@@ -741,10 +875,28 @@ export interface components {
             level: string;
             /** Title */
             title: string;
-            /** Target Hours */
+            /**
+             * Target Hours
+             * @description The stage's goal: the researched practice hours
+             */
             target_hours: number;
             /** Practice Hours */
             practice_hours: number;
+            /**
+             * Unlock Hours
+             * @description Hours the stage needs before the next one opens: the part of `target_hours` its published content can give (ADR 0014)
+             */
+            unlock_hours: number;
+            /**
+             * Hours Met
+             * @description `practice_hours` reached `unlock_hours`
+             */
+            hours_met: boolean;
+            /**
+             * Locked By Hours
+             * @description Closed until the stage before it reaches its `unlock_hours`
+             */
+            locked_by_hours: boolean;
             /**
              * Status
              * @enum {string}
@@ -827,6 +979,16 @@ export interface components {
              */
             listening_done: boolean;
             result: components["schemas"]["PlacementResultOut"] | null;
+            /**
+             * Can Start New
+             * @description A new test can start now: never placed, skipped, or the waiting time is over
+             */
+            can_start_new: boolean;
+            /**
+             * New Test From
+             * @description When a new test can start, if it has to wait
+             */
+            new_test_from: string | null;
         };
         /** PlacementResultOut */
         PlacementResultOut: {
@@ -1127,6 +1289,12 @@ export interface components {
              */
             status: "pending_placement" | "active" | "not_admitted" | "deleted";
             /**
+             * Role
+             * @default learner
+             * @enum {string}
+             */
+            role: "learner" | "admin";
+            /**
              * Created At
              * Format: date-time
              */
@@ -1369,6 +1537,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+        };
+    };
+    identity_delete_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1864,6 +2063,35 @@ export interface operations {
             };
         };
     };
+    learning_reset_stage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     gamification_summary: {
         parameters: {
             query?: never;
@@ -2038,6 +2266,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    privacy_export_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountExportOut"];
                 };
             };
         };

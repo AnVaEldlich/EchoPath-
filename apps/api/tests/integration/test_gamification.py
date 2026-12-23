@@ -69,8 +69,9 @@ async def attempt(client: AsyncClient, exercise_id: str, **extra: object) -> Non
 
 
 async def complete(client: AsyncClient, lesson_id: str) -> None:
-    await attempt(client, f"{lesson_id}--1", answer={"skipped": True}, listening_seconds=4)
-    await attempt(client, f"{lesson_id}--2", answer={"skipped": True})
+    """Speaks just what the lesson asks (ADR 0013): 0.9 s repeating, 30 s answering."""
+    await attempt(client, f"{lesson_id}--1", speaking_seconds=1, listening_seconds=4)
+    await attempt(client, f"{lesson_id}--2", speaking_seconds=30)
     response = await client.post(f"/api/v1/learning/lessons/{lesson_id}/complete")
     assert response.status_code == 200, response.text
 
@@ -114,7 +115,7 @@ async def test_completing_a_lesson_gives_xp_goal_time_and_a_streak(learner: Asyn
         "goal_minutes": 10,
         "goal_met": False,
         "lessons_completed": 1,
-        "speaking_minutes": 0.0,
+        "speaking_minutes": 0.5,
         "listening_minutes": None,
     }
     assert data["streak"]["current"] == 1 and data["streak"]["active_today"] is True
@@ -139,8 +140,8 @@ async def test_second_lesson_meets_the_daily_goal(learner: AsyncClient) -> None:
 
 async def finish(client: AsyncClient, lesson_id: str) -> dict:
     """Completes a lesson and returns the result the player shows."""
-    await attempt(client, f"{lesson_id}--1", answer={"skipped": True}, listening_seconds=4)
-    await attempt(client, f"{lesson_id}--2", answer={"skipped": True})
+    await attempt(client, f"{lesson_id}--1", speaking_seconds=1, listening_seconds=4)
+    await attempt(client, f"{lesson_id}--2", speaking_seconds=30)
     response = await client.post(f"/api/v1/learning/lessons/{lesson_id}/complete")
     assert response.status_code == 200, response.text
     return response.json()

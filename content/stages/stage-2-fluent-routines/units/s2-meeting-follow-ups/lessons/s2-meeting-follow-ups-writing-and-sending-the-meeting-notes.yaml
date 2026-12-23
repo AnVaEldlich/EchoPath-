@@ -1,0 +1,76 @@
+id: s2-meeting-follow-ups-writing-and-sending-the-meeting-notes
+order: 5
+title: Writing and sending the meeting notes
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'I''m going to send the notes now, and I''d like to read the key points out loud so we can fix any mistakes. Decision one: we release on Thursday. Decision two: we freeze new features today. Action items: Maria fixes the tests, Tom updates the client, and I book the next meeting. Please reply to my email if anything is wrong.'
+        voice: en-US-BrianNeural
+      question: What should people do if the notes are wrong?
+      options:
+        - Call the speaker
+        - Wait until the next meeting
+        - Reply to the speaker's email
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'd like to read the key points out loud.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: 'Decision one: we release on Thursday.'
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Please reply to my email if anything is wrong.
+        voice: en-GB-RyanNeural
+      accept:
+        - Please reply to my email if anything is wrong.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'I''m going to send the notes now, and I''d like to read the key points out loud so we can fix any mistakes. Decision one: we release on Thursday. Decision two: we freeze new features today. Action items: Maria fixes the tests, Tom updates the client, and I book the next meeting. Please reply to my email if anything is wrong.'
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Read out loud the notes of a short meeting: two decisions and three actions with names and dates. Ask people to correct any mistake.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - 'Decision one: ...'
+        - 'Action items: ...'
+        - by ...
+        - Please let me know if anything is wrong.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Quick correction to the notes I sent yesterday. I wrote that the release is on Wednesday, but it's actually on Thursday. I'm sorry for the confusion. The rest of the notes is correct. I've already updated the document, so please use the new version.
+        voice: en-GB-RyanNeural
+      question: What is the correction?
+      expected_ideas:
+        - the release is on Thursday, not Wednesday
+        - the notes have been updated
+        - apologizes for the confusion
+  - type: speak_prompt
+    payload:
+      prompt: You sent notes with a mistake and two people have already started working with the wrong information. Correct the information, apologize briefly and explain how you will avoid it next time.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Quick correction to ...
+        - I wrote ..., but it's actually ...
+        - Sorry for the confusion.
+        - From now on, I'll ...

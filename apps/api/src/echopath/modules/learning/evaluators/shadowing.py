@@ -14,8 +14,12 @@ class ShadowingEvaluator(Evaluator[ShadowingPayload, SpokenAnswer]):
     def evaluate(
         self, payload: ShadowingPayload, answer: SpokenAnswer, speaking_seconds: float
     ) -> Evaluation:
+        needed = self.required_speaking_seconds(payload)
+        return participation(answer, speaking_seconds, needed=needed)
+
+    def required_speaking_seconds(self, payload: ShadowingPayload) -> float:
         # Speaking along with the audio once is the minimum.
-        return participation(answer, speaking_seconds, needed=audio_seconds(payload.audio) * 0.8)
+        return audio_seconds(payload.audio) * 0.8
 
     def max_speaking_seconds(self, payload: ShadowingPayload) -> float:
         slowest = min(payload.speeds)

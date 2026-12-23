@@ -1,0 +1,77 @@
+id: s2-estimating-effort-when-the-estimate-was-wrong
+order: 5
+title: When the estimate was wrong
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I need to tell you that my estimate was wrong. I said three days, and I'm now on day six. The main reason is that the old data had many inconsistencies that I didn't know about. I should have checked it earlier. I'm sorry. I believe I can finish in two more days, and I'll update you every morning.
+        voice: en-US-BrianNeural
+      question: How will the speaker keep the team informed?
+      options:
+        - With a weekly report
+        - With a final email
+        - With an update every morning
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I need to tell you that my estimate was wrong.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I should have checked it earlier.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'll update you every morning.
+        voice: en-GB-RyanNeural
+      accept:
+        - I'll update you every morning.
+        - I will update you every morning.
+  - type: shadowing
+    payload:
+      audio:
+        text: I need to tell you that my estimate was wrong. I said three days, and I'm now on day six. The main reason is that the old data had many inconsistencies that I didn't know about. I should have checked it earlier. I'm sorry. I believe I can finish in two more days, and I'll update you every morning.
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Your task is taking twice as long as you said. Tell your manager what happened, take responsibility without drama, give a new estimate and explain how you will communicate.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I need to tell you that my estimate was wrong.
+        - The main reason is ...
+        - I should have ...
+        - I believe I can finish in ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Don't worry, these things happen. What matters is that you told us early. What can we do to help? If we move two of the small tasks to someone else, would that give you the time you need? Let's also write down what we learned for the next estimate.
+        voice: en-GB-RyanNeural
+      question: How does the speaker react?
+      expected_ideas:
+        - reassures the person
+        - offers to move two small tasks to someone else
+        - wants to write down what they learned
+  - type: speak_prompt
+    payload:
+      prompt: 'A colleague tells you their estimate was wrong. Respond as a good team lead: be understanding, offer concrete help and propose how the team can learn from it.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Don't worry, these things happen.
+        - What matters is that ...
+        - What can we do to help?
+        - Let's write down what we learned.

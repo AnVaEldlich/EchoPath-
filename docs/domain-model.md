@@ -4,7 +4,7 @@ Tablas en PostgreSQL. Claves primarias `uuid` (v7, ordenables por tiempo). Todas
 
 ## identity
 
-- **users** [identity]: `id`, `email` (único, minúsculas), `password_hash`, `display_name`, `timezone` (IANA, ej. `America/Bogota`), `pending_timezone` y `pending_timezone_from` (un cambio de zona espera al siguiente día local para no romper ni regalar el streak; antes de la ubicación aplica de inmediato), `explanation_language` (`en` | `es`), `status` (`active` | `pending_placement` | `not_admitted` | `deleted`), `last_seen_at`.
+- **users** [identity]: `id`, `email` (único, minúsculas), `password_hash`, `display_name`, `timezone` (IANA, ej. `America/Bogota`), `pending_timezone` y `pending_timezone_from` (un cambio de zona espera al siguiente día local para no romper ni regalar el streak; antes de la ubicación aplica de inmediato), `explanation_language` (`en` | `es`), `status` (`active` | `pending_placement` | `not_admitted` | `deleted`), `role` (`learner` | `admin`; solo lo asigna `echopath users set-role`, [ADR 0015](decisions/0015-rol-admin.md)), `last_seen_at`.
 - **refresh_tokens** [identity]: `id`, `user_id`, `token_hash`, `family_id`, `expires_at`, `revoked_at`.
 
 ## onboarding

@@ -1,0 +1,76 @@
+id: s2-postmortem-basics-walking-through-the-timeline
+order: 2
+title: Walking through the timeline
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let's go through the timeline. At ten fifteen, a new configuration was deployed. At ten twenty, the first alert fired, but it was marked as low priority. At ten forty, a customer reported the problem on social media. Only then did we start the incident. We lost twenty-five minutes between the alert and our reaction.
+        voice: en-GB-RyanNeural
+      question: How much time was lost before the team reacted?
+      options:
+        - Twenty-five minutes
+        - Five minutes
+        - Two hours
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Let's go through the timeline.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The first alert fired, but it was low priority.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: We lost twenty-five minutes.
+        voice: en-US-BrianNeural
+      accept:
+        - We lost twenty-five minutes.
+  - type: shadowing
+    payload:
+      audio:
+        text: Let's go through the timeline. At ten fifteen, a new configuration was deployed. At ten twenty, the first alert fired, but it was marked as low priority. At ten forty, a customer reported the problem on social media. Only then did we start the incident. We lost twenty-five minutes between the alert and our reaction.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Walk through a timeline in a review: three or four events, what people knew at each time and where time was lost.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let's go through the timeline.
+        - At ..., ...
+        - Only then did we ...
+        - We lost ... minutes between ... and ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: At that moment, we didn't know that the problem was in the payment service. All we saw was a general slowdown. So it was reasonable to look at the database first. I think the decision was correct with the information we had, even if it turned out to be wrong.
+        voice: en-US-BrianNeural
+      question: How does the speaker judge the decision?
+      expected_ideas:
+        - reasonable with the information they had
+        - they saw a general slowdown
+        - it turned out to be wrong
+  - type: speak_prompt
+    payload:
+      prompt: 'Someone criticizes a decision made during an incident. Defend it fairly: explain what was known at that moment and what was not, and separate a good decision from a good result.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - At that moment, we didn't know ...
+        - It was reasonable to ...
+        - The decision was correct with the information we had.
+        - Even if it turned out ...

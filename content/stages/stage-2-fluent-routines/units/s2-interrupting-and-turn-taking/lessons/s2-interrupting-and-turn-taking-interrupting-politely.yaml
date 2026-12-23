@@ -1,0 +1,76 @@
+id: s2-interrupting-and-turn-taking-interrupting-politely
+order: 1
+title: Interrupting politely
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Sorry to interrupt, but can I just add something here? I think we're missing a security issue. If we store the tokens like that, anyone with access to the logs could read them. I know we're short on time, so I'll keep it brief. Thanks for letting me jump in.
+        voice: en-US-AndrewNeural
+      question: Why does the speaker interrupt?
+      options:
+        - To point out a security issue
+        - To ask for more time
+        - To change the topic
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Sorry to interrupt, but can I just add something here?
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I know we're short on time, so I'll keep it brief.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Thanks for letting me jump in.
+        voice: en-GB-SoniaNeural
+      accept:
+        - Thanks for letting me jump in.
+  - type: shadowing
+    payload:
+      audio:
+        text: Sorry to interrupt, but can I just add something here? I think we're missing a security issue. If we store the tokens like that, anyone with access to the logs could read them. I know we're short on time, so I'll keep it brief. Thanks for letting me jump in.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: A colleague is explaining a plan and you see a problem. Interrupt politely, say what the problem is in one or two sentences and thank them.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Sorry to interrupt, but ...
+        - Can I just add something?
+        - I'll keep it brief.
+        - Thanks for letting me jump in.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Hang on a second, can I stop you there? I think there's a mistake in the numbers. You said two hundred users, but the report I'm looking at says two thousand. We should check before we make a decision.
+        voice: en-GB-SoniaNeural
+      question: What does the speaker point out?
+      expected_ideas:
+        - the numbers do not match
+        - two hundred versus two thousand users
+        - they should check before deciding
+  - type: speak_prompt
+    payload:
+      prompt: Someone shares a number that you know is wrong. Stop them politely, explain the difference you see and suggest how to verify the information.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Can I stop you there?
+        - I think there might be a mistake.
+        - The report I'm looking at says ...
+        - We should check before ...

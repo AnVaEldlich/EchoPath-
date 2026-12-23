@@ -30,8 +30,8 @@ async def test_options_list_areas_and_time_estimates(registered: AsyncClient) ->
     assert "backend" in body["domains"][0]["subdomains"]
     assert body["target_levels"] == ["C1", "C2"]
     thirty = next(goal for goal in body["daily_goals"] if goal["minutes"] == 30)
-    # docs/sizing.md §1: 220 h -> ~15 months, 370 h -> ~24 months at 30 min/day.
-    assert (thirty["months_to_c1"], thirty["months_to_c2"]) == (14, 24)
+    # docs/sizing.md §1: 450 h -> ~30 months, 757 h -> ~50 months at 30 min/day.
+    assert (thirty["months_to_c1"], thirty["months_to_c2"]) == (30, 50)
 
 
 async def test_profile_is_missing_until_onboarding(registered: AsyncClient) -> None:
@@ -48,7 +48,7 @@ async def test_save_profile_returns_estimate(registered: AsyncClient) -> None:
     profile = response.json()
     assert profile["domain_title"] == "Information Technology"
     assert profile["goal"] == "Lead stand-ups in English"
-    assert profile["estimate"] == {"target_level": "C1", "hours": 220, "months": 14}
+    assert profile["estimate"] == {"target_level": "C1", "hours": 450, "months": 30}
     assert (await registered.get(PROFILE)).json() == profile
 
 
@@ -82,7 +82,7 @@ async def test_patch_changes_only_what_was_sent(registered: AsyncClient) -> None
     assert profile["target_level"] == "C2"
     assert profile["subdomain"] == "backend"
     assert profile["goal"] == "Lead stand-ups in English"
-    assert profile["estimate"] == {"target_level": "C2", "hours": 370, "months": 24}
+    assert profile["estimate"] == {"target_level": "C2", "hours": 757, "months": 50}
 
 
 async def test_patch_can_clear_the_goal(registered: AsyncClient) -> None:

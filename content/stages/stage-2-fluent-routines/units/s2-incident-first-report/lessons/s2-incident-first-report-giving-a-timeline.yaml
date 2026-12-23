@@ -1,0 +1,76 @@
+id: s2-incident-first-report-giving-a-timeline
+order: 3
+title: Giving a timeline
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Here's the timeline so far. At one fifty-five, we deployed version four point two. At two ten, the first alert came in. At two twenty, support reported that customers couldn't pay. At two thirty, we decided to roll back. At two forty, the rollback finished, and the error rate went back to normal. We are now checking the logs to understand why it happened.
+        voice: en-US-EmmaNeural
+      question: What did the team do at two thirty?
+      options:
+        - Deployed the new version
+        - Decided to roll back
+        - Closed the incident
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Here's the timeline so far.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: At two ten, the first alert came in.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: At two forty, the rollback finished.
+        voice: en-US-AvaNeural
+      accept:
+        - At two forty, the rollback finished.
+  - type: shadowing
+    payload:
+      audio:
+        text: Here's the timeline so far. At one fifty-five, we deployed version four point two. At two ten, the first alert came in. At two twenty, support reported that customers couldn't pay. At two thirty, we decided to roll back. At two forty, the rollback finished, and the error rate went back to normal. We are now checking the logs to understand why it happened.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Give a short timeline of an incident, real or imagined, with at least five events and times. Use clear time expressions and the past simple.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Here's the timeline so far.
+        - At ..., we ...
+        - A few minutes later, ...
+        - At ..., everything was back to normal.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Before the incident, we had no warning. The system looked healthy, and all tests were green. That's what worries me. It means our monitoring is missing something. After we fix the problem, we should add an alert for this kind of failure, so we can see it earlier.
+        voice: en-US-AvaNeural
+      question: What worries the speaker?
+      expected_ideas:
+        - there was no warning before the incident
+        - the monitoring is missing something
+        - should add an alert afterwards
+  - type: speak_prompt
+    payload:
+      prompt: An incident happened with no early warning. Explain what the team saw before it, what the team did not see and which new alert you propose.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - We had no warning.
+        - The system looked healthy, and ...
+        - That's what worries me.
+        - We should add an alert for ...

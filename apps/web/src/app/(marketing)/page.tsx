@@ -4,10 +4,11 @@ import Link from "next/link";
 import { ActionButton } from "@/components/shared/action-button";
 import { Logo } from "@/components/shared/logo";
 
+// Only what the beta does today (pendientes F2): free talks, transcripts and the tutor come later.
 const FEATURES = [
-  { icon: Mic, title: "Speak every day", text: "Shadowing, role-plays and 15–30 minute free talks." },
-  { icon: Headphones, title: "Train your ear", text: "Real conversations from your own field, at native speed." },
-  { icon: Sparkles, title: "Instant feedback", text: "Transcripts, corrections and a tutor one tap away." },
+  { icon: Mic, title: "Speak every day", text: "Short lessons where you answer out loud, repeat and shadow." },
+  { icon: Headphones, title: "Train your ear", text: "Clips from work in your field: stand-ups, tickets, reviews." },
+  { icon: Sparkles, title: "Keep the habit", text: "A daily goal, a streak and your recordings to hear your progress." },
 ];
 
 export default function HomePage() {
@@ -27,6 +28,9 @@ export default function HomePage() {
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             A daily speaking and listening routine built around your work, not around grammar drills.
+          </p>
+          <p className="mt-2 text-sm font-bold text-muted-foreground">
+            Early beta: spoken feedback and longer free talks are on the way.
           </p>
         </div>
         <div className="flex w-full max-w-xs flex-col gap-3">

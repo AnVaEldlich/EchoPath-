@@ -1,0 +1,77 @@
+id: s2-explaining-code-explaining-a-bug-and-its-fix
+order: 3
+title: Explaining a bug and its fix
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Here''s what happened. Users were seeing the wrong total in their cart. The cause was a rounding error: we were adding the prices as decimals, and the small differences were accumulating. The fix was to store the prices in cents, as whole numbers. I added tests with the exact cases that failed, so this can''t happen again.'
+        voice: en-US-EmmaNeural
+      question: What was the cause of the bug?
+      options:
+        - A rounding error with decimals
+        - A network problem
+        - A missing button
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Here's what happened.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The cause was a rounding error.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I added tests so this can't happen again.
+        voice: en-US-AvaNeural
+      accept:
+        - I added tests so this can't happen again.
+        - I added tests so this cannot happen again.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Here''s what happened. Users were seeing the wrong total in their cart. The cause was a rounding error: we were adding the prices as decimals, and the small differences were accumulating. The fix was to store the prices in cents, as whole numbers. I added tests with the exact cases that failed, so this can''t happen again.'
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Explain a bug you fixed or know: what users saw, what caused it, how it was fixed and how you prevent it in the future.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Here's what happened.
+        - The cause was ...
+        - The fix was to ...
+        - I added ... so this can't happen again.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: To find the problem, I started by reproducing it. Then I checked the logs, and I saw that the error always happened after midnight. That made me think of the time zone. I changed the code to use one standard time, and the problem disappeared. The key was to find a pattern.
+        voice: en-US-AvaNeural
+      question: What clue helped the speaker?
+      expected_ideas:
+        - the error always happened after midnight
+        - it made them think of the time zone
+        - finding a pattern
+  - type: speak_prompt
+    payload:
+      prompt: Tell the story of how you found a difficult bug. Describe the first symptoms, the steps in your investigation, the clue that changed everything and what you learned.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - To find the problem, I started by ...
+        - Then I checked ...
+        - That made me think of ...
+        - The key was to ...

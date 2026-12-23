@@ -19,5 +19,10 @@ export const LANGUAGE_TEXT = {
 } as const;
 
 export function monthsText(months: number): string {
+  if (months >= 24) {
+    // The long paths (450+ hours) read better in years: "about 2.5 years".
+    const years = Math.round((months / 12) * 2) / 2;
+    return `about ${years} years`;
+  }
   return months === 1 ? "about 1 month" : `about ${months} months`;
 }
