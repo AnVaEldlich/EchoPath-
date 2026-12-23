@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- El API sincroniza `content/` al arrancar, incluso en Render Free, antes de aceptar peticiones; ya no depende de Shell ni de `preDeployCommand` para cargar las áreas.
 - **Meta de horas: 450 h hasta C1 y 307 h de C1 a C2 ([ADR 0016](docs/decisions/0016-meta-de-horas-450-y-307.md)).** Se suben las metas de las 7 etapas (51/71/92/112/124 y 143/164 h), `planned_lessons` se recalcula (1,266 lecciones por área) y la web muestra los plazos largos en años.
 - **`pnpm content:difficulty`:** comprueba por etapa que la dificultad sube (shadowing, respuestas habladas, andamiaje y ejercicios) y sale con código 1 si hay avisos.
 - **Guía de progresión de dificultad ([docs/progresion-de-dificultad.md](docs/progresion-de-dificultad.md)):** siete palancas, tabla de objetivos por etapa (1–2 medidas, 3–7 de diseño), reglas de revisión y señales de la beta.

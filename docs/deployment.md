@@ -30,17 +30,14 @@ Arquitectura y motivos: [ADR 0011](decisions/0011-despliegue.md). Variables: `.e
    | `S3_ENDPOINT_URL` | el endpoint de R2 |
    | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | del token de R2 |
    | `SENTRY_DSN` | opcional (aún sin uso en el código) |
-3. **Apply.** El primer build tarda unos minutos. Antes de arrancar el API corre `alembic upgrade head`.
+3. **Apply.** El primer build tarda unos minutos. El API aplica las migraciones y sincroniza el currículo antes de aceptar peticiones.
 4. Verifica: `https://<api>.onrender.com/api/v1/health` debe responder `{"status":"ok",...}`.
-5. En el servicio `echopath-api` → **Shell**, carga el currículo:
-   ```bash
-   echopath content sync
-   ```
+5. Revisa los logs del API: deben mostrar la salida de `echopath content sync` con `domain_packs 1 in content`.
 6. Revisa los logs del worker: debe mostrar que `arq` arrancó y que las tareas `purge_recordings` están registradas.
 
 Notas:
 - `FORWARDED_ALLOW_IPS=*` ya está en el blueprint; sin ello el límite de login vería la IP del proxy.
-- Si cambias `content/`, repite `echopath content sync`.
+- Si cambias `content/`, despliega el API; el currículo se sincroniza en cada arranque.
 - `preDeployCommand` y los workers requieren plan de pago (Starter o superior).
 
 ## 3. Vercel (web)

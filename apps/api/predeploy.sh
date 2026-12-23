@@ -1,7 +1,8 @@
 #!/bin/sh
-# Antes de cada despliegue (preDeployCommand de Render): migraciones y currículo.
+# Antes de cada despliegue (preDeployCommand de Render): migraciones.
 # Pasa por docker-entrypoint.sh para convertir DATABASE_URL al driver asyncpg aunque la
 # plataforma no aplique el ENTRYPOINT de la imagen (si ya lo aplicó, la conversión no cambia nada).
-# Ambos pasos son idempotentes. Las migraciones deben ser compatibles con el código anterior.
+# La sincronización del currículo ocurre al arrancar el API, incluso en planes sin predeploy.
+# Las migraciones deben ser compatibles con el código anterior.
 set -e
-exec ./docker-entrypoint.sh sh -c "alembic upgrade head && echopath content sync"
+exec ./docker-entrypoint.sh alembic upgrade head

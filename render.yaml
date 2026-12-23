@@ -32,7 +32,7 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
-    preDeployCommand: ./predeploy.sh # migraciones + echopath content sync
+    preDeployCommand: ./predeploy.sh # migraciones; el currículo se sincroniza al arrancar
     autoDeploy: true
     envVars: &api-env
       - key: APP_ENV
