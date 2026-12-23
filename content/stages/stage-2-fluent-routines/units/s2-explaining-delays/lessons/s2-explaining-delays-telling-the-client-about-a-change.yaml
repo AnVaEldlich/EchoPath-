@@ -1,0 +1,77 @@
+id: s2-explaining-delays-telling-the-client-about-a-change
+order: 5
+title: Telling the client about a change
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thank you for your patience. I'm calling to tell you about a change in the plan. The data migration is taking longer than we expected, so the system will be unavailable for four hours on Saturday instead of two. We'll do it at night to reduce the impact, and we'll send you a message when it's finished.
+        voice: en-US-BrianNeural
+      question: When will the system be unavailable?
+      options:
+        - For two hours on Sunday
+        - For four hours on Saturday
+        - All week
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Thank you for your patience.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'm calling to tell you about a change in the plan.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: We'll send you a message when it's finished.
+        voice: en-GB-RyanNeural
+      accept:
+        - We'll send you a message when it's finished.
+        - We will send you a message when it is finished.
+  - type: shadowing
+    payload:
+      audio:
+        text: Thank you for your patience. I'm calling to tell you about a change in the plan. The data migration is taking longer than we expected, so the system will be unavailable for four hours on Saturday instead of two. We'll do it at night to reduce the impact, and we'll send you a message when it's finished.
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Call a client to tell them about planned downtime. Explain the change, the reason, how long it will last, how you reduce the impact and how you will communicate.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I'm calling to tell you about ...
+        - The reason is ...
+        - It will last ...
+        - We'll send you a message when ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Unfortunately, the downtime has to be longer than planned. I know this affects your customers, and I'm sorry. To help, we've prepared a message that you can send to them, and we can add a banner on the website to explain what is happening.
+        voice: en-GB-RyanNeural
+      question: How is the company helping the client?
+      expected_ideas:
+        - a message to send to customers
+        - a banner on the website
+        - the downtime is longer than planned
+  - type: speak_prompt
+    payload:
+      prompt: The downtime is longer than planned and the client is upset. Apologize sincerely, offer two practical ways to help and ask what else they need.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I know this affects your customers.
+        - I'm sorry about that.
+        - To help, we've ...
+        - Is there anything else you need?

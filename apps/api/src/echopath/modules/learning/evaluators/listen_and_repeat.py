@@ -14,7 +14,11 @@ class ListenAndRepeatEvaluator(Evaluator[ListenAndRepeatPayload, SpokenAnswer]):
     def evaluate(
         self, payload: ListenAndRepeatPayload, answer: SpokenAnswer, speaking_seconds: float
     ) -> Evaluation:
-        return participation(answer, speaking_seconds, needed=audio_seconds(payload.audio) * 0.6)
+        needed = self.required_speaking_seconds(payload)
+        return participation(answer, speaking_seconds, needed=needed)
+
+    def required_speaking_seconds(self, payload: ListenAndRepeatPayload) -> float:
+        return audio_seconds(payload.audio) * 0.6
 
     def max_speaking_seconds(self, payload: ListenAndRepeatPayload) -> float:
         return max(10.0, audio_seconds(payload.audio) * 4)

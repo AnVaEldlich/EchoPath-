@@ -1,0 +1,76 @@
+id: s2-sprint-planning-closing-sprint-planning
+order: 5
+title: Closing sprint planning
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let's recap what we decided. We're committing to twelve tasks. The main goal is the new onboarding flow, and the stretch goal is the welcome email. Dev will start with the backend today, and Sara will be available on Thursday for reviews. The demo is on the last Friday. Is everyone comfortable with this commitment?
+        voice: en-US-BrianNeural
+      question: What is the stretch goal?
+      options:
+        - The tutorial
+        - The welcome email
+        - The backend
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Let's recap what we decided.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We're committing to twelve tasks.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Is everyone comfortable with this commitment?
+        voice: en-GB-RyanNeural
+      accept:
+        - Is everyone comfortable with this commitment?
+  - type: shadowing
+    payload:
+      audio:
+        text: Let's recap what we decided. We're committing to twelve tasks. The main goal is the new onboarding flow, and the stretch goal is the welcome email. Dev will start with the backend today, and Sara will be available on Thursday for reviews. The demo is on the last Friday. Is everyone comfortable with this commitment?
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Close the sprint planning meeting. Recap the commitment, the main goal, a stretch goal, who starts what and when the demo is.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let's recap what we decided.
+        - We're committing to ...
+        - The stretch goal is ...
+        - Is everyone comfortable with this?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: One last thing before we finish. If something urgent comes in during the sprint, we'll need to decide what to remove. I don't want us to add work without taking something out. Otherwise, we won't finish the sprint goal, and we'll be stressed.
+        voice: en-GB-RyanNeural
+      question: What rule does the speaker propose?
+      expected_ideas:
+        - if something urgent comes, remove something else
+        - do not add work without removing work
+        - protect the sprint goal
+  - type: speak_prompt
+    payload:
+      prompt: Your team often receives urgent requests in the middle of the sprint. Explain the problem and propose a simple rule for how the team will handle them.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - 'One last thing: ...'
+        - If something urgent comes in, ...
+        - I don't want us to ...
+        - Otherwise, we won't ...

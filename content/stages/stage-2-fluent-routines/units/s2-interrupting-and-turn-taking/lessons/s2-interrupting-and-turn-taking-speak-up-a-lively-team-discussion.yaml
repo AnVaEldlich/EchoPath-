@@ -1,0 +1,53 @@
+id: s2-interrupting-and-turn-taking-speak-up-a-lively-team-discussion
+order: 6
+title: 'Speak up: a lively team discussion'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Okay, we have two ideas on the table. Sam thinks we should rewrite the service, and Dana prefers to fix the old one. Sam, I''m conscious of the time, so could you give us the short version? Thanks. Dana, can I stop you there? I''d like to hear from Lee first, because he''s been quiet. Lee, what''s your view? I see. So we agree that the old service is risky, but we disagree on how much time we have. Maybe we can find a middle ground: fix the worst problems now, and plan the rewrite for next quarter. Does anyone object? Great, let''s go with that.'
+        voice: en-US-AvaNeural
+      question: What solution does the speaker propose at the end?
+      expected_ideas:
+        - fix the worst problems now
+        - plan the rewrite for next quarter
+        - a middle ground between the two ideas
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Okay, we have two ideas on the table. Sam thinks we should rewrite the service, and Dana prefers to fix the old one. Sam, I''m conscious of the time, so could you give us the short version? Thanks. Dana, can I stop you there? I''d like to hear from Lee first, because he''s been quiet. Lee, what''s your view? I see. So we agree that the old service is risky, but we disagree on how much time we have. Maybe we can find a middle ground: fix the worst problems now, and plan the rewrite for next quarter. Does anyone object? Great, let''s go with that.'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Maybe we can find a middle ground.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Lead a discussion where two colleagues disagree about a technical decision. Ask for short versions, invite a quiet person to speak, interrupt politely once and propose a compromise. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - I'm conscious of the time.
+        - Can I stop you there?
+        - I'd like to hear from ...
+        - Maybe we can find a middle ground.
+  - type: speak_prompt
+    payload:
+      prompt: 'Now you are a participant, not the leader. Join the same discussion: interrupt politely, give your opinion with one example from your experience and react to a comment you disagree with.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Sorry to interrupt, but ...
+        - In my experience, ...
+        - I see it differently because ...
+        - That said, ...

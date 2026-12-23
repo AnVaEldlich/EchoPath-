@@ -1,5 +1,8 @@
 from urllib.parse import parse_qs, urlparse
 
+import pytest
+from botocore.stub import Stubber
+
 from echopath.integrations.storage.s3 import S3Storage
 
 
@@ -41,3 +44,55 @@ def test_download_url_can_force_a_download_with_a_safe_filename() -> None:
     assert query["response-content-disposition"] == [
         "attachment; filename*=UTF-8''echopath-2026-12-14-%C3%B1and%C3%BA.webm"
     ]
+
+
+async def test_deleting_a_folder_lists_every_page_then_deletes() -> None:
+    storage = _storage()
+    client = storage._client
+    bucket = "echopath-audio"
+    with Stubber(client) as stub:
+        stub.add_response(
+            "list_objects_v2",
+            {
+                "Contents": [{"Key": "users/u1/a"}],
+                "IsTruncated": True,
+                "NextContinuationToken": "t",
+            },
+            {"Bucket": bucket, "Prefix": "users/u1/"},
+        )
+        stub.add_response(
+            "list_objects_v2",
+            {"Contents": [{"Key": "users/u1/b"}], "IsTruncated": False},
+            {"Bucket": bucket, "Prefix": "users/u1/", "ContinuationToken": "t"},
+        )
+        stub.add_response(
+            "delete_objects",
+            {},
+            {
+                "Bucket": bucket,
+                "Delete": {
+                    "Objects": [{"Key": "users/u1/a"}, {"Key": "users/u1/b"}],
+                    "Quiet": True,
+                },
+            },
+        )
+
+        assert await storage.delete_prefix("users/u1/") == 2
+        stub.assert_no_pending_responses()
+
+
+async def test_a_folder_prefix_must_end_with_a_slash() -> None:
+    with pytest.raises(ValueError):
+        await _storage().delete_prefix("users/u1")
+
+
+async def test_folders_are_the_names_under_the_prefix() -> None:
+    storage = _storage()
+    with Stubber(storage._client) as stub:
+        stub.add_response(
+            "list_objects_v2",
+            {"CommonPrefixes": [{"Prefix": "users/u1/"}, {"Prefix": "users/u2/"}]},
+            {"Bucket": "echopath-audio", "Prefix": "users/", "Delimiter": "/"},
+        )
+
+        assert await storage.list_folders("users/") == ["u1", "u2"]

@@ -7,10 +7,14 @@ import { ProgressOverview } from "@/features/gamification/components/progress-ov
 import { AccountSettingsForm } from "@/features/identity/components/account-settings-form";
 import { AvatarEditor } from "@/features/identity/components/avatar-editor";
 import { ChangePasswordForm } from "@/features/identity/components/change-password-form";
+import { DeleteAccountForm } from "@/features/identity/components/delete-account-form";
 import { CurrentStage } from "@/features/learning/components/current-stage";
+import { ResetStage } from "@/features/learning/components/reset-stage";
 import { useOnboardingOptions } from "@/features/onboarding/api/use-onboarding";
 import { subdomainLabel } from "@/features/onboarding/components/labels";
 import { LearningSettingsForm } from "@/features/onboarding/components/learning-settings-form";
+import { PlacementCard } from "@/features/onboarding/components/placement-card";
+import { ExportDataButton } from "@/features/privacy/components/export-data-button";
 import { RecordingsSection } from "@/features/speech/components/recordings-section";
 
 /** Progress (read only), then account, learning plan and password, each saved on its own. */
@@ -35,6 +39,7 @@ export default function ProfilePage() {
             <div className="grid gap-4">
               <CurrentStage />
               <ProgressOverview />
+              <ResetStage />
             </div>
           </SettingsSection>
 
@@ -51,11 +56,14 @@ export default function ProfilePage() {
             title="Learning plan"
             description="Your field, your target level and how much you practise each day."
           >
-            {options.data ? (
-              <LearningSettingsForm profile={profile} options={options.data} />
-            ) : (
-              <LoadingScreen />
-            )}
+            <div className="grid gap-6">
+              <PlacementCard />
+              {options.data ? (
+                <LearningSettingsForm profile={profile} options={options.data} />
+              ) : (
+                <LoadingScreen />
+              )}
+            </div>
           </SettingsSection>
 
           <SettingsSection id="account-title" title="Account" description="Your name, time zone and language.">
@@ -68,6 +76,17 @@ export default function ProfilePage() {
             description="Changing it signs you out on every other device."
           >
             <ChangePasswordForm />
+          </SettingsSection>
+
+          <SettingsSection
+            id="data-title"
+            title="Your data"
+            description="Take a copy of everything we keep about you, or delete your account."
+          >
+            <div className="grid gap-6">
+              <ExportDataButton />
+              <DeleteAccountForm />
+            </div>
           </SettingsSection>
         </div>
       )}

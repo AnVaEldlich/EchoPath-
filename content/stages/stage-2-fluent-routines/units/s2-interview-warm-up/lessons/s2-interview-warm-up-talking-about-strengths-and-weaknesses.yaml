@@ -1,0 +1,77 @@
+id: s2-interview-warm-up-talking-about-strengths-and-weaknesses
+order: 2
+title: Talking about strengths and weaknesses
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: My main strength is that I like to simplify things. When I get a complex problem, I try to break it into small parts and explain it clearly. My weakness is that I sometimes take too much time to decide, because I want to consider every option. I'm working on that by setting a time limit for decisions.
+        voice: en-GB-RyanNeural
+      question: How is the speaker working on the weakness?
+      options:
+        - By ignoring the options
+        - By setting a time limit for decisions
+        - By asking others to decide
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: My main strength is that I like to simplify things.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: My weakness is that I sometimes take too much time to decide.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'm working on that by setting a time limit.
+        voice: en-US-BrianNeural
+      accept:
+        - I'm working on that by setting a time limit.
+        - I am working on that by setting a time limit.
+  - type: shadowing
+    payload:
+      audio:
+        text: My main strength is that I like to simplify things. When I get a complex problem, I try to break it into small parts and explain it clearly. My weakness is that I sometimes take too much time to decide, because I want to consider every option. I'm working on that by setting a time limit for decisions.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Answer the interview question about your strength and your weakness. Give a real example for the strength and an honest weakness with the steps you take to improve.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - My main strength is ...
+        - For example, ...
+        - My weakness is that I sometimes ...
+        - I'm working on that by ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm not a natural speaker, so presentations used to make me nervous. A year ago, I decided to practice in front of my team every month. At the beginning, it was uncomfortable, but now I feel much more confident. I think this shows that I can improve when I commit to something.
+        voice: en-US-BrianNeural
+      question: What does the speaker's story show?
+      expected_ideas:
+        - they can improve when committed
+        - practicing monthly helped
+        - presentations used to make them nervous
+  - type: speak_prompt
+    payload:
+      prompt: Tell a short improvement story that answers "How do you handle your weaknesses?". Include the starting point, the action, the result and what it says about you.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'm not a natural ... , so ... used to ...
+        - A year ago, I decided to ...
+        - Now I feel ...
+        - I think this shows that ...

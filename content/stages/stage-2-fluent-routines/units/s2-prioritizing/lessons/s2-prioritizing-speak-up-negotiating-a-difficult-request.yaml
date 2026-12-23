@@ -1,0 +1,53 @@
+id: s2-prioritizing-speak-up-negotiating-a-difficult-request
+order: 6
+title: 'Speak up: negotiating a difficult request'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Thanks for explaining what you need. I understand why this is important to you, but I''m afraid we can''t build the full feature in two weeks. Let me show the trade-offs. If we choose speed, we deliver a first version with three key functions. If we choose quality, we need six weeks. I recommend the first option, because you''d get something useful on time. We can say yes, but only if a few conditions are true: we need the final design by Monday, nobody changes the requirements, and we can test with real data. I''ll send an email with the conditions so we have them in writing. Does that work for you?'
+        voice: en-US-AvaNeural
+      question: What conditions does the speaker mention?
+      expected_ideas:
+        - final design by Monday
+        - nobody changes the requirements
+        - testing with real data
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Thanks for explaining what you need. I understand why this is important to you, but I''m afraid we can''t build the full feature in two weeks. Let me show the trade-offs. If we choose speed, we deliver a first version with three key functions. If we choose quality, we need six weeks. I recommend the first option, because you''d get something useful on time. We can say yes, but only if a few conditions are true: we need the final design by Monday, nobody changes the requirements, and we can test with real data. I''ll send an email with the conditions so we have them in writing. Does that work for you?'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We can say yes, but only if a few conditions are true.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: 'A client wants a big feature in too little time. Handle the full negotiation: show understanding, push back, present the options with their cost, recommend one and finish with conditions and a plan to confirm in writing. Speak for at least two minutes.'
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - I understand why this is important.
+        - I'm afraid we can't ...
+        - Let me show the trade-offs.
+        - We can say yes, but only if ...
+  - type: speak_prompt
+    payload:
+      prompt: 'Now the client accepts but asks for one more thing for free. Respond firmly and politely: acknowledge the request, explain why you cannot include it and offer a fair way to add it later.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I appreciate you asking.
+        - Unfortunately, that's outside ...
+        - What we could do is ...
+        - Shall we plan it for ...?

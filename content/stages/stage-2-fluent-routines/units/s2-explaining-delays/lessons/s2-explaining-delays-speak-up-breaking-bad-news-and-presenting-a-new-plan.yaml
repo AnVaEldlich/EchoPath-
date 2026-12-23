@@ -1,0 +1,53 @@
+id: s2-explaining-delays-speak-up-breaking-bad-news-and-presenting-a-new-plan
+order: 6
+title: 'Speak up: breaking bad news and presenting a new plan'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thank you for joining on short notice. I wanted to let you know as soon as possible that the release is going to be delayed by about a week. We found a performance problem in the final tests, and it would not be safe to release with it. I take responsibility for not catching it earlier. I know this is disappointing. Here's the new plan. This week we release the features that are ready, about seventy percent. The rest comes in two weeks, after we fix the problem. I'd rather give you a realistic range than a perfect date, and I'll update you every Friday. What concerns do you have?
+        voice: en-US-AvaNeural
+      question: When will the speaker give updates?
+      expected_ideas:
+        - every Friday
+        - a realistic range instead of a perfect date
+        - the rest of the work comes in two weeks
+  - type: shadowing
+    payload:
+      audio:
+        text: Thank you for joining on short notice. I wanted to let you know as soon as possible that the release is going to be delayed by about a week. We found a performance problem in the final tests, and it would not be safe to release with it. I take responsibility for not catching it earlier. I know this is disappointing. Here's the new plan. This week we release the features that are ready, about seventy percent. The rest comes in two weeks, after we fix the problem. I'd rather give you a realistic range than a perfect date, and I'll update you every Friday. What concerns do you have?
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'd rather give you a realistic range than a perfect date.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Tell a stakeholder about a significant delay. Say the news first, explain the cause, take responsibility, present a two-phase plan, give a realistic range and invite their concerns. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - I wanted to let you know that ...
+        - I take responsibility for ...
+        - Here's the new plan.
+        - What concerns do you have?
+  - type: speak_prompt
+    payload:
+      prompt: 'The stakeholder is angry and says the team is not professional. Stay calm: acknowledge the frustration, do not become defensive, correct one thing with facts and propose a next step.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I understand your frustration.
+        - You're right that ...
+        - What I'd like to clarify is ...
+        - The next step is ...

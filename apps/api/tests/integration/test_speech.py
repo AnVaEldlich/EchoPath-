@@ -270,19 +270,22 @@ async def test_the_purge_removes_expired_and_abandoned_recordings(
     assert len(storage.objects) == 1
 
 
-async def test_deleting_an_account_data_removes_every_recording(
-    registered: AsyncClient, storage: FakeStorage
+async def test_the_purge_works_in_batches(
+    registered: AsyncClient, storage: FakeStorage, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    await _save(registered, storage)
-    await _save(registered, storage)
-    user_id = (await registered.get("/api/v1/me")).json()["id"]
+    monkeypatch.setattr("echopath.modules.speech.service._PURGE_BATCH", 2)
+    for _ in range(5):
+        await _save(registered, storage)
+    async with SessionFactory() as session:
+        await session.execute(
+            update(Recording).values(retain_until=datetime.now(UTC) - timedelta(minutes=1))
+        )
+        await session.commit()
 
     async with SessionFactory() as session:
-        from uuid import UUID
-
         removed = await SpeechService(
             session, storage, CurriculumService(session), lambda: datetime.now(UTC)
-        ).delete_all_for_user(UUID(user_id))
+        ).purge_expired()
 
-    assert removed == 2
+    assert removed == 5
     assert storage.objects == {}

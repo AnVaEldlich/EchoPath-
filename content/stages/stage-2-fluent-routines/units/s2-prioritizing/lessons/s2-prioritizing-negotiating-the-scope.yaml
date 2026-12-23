@@ -1,0 +1,77 @@
+id: s2-prioritizing-negotiating-the-scope
+order: 3
+title: Negotiating the scope
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let's find a middle ground. We can't build the full dashboard in two weeks, but we can deliver a first version with the three most important charts. You'd get something useful on time, and we would add the rest in the following sprint. Would that work for you? I think it's a good compromise.
+        voice: en-US-EmmaNeural
+      question: What can be delivered in two weeks?
+      options:
+        - The full dashboard
+        - A first version with three charts
+        - Nothing
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Let's find a middle ground.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We can deliver a first version with the three most important charts.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I think it's a good compromise.
+        voice: en-US-AvaNeural
+      accept:
+        - I think it's a good compromise.
+        - I think it is a good compromise.
+  - type: shadowing
+    payload:
+      audio:
+        text: Let's find a middle ground. We can't build the full dashboard in two weeks, but we can deliver a first version with the three most important charts. You'd get something useful on time, and we would add the rest in the following sprint. Would that work for you? I think it's a good compromise.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'A client wants a large project in half the time. Negotiate: say what is not possible, offer a smaller first version and explain what comes later.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let's find a middle ground.
+        - We can't ..., but we can ...
+        - You'd get ... on time.
+        - Would that work for you?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm willing to be flexible on the design, but not on security. If we skip the security review, we put the customers' data at risk, and that's a line I don't want to cross. Everything else, we can discuss. Which parts are the most important for you?
+        voice: en-US-AvaNeural
+      question: What will the speaker not compromise on?
+      expected_ideas:
+        - security
+        - customers' data
+        - is flexible about the design
+  - type: speak_prompt
+    payload:
+      prompt: You must negotiate with a manager who wants to cut some parts of a project. Say what you accept to cut, what you will not cut and ask them about their priorities.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'm willing to be flexible on ..., but not on ...
+        - If we skip ..., we put ... at risk.
+        - That's a line I don't want to cross.
+        - Which parts matter most to you?

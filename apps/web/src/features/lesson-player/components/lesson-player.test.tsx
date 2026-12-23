@@ -26,6 +26,8 @@ function lesson(overrides: Partial<Lesson> = {}): Lesson {
     stage_title: "Stage",
     status: "available",
     start_index: 0,
+    min_speaking_seconds: 20,
+    spoken_seconds: 0,
     exercises: [
       { id: "s1-demo--1", position: 1, type: "dictation", payload: { audio: AUDIO }, media: {} },
       {
@@ -143,6 +145,41 @@ describe("LessonPlayer", () => {
     expect(await screen.findByRole("heading", { name: "Lesson complete!" })).toBeInTheDocument();
     expect(screen.getByText("50%")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Next lesson" })).toHaveAttribute("href", "/lesson/s1-next");
+  });
+
+  it("asks for more speaking before finishing, then goes back to speak", async () => {
+    const user = userEvent.setup();
+    mockApi({
+      "/lessons/s1-demo": () => json(200, lesson({ start_index: 1, status: "in_progress" })),
+      "/attempts": () =>
+        json(200, {
+          exercise_id: "s1-demo--2",
+          score: 0,
+          correct: false,
+          feedback: { skipped: true },
+          speaking_seconds: 0,
+          listening_seconds: 0,
+        }),
+      "/lessons/s1-demo/complete": () =>
+        json(400, {
+          error: {
+            code: "not_enough_speaking",
+            message: "Speak a little more to finish this lesson.",
+            details: { required_seconds: 20, spoken_seconds: 0 },
+          },
+        }),
+    });
+    renderWithQuery(<LessonPlayer lessonId="s1-demo" />);
+
+    expect(await screen.findByText("Speak at least 20 s · 0 s so far")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Can't speak now" }));
+    await user.click(await screen.findByRole("button", { name: "Finish" }));
+
+    expect(await screen.findByText("Speak a little more to finish")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Speak again" }));
+
+    expect(await screen.findByText("Talk about your day")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Can't speak now" })).toBeEnabled();
   });
 
   it("explains when the lesson is locked", async () => {

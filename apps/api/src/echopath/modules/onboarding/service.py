@@ -1,12 +1,14 @@
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from echopath.core.errors import AppError
+from echopath.core.export import columns, rows_for_user
 from echopath.modules.curriculum.schemas import DomainOut, TargetLevel
 from echopath.modules.curriculum.service import CurriculumService
 from echopath.modules.onboarding import repository
-from echopath.modules.onboarding.models import LearnerProfile
+from echopath.modules.onboarding.models import LearnerProfile, PlacementTest
 from echopath.modules.onboarding.schemas import (
     DAILY_GOAL_OPTIONS,
     DailyGoalOption,
@@ -83,6 +85,17 @@ class OnboardingService:
             profile.goal = data.goal
         await self._session.commit()
         return await self._to_out(profile)
+
+    async def export_for_user(self, user_id: UUID) -> dict[str, Any]:
+        """The learner's profile and every placement test, for the personal data export."""
+        profile = await repository.get_profile(self._session, user_id)
+        tests = await rows_for_user(
+            self._session, PlacementTest, user_id, order_by=PlacementTest.started_at
+        )
+        return {
+            "profile": columns(profile) if profile else None,
+            "placement_tests": [columns(test) for test in tests],
+        }
 
     async def _require_domain(self, domain_id: str, subdomain: str) -> DomainOut:
         domain = await self._curriculum.get_domain(domain_id)

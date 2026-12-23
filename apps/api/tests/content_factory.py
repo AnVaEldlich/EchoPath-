@@ -12,7 +12,7 @@ DOMAIN: dict[str, Any] = {
 }
 
 
-def stage(order: int = 1, track: str = "c1", hours: int = 25) -> dict[str, Any]:
+def stage(order: int = 1, track: str = "c1", hours: int = 25, planned: int = 10) -> dict[str, Any]:
     return {
         "id": f"stage-{order}",
         "order": order,
@@ -21,7 +21,7 @@ def stage(order: int = 1, track: str = "c1", hours: int = 25) -> dict[str, Any]:
         "title": f"Stage {order}",
         "target_hours": hours,
         "checkpoint_min_score": 2.0,
-        "planned_lessons": 10,
+        "planned_lessons": planned,
     }
 
 
@@ -110,3 +110,13 @@ def write_content(
     if placement_test is not None:
         _dump(root / "placement" / f"{placement_test['domain']}.yaml", placement_test)
     return root
+
+
+def add_unit(
+    root: Path, stage_id: str, unit: dict[str, Any], lessons: list[dict[str, Any]]
+) -> None:
+    """Another unit, in any stage of a tree made by `write_content`."""
+    unit_dir = root / "stages" / stage_id / "units" / unit["id"]
+    _dump(unit_dir / "unit.yaml", unit)
+    for data in lessons:
+        _dump(unit_dir / "lessons" / f"{data['id']}.yaml", data)

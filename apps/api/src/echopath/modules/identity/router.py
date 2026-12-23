@@ -1,23 +1,27 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Request, Response, status
+from fastapi import APIRouter, Cookie, Depends, Request, Response, status
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from echopath.core.config import get_settings
 from echopath.core.errors import AppError, error_response
+from echopath.core.rate_limit import limit_per_ip, request_ip
 from echopath.modules.identity.dependencies import (
     ACCESS_COOKIE,
     REFRESH_COOKIE,
     SESSION_MARKER_COOKIE,
+    AccountServiceDep,
     AvatarServiceDep,
     CurrentUser,
     IdentityServiceDep,
+    limit_per_user,
 )
 from echopath.modules.identity.schemas import (
     AvatarConfirmIn,
     AvatarUploadIn,
     AvatarUploadOut,
     ChangePasswordIn,
+    DeleteAccountIn,
     LoginIn,
     RegisterIn,
     SessionOut,
@@ -75,6 +79,7 @@ def _end_session(response: Response) -> None:
     response_model=SessionOut,
     status_code=status.HTTP_201_CREATED,
     summary="Create an account and start a session",
+    dependencies=[Depends(limit_per_ip("register"))],
 )
 async def register(body: RegisterIn, response: Response, service: IdentityServiceDep) -> SessionOut:
     return _start_session(response, await service.register(body))
@@ -84,8 +89,7 @@ async def register(body: RegisterIn, response: Response, service: IdentityServic
 async def login(
     body: LoginIn, request: Request, response: Response, service: IdentityServiceDep
 ) -> SessionOut:
-    client_ip = request.client.host if request.client else "unknown"
-    return _start_session(response, await service.login(body, client_ip))
+    return _start_session(response, await service.login(body, request_ip(request)))
 
 
 @router.post("/auth/refresh", response_model=SessionOut, summary="Rotate the session tokens")
@@ -136,10 +140,23 @@ async def update_me(body: UserUpdateIn, user: CurrentUser, service: IdentityServ
     return UserOut.model_validate(await service.update_user(user.id, body))
 
 
+@router.delete(
+    "/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete your account, progress and recordings for good",
+)
+async def delete_me(
+    body: DeleteAccountIn, user: CurrentUser, response: Response, service: AccountServiceDep
+) -> None:
+    await service.delete(user.id, body.password)
+    _end_session(response)
+
+
 @router.post(
     "/me/avatar/uploads",
     response_model=AvatarUploadOut,
     summary="Get a short-lived URL to upload a new profile photo",
+    dependencies=[Depends(limit_per_user("avatar-uploads"))],
 )
 async def start_avatar_upload(
     body: AvatarUploadIn, user: CurrentUser, service: AvatarServiceDep
@@ -161,7 +178,7 @@ async def remove_avatar(user: CurrentUser, service: AvatarServiceDep) -> UserOut
 
 @router.get(
     "/me/avatar",
-    status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    status_code=status.HTTP_302_FOUND,
     response_class=RedirectResponse,
     responses={404: {"description": "No profile photo"}},
     summary="Redirect to your profile photo",

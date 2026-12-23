@@ -1,5 +1,5 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "./node_modules/turbo/schema.json",
   "tasks": {
     "dev": {
       "cache": false,
@@ -9,10 +9,10 @@
       "dependsOn": [
         "^build"
       ],
+      "env": ["API_URL", "STORAGE_ORIGIN"],
       "outputs": [
         ".next/**",
-        "!.next/cache/**",
-        "dist/**"
+        "!.next/cache/**"
       ]
     },
     "lint": {},
@@ -42,5 +42,6 @@
     "migrate": {
       "cache": false
     }
+    
   }
 }

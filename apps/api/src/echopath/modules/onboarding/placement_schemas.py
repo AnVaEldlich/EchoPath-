@@ -38,6 +38,12 @@ class PlacementOut(BaseModel):
         description="No listening item is left, or a level band was failed (the rest is skipped)"
     )
     result: PlacementResultOut | None
+    can_start_new: bool = Field(
+        description="A new test can start now: never placed, skipped, or the waiting time is over"
+    )
+    new_test_from: datetime | None = Field(
+        description="When a new test can start, if it has to wait"
+    )
 
 
 class PlacementAnswerIn(BaseModel):

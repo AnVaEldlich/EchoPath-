@@ -1,0 +1,76 @@
+id: s2-estimating-effort-comparing-options-and-effort
+order: 3
+title: Comparing options and effort
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'I see two options. Option one is a quick fix: it takes one day, but we will have the same problem in six months. Option two is to redesign the module, which takes two weeks, but solves the problem for good. If the deadline is critical, we should do option one now and plan option two for the next quarter.'
+        voice: en-US-EmmaNeural
+      question: What does the speaker recommend if the deadline is critical?
+      options:
+        - Do the quick fix now and redesign later
+        - Redesign immediately
+        - Do nothing
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I see two options.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The quick fix takes one day, but the problem will come back.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Option two solves the problem for good.
+        voice: en-US-AvaNeural
+      accept:
+        - Option two solves the problem for good.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'I see two options. Option one is a quick fix: it takes one day, but we will have the same problem in six months. Option two is to redesign the module, which takes two weeks, but solves the problem for good. If the deadline is critical, we should do option one now and plan option two for the next quarter.'
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Compare two ways to solve a problem at work: one fast and temporary and one slow and permanent. Explain the cost, the time and the risk of each, and make a recommendation.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I see two options.
+        - Option one takes ..., but ...
+        - Option two ..., which means ...
+        - My recommendation is ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'There''s a third option we haven''t considered: use a library that already does most of the work. We would save two weeks, and it''s well maintained. The disadvantage is that we depend on someone else''s code. Still, I think it''s worth looking into.'
+        voice: en-US-AvaNeural
+      question: What is the third option?
+      expected_ideas:
+        - use an existing library
+        - saves two weeks
+        - the disadvantage is depending on someone else's code
+  - type: speak_prompt
+    payload:
+      prompt: Your team is discussing building a feature from zero. Suggest buying or reusing an existing tool, give two advantages and one disadvantage, and ask what the others think.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - 'There''s another option: ...'
+        - The advantage is that ...
+        - The disadvantage is that ...
+        - Still, I think it's worth ...

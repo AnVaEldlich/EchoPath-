@@ -1,0 +1,76 @@
+id: s2-sprint-planning-discussing-what-fits-in-the-sprint
+order: 2
+title: Discussing what fits in the sprint
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Looking at the backlog, I think we can fit the login redesign and the email templates. The search improvements are a bigger piece of work, so I'm not sure they fit. Maybe we can start them this sprint and finish them in the next one. What do you think? Does anyone see a problem with that?
+        voice: en-GB-RyanNeural
+      question: What is the speaker not sure about?
+      options:
+        - Whether the login redesign is needed
+        - Whether the search improvements fit
+        - Whether the email templates are ready
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Looking at the backlog, I think we can fit the login redesign.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'm not sure the search improvements fit.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Maybe we can start them this sprint and finish them in the next one.
+        voice: en-US-BrianNeural
+      accept:
+        - Maybe we can start them this sprint and finish them in the next one.
+  - type: shadowing
+    payload:
+      audio:
+        text: Looking at the backlog, I think we can fit the login redesign and the email templates. The search improvements are a bigger piece of work, so I'm not sure they fit. Maybe we can start them this sprint and finish them in the next one. What do you think? Does anyone see a problem with that?
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Look at an imaginary backlog with four items. Say which two fit in the sprint, which one is too big and what you propose to do with it.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Looking at the backlog, I think we can fit ...
+        - '... is a bigger piece of work.'
+        - Maybe we can ...
+        - What do you think?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I think we're taking too much. Last sprint we planned twenty tasks and finished fourteen. If we do the same again, we'll have the same problem. I'd prefer to choose fewer tasks, finish them well, and have some time for unexpected problems.
+        voice: en-US-BrianNeural
+      question: What does the speaker prefer?
+      expected_ideas:
+        - choose fewer tasks
+        - finish them well
+        - leave time for unexpected problems
+  - type: speak_prompt
+    payload:
+      prompt: You think the team is too optimistic again. Use data from the last sprint to explain your concern, propose a smaller plan and answer an objection from someone who wants more.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I think we're taking too much.
+        - Last sprint we planned ... and finished ...
+        - I'd prefer to ...
+        - I understand you want ..., but ...

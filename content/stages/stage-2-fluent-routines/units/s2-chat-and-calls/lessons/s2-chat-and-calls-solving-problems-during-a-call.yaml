@@ -1,0 +1,77 @@
+id: s2-chat-and-calls-solving-problems-during-a-call
+order: 5
+title: Solving problems during a call
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: It looks like the call is dropping, so let me try something. I'll leave the meeting and join again. If that doesn't work, I'll use my phone. In the meantime, Ben, could you please continue with the presentation? I'll keep the notes. Sorry about this, I'll be back in two minutes.
+        voice: en-US-BrianNeural
+      question: What will Ben do while the speaker rejoins?
+      options:
+        - Leave the call
+        - Continue with the presentation
+        - Take the notes
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: It looks like the call is dropping, so let me try something.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'll leave the meeting and join again.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Sorry about this, I'll be back in two minutes.
+        voice: en-GB-RyanNeural
+      accept:
+        - Sorry about this, I'll be back in two minutes.
+        - Sorry about this, I will be back in two minutes.
+  - type: shadowing
+    payload:
+      audio:
+        text: It looks like the call is dropping, so let me try something. I'll leave the meeting and join again. If that doesn't work, I'll use my phone. In the meantime, Ben, could you please continue with the presentation? I'll keep the notes. Sorry about this, I'll be back in two minutes.
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: During an important call, your microphone stops working. Explain the problem, tell the team what you will try and ask someone to continue.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - It looks like my microphone isn't working.
+        - Let me try ...
+        - Could you please continue with ...?
+        - I'll be back in ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm sorry, I keep getting an echo on my end. I think someone isn't on mute. Could everyone who is not speaking please mute their microphone? Thanks, that's much better. I think it was coming from the meeting room.
+        voice: en-GB-RyanNeural
+      question: What solved the echo problem?
+      expected_ideas:
+        - people muted their microphones
+        - it was coming from the meeting room
+        - the speaker asked everyone to mute
+  - type: speak_prompt
+    payload:
+      prompt: You run a call where several people talk at the same time and the sound is bad. Fix the situation politely, create a simple rule for the rest of the call and keep a positive tone.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I keep getting an echo.
+        - Could everyone not speaking please mute?
+        - Let's raise our hand before we speak.
+        - Thanks, that's much better.

@@ -2,6 +2,45 @@
 
 ## Unreleased
 
+- **Meta de horas: 450 h hasta C1 y 307 h de C1 a C2 ([ADR 0016](docs/decisions/0016-meta-de-horas-450-y-307.md)).** Se suben las metas de las 7 etapas (51/71/92/112/124 y 143/164 h), `planned_lessons` se recalcula (1,266 lecciones por área) y la web muestra los plazos largos en años.
+- **`pnpm content:difficulty`:** comprueba por etapa que la dificultad sube (shadowing, respuestas habladas, andamiaje y ejercicios) y sale con código 1 si hay avisos.
+- **Guía de progresión de dificultad ([docs/progresion-de-dificultad.md](docs/progresion-de-dificultad.md)):** siete palancas, tabla de objetivos por etapa (1–2 medidas, 3–7 de diseño), reglas de revisión y señales de la beta.
+- **Etapa 2 «Fluent Routines» para IT completa:** 24 unidades y 144 lecciones (B1+), con 15 escenarios y ~90 términos nuevos en el pack de IT. Especificación, plantilla de lección, temas de Free Talk y checkpoint en [docs/etapa-2-fluent-routines.md](docs/etapa-2-fluent-routines.md).
+- **Horas y habla obligatorias ([ADR 0013](docs/decisions/0013-horas-y-habla-obligatorias.md)).**
+- Una etapa se abre solo cuando la anterior tiene sus horas de práctica; cuenta como terminada con todas sus lecciones y sus horas. Si faltan horas y no quedan lecciones nuevas, el camino propone repetir una ("Practise again") y la etapa bloqueada dice "Opens after the hours of Stage N".
+- Cada lección pide un mínimo de habla por pasada (la suma de los mínimos de sus ejercicios hablados). Si falta, completar responde 400 `not_enough_speaking` y el reproductor ofrece volver a hablar. Un contador en la lección muestra lo hablado.
+- `echopath content validate` exige al menos un ejercicio hablado por lección.
+- **Horas alcanzables sin bajar la meta ([ADR 0014](docs/decisions/0014-horas-segun-contenido.md)).** Para abrir la siguiente etapa se exige la parte de la meta que el contenido publicado puede dar (hoy 1.2 h en la Etapa 1). La meta investigada (220 h de B1 a C1, 370 h hasta C2) se muestra como "Your goal" en el camino y el perfil. Las 6 lecciones de la Etapa 1 suman un shadowing largo y una respuesta libre, y el *Speak up* pide 2 minutos.
+- **Cuenta de administrador ([ADR 0015](docs/decisions/0015-rol-admin.md)).** `uv run echopath users set-role <email> admin` abre todas las etapas y lecciones para esa cuenta, incluidas las del tramo C2, sin bloqueo por horas. El camino lo avisa con "Admin view". Ningún endpoint puede asignar el rol.
+- **Reiniciar la etapa.** En el perfil, bajo "More options" en "Your progress", se puede empezar de nuevo la etapa actual tras una advertencia que hay que confirmar. Borra las lecciones, respuestas y horas de esa etapa; XP, racha, grabaciones y las demás etapas se quedan.
+- Las tarjetas de la etapa dicen "3 min practised · Stage 1 goal: 25 h", para no confundir la meta con el tiempo practicado.
+
+- **Cuenta y robustez (Ola 1, rama `feature/ola-1-cuenta`).**
+- Borrar la cuenta: `DELETE /me` con la contraseña borra las grabaciones, la foto (también las subidas sin confirmar) y todas las filas del usuario, y cierra la sesión. En `/profile`, sección "Your data" con confirmación en dos pasos.
+- Exportar los datos: `GET /me/export` (nuevo módulo `privacy`) devuelve en JSON el perfil, las pruebas de ubicación, el progreso, cada respuesta, el streak, el XP y las grabaciones con enlaces de descarga. Botón "Download my data" en el perfil.
+- La prueba de ubicación se puede hacer después de saltarla, y repetir 30 días después de un resultado (ADR 0009). Repetirla nunca baja la etapa de inicio ni cambia el estado de la cuenta. El perfil muestra de dónde salió el punto de inicio y el botón para hacer la prueba.
+- Varias pestañas abiertas ya no cierran la sesión al renovarla a la vez: el cliente toma un Web Lock compartido antes de renovar.
+- Límites por hora en registrarse (por IP), intentos, finalizar lecciones, subidas de audio y de foto, prueba de ubicación y exportación: 429 `rate_limited` con `retry_after_seconds`.
+- Worker: borra a diario las sesiones vencidas y los archivos de cuentas que ya no existen (por ejemplo, una subida que llegó después del borrado). La purga de grabaciones va por lotes de 500.
+- Puerto de almacenamiento: `list_folders` y `delete_prefix`. Se quita `SpeechService.delete_all_for_user`, reemplazado por el borrado de la carpeta del usuario.
+- Web: páginas propias de error, de error global y 404. La landing describe solo lo que la beta ya hace.
+
+- **Estabilización (Ola 0 de [pendientes-y-plan.md](docs/pendientes-y-plan.md)).**
+- Corregido: el resumen de una lección repetida sumaba el tiempo de todas las pasadas; ahora muestra solo el de la pasada que se termina.
+- Corregido: repetir un ejercicio dentro de la misma pasada ya no suma más tiempo de práctica (cada ejercicio registra como máximo su tope por pasada). Esto también evita inflar las horas de la etapa y el streak.
+- Corregido: intentos enviados al mismo tiempo (incluido el mismo intento dos veces) y dos finalizaciones simultáneas de una lección ya no dan error 500 ni cuentan doble. Las filas de progreso se crean con `ON CONFLICT` y se bloquean hasta el `commit`.
+- Corregido: responder un ejercicio anterior ya no mueve hacia atrás el punto donde se retoma la lección.
+- Corregido: dos respuestas simultáneas de la prueba de ubicación ya no se pisan, y registrarse dos veces a la vez con el mismo email da 409 `email_taken` en lugar de 500.
+- Un error inesperado del API responde 500 con el formato `{ "error": { "code": "internal_error", ... } }` y el `request_id`, y queda en el log con su traza.
+- `x-request-id` del cliente solo se reutiliza si es corto y sin caracteres raros.
+- Login: el límite de intentos usa la IP real del cliente detrás de proxies de confianza (`TRUSTED_PROXY_HOPS`) y se suma un límite por IP con cualquier email (`LOGIN_IP_MAX_ATTEMPTS`, 50). Así los intentos fallidos desde un lugar no bloquean al dueño de la cuenta en otro.
+- En producción el API no publica `/docs` ni `/openapi.json`.
+- Web: cabeceras de seguridad (CSP, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` con solo el micrófono, HSTS en producción). Nueva variable `STORAGE_ORIGIN`.
+- Despliegue: `apps/api/predeploy.sh` aplica las migraciones y además `echopath content sync` en cada despliegue.
+- Worker: el trabajo de purga se salta con un aviso si no hay almacenamiento configurado, el conteo de grabaciones purgadas aparece en el log y el engine se cierra al apagarse.
+- `GET /me/avatar` declara en el OpenAPI el 302 que de verdad devuelve.
+- Documentación al día: README, plan de implementación, `api.md` (rutas de la prueba de ubicación), `architecture.md` y `deployment.md`.
+
 - **Felicitación al cumplir la meta diaria.** `POST /learning/lessons/{id}/complete` devuelve `daily_goal_reached`: true solo en la finalización que cruza la meta (estable ante reintentos, y repetir la lección ese día no celebra otra vez). El resumen de la lección muestra "Daily goal reached!" con una animación breve (sin movimiento si el usuario lo reduce). Migración `record which lesson met the daily goal`.
 - **Foto de perfil y grabaciones en el perfil** ([ADR 0010](docs/decisions/0010-grabaciones-y-foto-de-perfil.md)).
 - Puerto `integrations/storage` con adaptador S3 (`boto3`) y fake para pruebas. Las URLs prefirmadas duran ≤ 15 minutos y firman tipo y tamaño. CORS de SeaweedFS comprobado con subida real desde el navegador.

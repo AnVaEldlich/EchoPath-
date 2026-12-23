@@ -1,0 +1,76 @@
+id: s2-one-on-one-asking-for-feedback
+order: 3
+title: Asking for feedback
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Could I ask you for some honest feedback? I'd like to know what I'm doing well and what I could improve. For example, how do you see my communication with other teams? I sometimes worry that my emails are too long. Please don't worry about hurting my feelings, I really want to learn from this.
+        voice: en-US-EmmaNeural
+      question: What does the speaker worry about?
+      options:
+        - That the work is late
+        - That the emails are too long
+        - That the manager is angry
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Could I ask you for some honest feedback?
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: What am I doing well, and what could I improve?
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I really want to learn from this.
+        voice: en-US-AvaNeural
+      accept:
+        - I really want to learn from this.
+  - type: shadowing
+    payload:
+      audio:
+        text: Could I ask you for some honest feedback? I'd like to know what I'm doing well and what I could improve. For example, how do you see my communication with other teams? I sometimes worry that my emails are too long. Please don't worry about hurting my feelings, I really want to learn from this.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Ask your manager for feedback on a specific skill. Explain why it matters to you, give an example and say that you want honesty.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Could I ask you for some honest feedback?
+        - I'd like to know ...
+        - For example, how do you see ...?
+        - I really want to learn.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I appreciate that you asked. Overall, your work is excellent. One thing I noticed is that you sometimes say yes to everything, and then you feel overloaded. It would be better to say no or not now to some requests. That would also make your estimates more reliable.
+        voice: en-US-AvaNeural
+      question: What pattern does the manager notice?
+      expected_ideas:
+        - says yes to everything
+        - feels overloaded
+        - estimates would be more reliable if they say no sometimes
+  - type: speak_prompt
+    payload:
+      prompt: Your manager gives you critical feedback. Listen without defending yourself, repeat the main point to confirm it, ask for one example and say what you will try.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Thanks, that's helpful.
+        - If I understood correctly, ...
+        - Could you give me an example?
+        - I'll try to ...

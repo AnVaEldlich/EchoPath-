@@ -1,0 +1,76 @@
+id: s2-postmortem-basics-setting-the-tone-of-a-review
+order: 1
+title: Setting the tone of a review
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Welcome to the post-incident review. The goal of this meeting is to learn, not to blame anyone. We assume that everyone did their best with the information they had at that moment. I'd like us to focus on the system and the process. We'll look at the timeline, the causes, and finally, the actions to improve.
+        voice: en-US-AndrewNeural
+      question: What is the goal of the meeting?
+      options:
+        - To find who is guilty
+        - To plan a vacation
+        - To learn, not to blame
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Welcome to the post-incident review.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The goal is to learn, not to blame anyone.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: We assume everyone did their best.
+        voice: en-GB-SoniaNeural
+      accept:
+        - We assume everyone did their best.
+  - type: shadowing
+    payload:
+      audio:
+        text: Welcome to the post-incident review. The goal of this meeting is to learn, not to blame anyone. We assume that everyone did their best with the information they had at that moment. I'd like us to focus on the system and the process. We'll look at the timeline, the causes, and finally, the actions to improve.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Open a post-incident review. Set the goal, the tone and the agenda in under a minute.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Welcome to the review.
+        - The goal is to learn, not to ...
+        - I'd like us to focus on ...
+        - We'll look at ..., and finally ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Before we start, I want to say that nobody here did anything wrong. The change that caused the outage was approved by two people, and it passed all the tests. So the question is not who made the mistake, but why our process allowed it.
+        voice: en-GB-SoniaNeural
+      question: What question does the speaker want to ask?
+      expected_ideas:
+        - why the process allowed it
+        - nobody did anything wrong
+        - the change passed tests and two approvals
+  - type: speak_prompt
+    payload:
+      prompt: A team member feels guilty after an incident. Reassure them, explain why the process is the real issue and ask the team to focus on prevention.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Nobody here did anything wrong.
+        - The change was approved by ...
+        - The question is not who ..., but why ...
+        - Let's focus on prevention.

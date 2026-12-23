@@ -42,7 +42,7 @@ Duración: ~8 minutos.
 Etapa (nivel)  →  Unidad (tema del área)  →  Lección (5–10 min)  →  Ejercicios (3–8)
 ```
 
-- Cada **lección** sigue el patrón **input → imitación → producción**: escuchar un audio real del área, imitarlo (shadowing / repetición) y luego producir algo propio.
+- Cada **lección** tiene al menos un ejercicio hablado y sigue el patrón **input → imitación → producción**: escuchar un audio real del área, imitarlo (shadowing / repetición) y luego producir algo propio.
 - Cada **unidad** cierra con una lección de "Speak up" más larga (respuesta de 2–3 min sobre el tema).
 - Cada **etapa** cierra con un **checkpoint** (fase 5).
 
@@ -52,15 +52,22 @@ Las horas cuentan solo **práctica efectiva**: segundos con el micrófono graban
 
 | Etapa | Tramo | Nivel | Enfoque | Horas | Acumulado | Checkpoint mínimo |
 |---|---|---|---|---|---|---|
-| 1. Foundations Boost | C1 | B1 | Fluidez básica, conectores, pasado y futuro con naturalidad, entender audio a velocidad media. | 25 h | 25 h | 2.0 |
-| 2. Fluent Routines | C1 | B1+ | Rutinas del trabajo (reuniones, actualizaciones, correos dichos en voz alta), *chunks* frecuentes. | 35 h | 60 h | 2.5 |
-| 3. Professional Conversations | C1 | B2 | Discutir, negociar, explicar procesos, entender acentos variados y velocidad nativa. | 45 h | 105 h | 3.0 |
-| 4. Nuance & Precision | C1 | B2+ | Matices, hedging, registro formal e informal, phrasal verbs, idioms del área. | 55 h | 160 h | 3.5 |
-| 5. C1 Gateway | C1 | C1 | Hablar 5+ minutos con estructura, argumentar, improvisar, presentaciones técnicas. | 60 h | **220 h** | 4.0 |
-| 6. Advanced Command | C2 | C1+ | Charlas de 10 min sin preparación, liderar reuniones, persuadir, responder preguntas difíciles, entender podcasts y conferencias a velocidad real. | 70 h | 290 h | 4.4 |
-| 7. Mastery | C2 | C2 | Precisión y matiz casi nativos, mediación (explicar lo complejo a cualquier audiencia), ironía y significado implícito, cualquier acento, negociar bajo presión. | 80 h | **370 h** | 4.8 |
+| 1. Foundations Boost | C1 | B1 | Fluidez básica, conectores, pasado y futuro con naturalidad, entender audio a velocidad media. | 51 h | 51 h | 2.0 |
+| 2. Fluent Routines | C1 | B1+ | Rutinas del trabajo (reuniones, actualizaciones, correos dichos en voz alta), *chunks* frecuentes. | 71 h | 122 h | 2.5 |
+| 3. Professional Conversations | C1 | B2 | Discutir, negociar, explicar procesos, entender acentos variados y velocidad nativa. | 92 h | 214 h | 3.0 |
+| 4. Nuance & Precision | C1 | B2+ | Matices, hedging, registro formal e informal, phrasal verbs, idioms del área. | 112 h | 326 h | 3.5 |
+| 5. C1 Gateway | C1 | C1 | Hablar 5+ minutos con estructura, argumentar, improvisar, presentaciones técnicas. | 124 h | **450 h** | 4.0 |
+| 6. Advanced Command | C2 | C1+ | Charlas de 10 min sin preparación, liderar reuniones, persuadir, responder preguntas difíciles, entender podcasts y conferencias a velocidad real. | 143 h | 593 h | 4.4 |
+| 7. Mastery | C2 | C2 | Precisión y matiz casi nativos, mediación (explicar lo complejo a cualquier audiencia), ironía y significado implícito, cualquier acento, negociar bajo presión. | 164 h | **757 h** | 4.8 |
 
-Para avanzar de etapa hacen falta **las dos cosas**: cumplir las horas de la etapa y aprobar el checkpoint. Las etapas altas exigen más horas porque cada salto de nivel cuesta más que el anterior. Con 30 minutos diarios, de B1 a C1 son ~14 meses y de C1 a C2, ~10 más. La tabla completa por meta diaria está en [sizing.md](sizing.md#1-tiempo-del-estudiante).
+Para avanzar de etapa hacen falta **las dos cosas**: cumplir las horas de la etapa y aprobar el checkpoint. Las horas ya se exigen ([ADR 0013](decisions/0013-horas-y-habla-obligatorias.md)); el checkpoint llega en la Fase 5.
+
+**Meta y exigencia ([ADR 0014](decisions/0014-horas-segun-contenido.md)).**
+- La columna "Horas" es la **meta**: no se baja. La meta del alumno es la suma desde su etapa de ubicación hasta el nivel que eligió: de B1 a C1, **450 h**; de B1 a C2, **757 h**. La ve en el camino y en el perfil.
+- Para abrir la etapa siguiente se exige solo la parte que el contenido publicado puede dar: el 60 % de la meta (lecciones nuevas y repaso) en proporción a las lecciones escritas, más el 40 % de Free Talk cuando exista.
+- Base y decisión: Cambridge University Press (2018) estima 380–560 horas guiadas de B1 a C1 y 300–400 de C1 a C2, en las cuatro habilidades (la mitad oral: 190–280 h y 150–200 h). Nuestras metas quedan **por encima** de ese rango oral por decisión de producto ([ADR 0016](decisions/0016-meta-de-horas-450-y-307.md)): el objetivo es un hablante fluido, conversacional y profesional, no solo aprobar un nivel. Además, cada lección pide un mínimo de habla por pasada. Con 30 minutos diarios, de B1 a C1 son ~30 meses y de C1 a C2, ~20 más. La tabla completa por meta diaria está en [sizing.md](sizing.md#1-tiempo-del-estudiante).
+
+**Dificultad por etapa.** Cómo sube cada palanca (audio, velocidad, andamiaje, habla mínima, acentos) está en [progresion-de-dificultad.md](progresion-de-dificultad.md).
 
 **Mezcla de práctica por etapa.** La mezcla cambia con el nivel: en los niveles altos se produce más y se imita menos.
 

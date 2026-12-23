@@ -1,0 +1,76 @@
+id: s2-sprint-planning-breaking-work-into-tasks
+order: 3
+title: Breaking work into tasks
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'This story is too big, so let''s break it down. First, the backend work: create the new endpoint and write the tests. Second, the frontend: build the form and connect it to the endpoint. Third, the documentation. Each of these can be done in one or two days, and different people can work in parallel.'
+        voice: en-US-EmmaNeural
+      question: Why does the speaker break the story down?
+      options:
+        - It is not important
+        - It has too many bugs
+        - It is too big for one task
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: This story is too big, so let's break it down.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Each of these can be done in one or two days.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Different people can work in parallel.
+        voice: en-US-AvaNeural
+      accept:
+        - Different people can work in parallel.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'This story is too big, so let''s break it down. First, the backend work: create the new endpoint and write the tests. Second, the frontend: build the form and connect it to the endpoint. Third, the documentation. Each of these can be done in one or two days, and different people can work in parallel.'
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Take a large feature (for example, a user profile page) and break it into four small tasks. Explain each task and who could do it.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - This story is too big, so let's break it down.
+        - First, ... Second, ...
+        - Each task can be done in ...
+        - '... can work in parallel.'
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I have a question about this ticket. The description says we need to improve the performance, but it doesn't say how much. How will we know when it's done? I'd like to add a clear goal, for example, loading in under two seconds.
+        voice: en-US-AvaNeural
+      question: What does the speaker want to add to the ticket?
+      expected_ideas:
+        - a clear performance goal
+        - loading in under two seconds
+        - a way to know when it is done
+  - type: speak_prompt
+    payload:
+      prompt: A ticket is vague and nobody knows when it is finished. Explain what is missing, propose a clear definition of done with two or three conditions and ask the product owner to confirm.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - The description doesn't say ...
+        - How will we know when it's done?
+        - I'd like to add ...
+        - Does that sound right to you?

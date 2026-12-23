@@ -29,15 +29,40 @@ class PathStageOut(BaseModel):
     track: Literal["c1", "c2"]
     level: str
     title: str
-    target_hours: int
+    target_hours: int = Field(description="The stage's goal: the researched practice hours")
     practice_hours: float
+    unlock_hours: float = Field(
+        description="Hours the stage needs before the next one opens: the part of "
+        "`target_hours` its published content can give (ADR 0014)"
+    )
+    hours_met: bool = Field(description="`practice_hours` reached `unlock_hours`")
+    locked_by_hours: bool = Field(
+        description="Closed until the stage before it reaches its `unlock_hours`"
+    )
     status: StageStatus
     units: list[PathUnitOut]
 
 
+class GoalOut(BaseModel):
+    """Hours of speaking and listening practice to reach the level the learner chose."""
+
+    target_level: str
+    hours: int = Field(description="From the learner's start stage to the end of the level")
+    practice_hours: float = Field(description="Practised so far, every stage included")
+    speaking_hours: float = Field(description="The part of `practice_hours` spent speaking")
+
+
 class PathOut(BaseModel):
     stages: list[PathStageOut]
+    goal: GoalOut
+    unlocked_all: bool = Field(
+        default=False, description="Admin view: every stage and lesson is open (ADR 0015)"
+    )
     current_lesson_id: str | None = Field(description="The next lesson to do, if any")
+    practice_more: bool = Field(
+        description="Every open lesson is done but the stage needs more hours: "
+        "`current_lesson_id` is a lesson to practise again"
+    )
     current_stage_id: str | None = Field(
         description="The learner's stage: the next lesson's, or where the placement put them"
     )
@@ -63,6 +88,10 @@ class LessonOut(BaseModel):
     stage_title: str
     status: LessonStatus
     start_index: int = Field(description="Index of the exercise to resume from")
+    min_speaking_seconds: float = Field(
+        description="Speaking the lesson needs in one run before it can be finished"
+    )
+    spoken_seconds: float = Field(description="Speaking counted so far in the current run")
     exercises: list[ExerciseOut]
 
 

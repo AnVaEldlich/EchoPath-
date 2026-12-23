@@ -40,6 +40,7 @@ class StageSummary(BaseModel):
     level: str
     title: str
     target_hours: int
+    planned_lessons: int
     units: list[UnitSummary]
 
 

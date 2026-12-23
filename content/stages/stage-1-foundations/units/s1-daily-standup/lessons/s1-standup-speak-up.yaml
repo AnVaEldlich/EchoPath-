@@ -2,7 +2,7 @@ id: s1-standup-speak-up
 order: 6
 title: "Speak up: your full stand-up"
 kind: speak_up
-estimated_minutes: 8
+estimated_minutes: 10
 xp_reward: 25
 exercises:
   - type: listen_and_answer
@@ -22,11 +22,33 @@ exercises:
     payload:
       prompt: >
         Give your full stand-up update: what you did yesterday, what you'll do today,
-        and any blockers or help you need. Speak for at least one minute.
-      min_seconds: 60
-      max_seconds: 150
+        and any blockers or help you need. Speak for at least two minutes.
+      min_seconds: 120
+      max_seconds: 240
       target_language:
         - "Yesterday I ..."
         - "Today I'm going to ..."
         - "I might need help with ..."
+        - "That's it from me."
+
+  # Added for ADR 0014: a longer shadowing and a free answer, so one run gives real practice.
+  - type: shadowing
+    payload:
+      audio:
+        text: >
+          Hi all. Yesterday I finished the refactor of the user service and merged it. Today I'm writing the migration script. I might need help from someone on the data team, because I'm not sure about the indexes. That's it from me.
+        voice: en-US-EmmaNeural
+      modes: [with_text, without_text]
+      speeds: [0.75, 1.0]
+
+  - type: speak_prompt
+    payload:
+      prompt: >
+        Now give your update one more time, as if the whole team were listening: slower, clearer, and with one extra detail about each part.
+      min_seconds: 60
+      max_seconds: 150
+      target_language:
+        - "Quick update from me."
+        - "Yesterday I ..."
+        - "Today I'm going to ..."
         - "That's it from me."

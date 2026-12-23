@@ -65,6 +65,7 @@ Los mismos nombres se usan en el backend (`apps/api/src/echopath/modules/<módul
 | `gamification` | XP, meta diaria, streak, freezes, logros. |
 | `tutor` | Conversaciones con el tutor Echo, límites y uso. |
 | `notifications` | Eventos en vivo (SSE), recordatorios, Web Push. |
+| `privacy` | Exportar los datos del usuario: junta lo que cada módulo entrega con `export_for_user` en su servicio. El borrado de la cuenta vive en `identity`. |
 
 ### Comunicación entre módulos
 
@@ -91,11 +92,11 @@ apps/api/
 │   │   ├── errors.py              # AppError → respuesta JSON uniforme
 │   │   └── events.py              # bus de eventos en proceso
 │   ├── integrations/              # puertos y adaptadores de proveedores externos
-│   │   ├── llm/                   # port.py + claude.py
-│   │   ├── stt/                   # port.py + faster_whisper.py + deepgram.py
-│   │   ├── tts/                   # port.py + azure.py
-│   │   ├── pronunciation/         # port.py + azure.py
-│   │   └── storage/               # port.py + s3.py (SeaweedFS en local / R2)
+│   │   ├── llm/                   # port.py + claude.py                      (llega en la Fase 2)
+│   │   ├── stt/                   # port.py + faster_whisper.py + deepgram.py (Fase 2)
+│   │   ├── tts/                   # port.py + azure.py                       (Fase 2, ADR pendiente)
+│   │   ├── pronunciation/         # port.py + azure.py                       (Fase 5)
+│   │   └── storage/               # port.py + s3.py (SeaweedFS en local / R2) ✔
 │   └── modules/
 │       └── <módulo>/
 │           ├── router.py          # HTTP: valida entrada, llama al servicio, devuelve schema

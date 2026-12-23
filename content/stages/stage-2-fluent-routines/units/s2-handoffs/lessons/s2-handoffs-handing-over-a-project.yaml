@@ -1,0 +1,76 @@
+id: s2-handoffs-handing-over-a-project
+order: 1
+title: Handing over a project
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Before I go on leave, I'd like to hand over the billing project. The main code is finished and merged. What's still open is the refund logic, which is about half done, and the report for finance. All the documents are in the shared folder, and Nina will be your contact for any question about the business rules.
+        voice: en-US-AndrewNeural
+      question: Who can answer questions about the business rules?
+      options:
+        - The speaker
+        - The finance team
+        - Nina
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Before I go on leave, I'd like to hand over the billing project.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The main code is finished and merged.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Nina will be your contact for any question.
+        voice: en-GB-SoniaNeural
+      accept:
+        - Nina will be your contact for any question.
+  - type: shadowing
+    payload:
+      audio:
+        text: Before I go on leave, I'd like to hand over the billing project. The main code is finished and merged. What's still open is the refund logic, which is about half done, and the report for finance. All the documents are in the shared folder, and Nina will be your contact for any question about the business rules.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'You are going on leave for a month. Hand over your project: say what is finished, what is open, where the documents are and who to ask.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I'd like to hand over ...
+        - What's finished is ...
+        - What's still open is ...
+        - Nina will be your contact for ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks for the handover. I have a few questions. Which tasks are urgent, and which ones can wait? And is there anything I should be careful with, like a fragile part of the code or a deadline that is not in the tickets?
+        voice: en-GB-SoniaNeural
+      question: What does the speaker want to know?
+      expected_ideas:
+        - which tasks are urgent
+        - which tasks can wait
+        - if there is a fragile part or a hidden deadline
+  - type: speak_prompt
+    payload:
+      prompt: You are receiving a project from a colleague who is leaving. Ask questions to learn about the priorities, the risks, the unwritten rules and who you should talk to.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Which tasks are urgent?
+        - Is there anything I should be careful with?
+        - Who should I talk to about ...?
+        - Is there a deadline that isn't in the tickets?

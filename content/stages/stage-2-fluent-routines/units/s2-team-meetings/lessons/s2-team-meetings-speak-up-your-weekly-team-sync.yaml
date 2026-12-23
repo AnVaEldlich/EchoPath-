@@ -1,0 +1,53 @@
+id: s2-team-meetings-speak-up-your-weekly-team-sync
+order: 6
+title: 'Speak up: your weekly team sync'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Good morning, everyone. Thanks for joining. We have thirty minutes, and three topics: the status of the mobile app, the open bugs, and the plan for next sprint. Let''s start with the app. We finished the login screen last week and we''re now working on notifications. We''re on track, but we''re a bit worried about testing. Maria, could you give us a quick update on the bugs? Okay, thanks. So, to summarize: we release on Friday, Maria owns the critical bugs, and I''ll send the notes this afternoon. Thanks, everyone.'
+        voice: en-US-AvaNeural
+      question: What are the main decisions the speaker summarizes at the end?
+      expected_ideas:
+        - release on Friday
+        - Maria owns the critical bugs
+        - the speaker sends the notes this afternoon
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Good morning, everyone. Thanks for joining. We have thirty minutes, and three topics: the status of the mobile app, the open bugs, and the plan for next sprint. Let''s start with the app. We finished the login screen last week and we''re now working on notifications. We''re on track, but we''re a bit worried about testing. Maria, could you give us a quick update on the bugs? Okay, thanks. So, to summarize: we release on Friday, Maria owns the critical bugs, and I''ll send the notes this afternoon. Thanks, everyone.'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Let's start with the app, and then we'll move on to the bugs.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Lead a full weekly team meeting. Open it, present the agenda, give one status update, check that everyone agrees and close it with a summary of the actions. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Thanks for joining. We have ... things to cover.
+        - Quick update on ...
+        - Let me check we're on the same page.
+        - So, to summarize, ...
+  - type: speak_prompt
+    payload:
+      prompt: 'Now do it again, but this time deal with a problem: one topic takes much longer than planned. Explain how you manage the time and still close the meeting on time.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'd suggest we continue this offline.
+        - We're running out of time, so ...
+        - Let's take that to a separate meeting.
+        - Thanks, that was productive.

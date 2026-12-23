@@ -1,0 +1,53 @@
+id: s2-chat-and-calls-speak-up-leading-a-remote-working-session
+order: 6
+title: 'Speak up: leading a remote working session'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Hi everyone, thanks for joining. Can you all hear me okay? Great. I'm going to share my screen, and I'll walk you through the new release process in three steps. First, you create a branch from the main one. Then, you open the pipeline page and press the green button. Finally, you check the dashboard and confirm that everything is healthy. Do you see the dashboard? Good. Please unmute yourself if you have a question. If we run into technical problems, let's move to the chat. At the end, I'll write a short summary in the channel.
+        voice: en-US-AvaNeural
+      question: What will the speaker do at the end of the session?
+      expected_ideas:
+        - write a short summary in the channel
+        - three steps for the release process
+        - go to the chat if there are technical problems
+  - type: shadowing
+    payload:
+      audio:
+        text: Hi everyone, thanks for joining. Can you all hear me okay? Great. I'm going to share my screen, and I'll walk you through the new release process in three steps. First, you create a branch from the main one. Then, you open the pipeline page and press the green button. Finally, you check the dashboard and confirm that everything is healthy. Do you see the dashboard? Good. Please unmute yourself if you have a question. If we run into technical problems, let's move to the chat. At the end, I'll write a short summary in the channel.
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Please unmute yourself if you have a question.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Lead a remote working session of about two minutes. Greet people, check the sound, share your screen, explain a process in three steps, invite questions and close with the next step. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Can you all hear me okay?
+        - I'm going to walk you through ...
+        - Please unmute yourself if ...
+        - I'll write a summary afterwards.
+  - type: speak_prompt
+    payload:
+      prompt: 'Repeat the session, but this time handle two problems: someone cannot see your screen and another person keeps talking over you. Stay calm, fix both problems and continue.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Let me stop sharing and start again.
+        - Could I ask you to hold that thought?
+        - Thanks for your patience.
+        - Now, where was I?

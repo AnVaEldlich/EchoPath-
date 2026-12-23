@@ -1,0 +1,53 @@
+id: s2-interview-warm-up-speak-up-a-complete-interview-answer
+order: 6
+title: 'Speak up: a complete interview answer'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thank you for having me. My name is Elena, and I'm a backend developer with six years of experience. For the last three years I've focused on payments and reliability. A good example of my work is a legacy migration. The situation was that the old system was slow and expensive. My task was to lead the migration of the payment module, so I created a plan, split the work in phases and tested each part. As a result, we reduced costs by thirty percent with no downtime. My main strength is that I simplify complex problems. My weakness is that I sometimes take too long to decide, and I'm working on it. I'm interested in this role because I want to work on larger systems and grow into technical leadership.
+        voice: en-US-AvaNeural
+      question: What was the result of the migration project?
+      expected_ideas:
+        - costs reduced by thirty percent
+        - no downtime
+        - the speaker led the payment module migration
+  - type: shadowing
+    payload:
+      audio:
+        text: Thank you for having me. My name is Elena, and I'm a backend developer with six years of experience. For the last three years I've focused on payments and reliability. A good example of my work is a legacy migration. The situation was that the old system was slow and expensive. My task was to lead the migration of the payment module, so I created a plan, split the work in phases and tested each part. As a result, we reduced costs by thirty percent with no downtime. My main strength is that I simplify complex problems. My weakness is that I sometimes take too long to decide, and I'm working on it. I'm interested in this role because I want to work on larger systems and grow into technical leadership.
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: A good example of my work is a legacy migration.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Give a complete interview answer in at least two minutes. Introduce yourself, tell a story with situation, task, action and result, describe a strength and a weakness and explain why you want the job.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Thank you for having me.
+        - A good example is ...
+        - My main strength is ...
+        - I'm interested in this role because ...
+  - type: speak_prompt
+    payload:
+      prompt: 'Now the interviewer pushes back: "Why should we choose you over other candidates?" Answer with confidence but without arrogance, using two concrete reasons and one honest limit.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I think I can add value because ...
+        - What I bring is ...
+        - I'm still learning ...
+        - I'm excited about the chance to ...

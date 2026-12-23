@@ -1,0 +1,76 @@
+id: s2-sprint-planning-taking-on-tasks-and-flagging-dependencies
+order: 4
+title: Taking on tasks and flagging dependencies
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I can take the notification service, since I worked on it last quarter. The only problem is that I depend on the platform team to create the queue first. If they can do that by Wednesday, I can finish by Friday. Otherwise, my work will slip to the next sprint. Can someone talk to them today?
+        voice: en-GB-SoniaNeural
+      question: What does the speaker need from the platform team?
+      options:
+        - To create the queue by Wednesday
+        - To write the tests
+        - To review the code on Friday
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I can take the notification service.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The only problem is that I depend on the platform team.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Otherwise, my work will slip to the next sprint.
+        voice: en-US-AndrewNeural
+      accept:
+        - Otherwise, my work will slip to the next sprint.
+  - type: shadowing
+    payload:
+      audio:
+        text: I can take the notification service, since I worked on it last quarter. The only problem is that I depend on the platform team to create the queue first. If they can do that by Wednesday, I can finish by Friday. Otherwise, my work will slip to the next sprint. Can someone talk to them today?
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Volunteer for a task in the sprint, say why you are a good choice, name one dependency and say what happens if the dependency is late.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I can take ..., since ...
+        - The only problem is that I depend on ...
+        - If they can do that by ..., I can ...
+        - Otherwise, ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'd rather not take this one. I have never worked with that part of the system, and the deadline is very tight. I'm happy to pair with someone more experienced, and then I can take a similar task next time. Would that be possible?
+        voice: en-US-AndrewNeural
+      question: What does the speaker propose instead of working alone?
+      expected_ideas:
+        - to pair with someone more experienced
+        - take a similar task next time
+        - has never worked with that part of the system
+  - type: speak_prompt
+    payload:
+      prompt: You are asked to take a task that is outside your experience. Explain honestly what worries you, ask for support and say what you want to learn from it.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'd rather not take this one alone.
+        - I've never worked with ...
+        - I'm happy to pair with ...
+        - That way I can ...

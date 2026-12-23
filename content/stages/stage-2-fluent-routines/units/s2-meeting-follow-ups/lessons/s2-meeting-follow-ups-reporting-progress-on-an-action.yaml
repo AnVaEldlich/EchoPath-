@@ -1,0 +1,76 @@
+id: s2-meeting-follow-ups-reporting-progress-on-an-action
+order: 4
+title: Reporting progress on an action
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Good morning. Here's an update on my actions from last week. I finished the documentation, and it's already in the wiki. The monitoring dashboard is about eighty percent done. I'm waiting for access to one more data source, so I can't finish it yet. If I get access today, I can close it tomorrow.
+        voice: en-GB-SoniaNeural
+      question: Why is the dashboard not finished?
+      options:
+        - The speaker is on holiday
+        - The speaker is waiting for access to a data source
+        - The documentation took too long
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Here's an update on my actions from last week.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The dashboard is about eighty percent done.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: If I get access today, I can close it tomorrow.
+        voice: en-US-AndrewNeural
+      accept:
+        - If I get access today, I can close it tomorrow.
+  - type: shadowing
+    payload:
+      audio:
+        text: Good morning. Here's an update on my actions from last week. I finished the documentation, and it's already in the wiki. The monitoring dashboard is about eighty percent done. I'm waiting for access to one more data source, so I can't finish it yet. If I get access today, I can close it tomorrow.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Report on three actions from last week: one finished, one in progress and one blocked. Say what you need to unblock the last one.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I finished ...
+        - '... is about ... percent done.'
+        - I'm blocked on ...
+        - What I need is ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I have to be honest, I'm a bit behind on the migration script. The work was bigger than I thought, and I should have said so earlier. I can finish it by Friday if I stop working on the small tickets. Is that okay for you?
+        voice: en-US-AndrewNeural
+      question: What does the speaker admit and propose?
+      expected_ideas:
+        - is behind on the migration script
+        - should have said it earlier
+        - can finish by Friday if they stop the small tickets
+  - type: speak_prompt
+    payload:
+      prompt: You will miss a deadline you promised. Tell your manager honestly, take responsibility without too many excuses and offer a plan to recover.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I have to be honest, ...
+        - I should have told you earlier.
+        - Here is what I suggest.
+        - I can finish by ... if ...

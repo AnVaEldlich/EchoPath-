@@ -1,0 +1,76 @@
+id: s2-explaining-code-explaining-to-someone-with-less-experience
+order: 4
+title: Explaining to someone with less experience
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let me explain it in simple words. A cache is like a notebook where you write the answers you already looked up. Next time someone asks the same question, you don't need to search again, you just read it from the notebook. It's faster, but you have to remember to update the notebook when the real information changes.
+        voice: en-GB-SoniaNeural
+      question: What is the cache compared to?
+      options:
+        - A phone
+        - A notebook
+        - A library
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Let me explain it in simple words.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: A cache is like a notebook with answers you already looked up.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: You have to update it when the real information changes.
+        voice: en-US-AndrewNeural
+      accept:
+        - You have to update it when the real information changes.
+  - type: shadowing
+    payload:
+      audio:
+        text: Let me explain it in simple words. A cache is like a notebook where you write the answers you already looked up. Next time someone asks the same question, you don't need to search again, you just read it from the notebook. It's faster, but you have to remember to update the notebook when the real information changes.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Explain a technical concept to a beginner using a comparison from everyday life. Check that they understand and give one limit of your comparison.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let me explain it in simple words.
+        - '... is like ...'
+        - It's faster, but ...
+        - Does that make sense?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Don't worry if it feels confusing. Everybody finds this difficult at the beginning, including me. Try to write a very small example, run it and change one thing at a time. Don't read ten articles first. When you see the result with your own eyes, the idea becomes much clearer.
+        voice: en-US-AndrewNeural
+      question: What does the speaker recommend?
+      expected_ideas:
+        - write a very small example
+        - change one thing at a time
+        - do not read ten articles first
+  - type: speak_prompt
+    payload:
+      prompt: A junior colleague feels discouraged because a topic is hard. Encourage them, share a short personal experience and give three practical learning steps.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Don't worry if it feels confusing.
+        - Everybody finds this difficult at the beginning.
+        - Try to ...
+        - Change one thing at a time.

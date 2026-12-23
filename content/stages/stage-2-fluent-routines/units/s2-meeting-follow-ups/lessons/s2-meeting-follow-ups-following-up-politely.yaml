@@ -1,0 +1,77 @@
+id: s2-meeting-follow-ups-following-up-politely
+order: 3
+title: Following up politely
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Hi Sam, just following up on the pull request from Monday. I know you've been busy, so there's no pressure, but it's blocking my next task. If you can take a look by tomorrow, that would be great. And if it's too much right now, just let me know and I'll ask someone else.
+        voice: en-US-EmmaNeural
+      question: What does the speaker want?
+      options:
+        - A review of the pull request by tomorrow
+        - A new task
+        - A meeting with Sam
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Just following up on the pull request from Monday.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I know you've been busy, so there's no pressure.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: If it's too much right now, just let me know.
+        voice: en-US-AvaNeural
+      accept:
+        - If it's too much right now, just let me know.
+        - If it is too much right now, just let me know.
+  - type: shadowing
+    payload:
+      audio:
+        text: Hi Sam, just following up on the pull request from Monday. I know you've been busy, so there's no pressure, but it's blocking my next task. If you can take a look by tomorrow, that would be great. And if it's too much right now, just let me know and I'll ask someone else.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: A colleague has not answered your request for three days. Follow up politely, say why it is important and give an easy way out.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Just following up on ...
+        - I know you've been busy, but ...
+        - It's blocking ...
+        - If it's too much right now, ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Hi, it's Julia again. I wanted to check if you had a chance to look at the proposal. I understand if you haven't had time, but we have to send it to the client on Friday, so I need your comments by Thursday at the latest.
+        voice: en-US-AvaNeural
+      question: What is the deadline for the comments?
+      expected_ideas:
+        - Thursday at the latest
+        - the proposal goes to the client on Friday
+        - Julia is following up again
+  - type: speak_prompt
+    payload:
+      prompt: 'You have followed up twice, and a task is still late. Talk to the person directly: be polite but clear, explain the impact on the team and agree on a new date.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I wanted to check in about ...
+        - I understand you're busy, but ...
+        - It's affecting ...
+        - Can we agree on a new date?

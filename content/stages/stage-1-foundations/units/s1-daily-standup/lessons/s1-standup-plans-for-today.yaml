@@ -2,7 +2,7 @@ id: s1-standup-plans-for-today
 order: 4
 title: Plans for today
 kind: regular
-estimated_minutes: 7
+estimated_minutes: 10
 xp_reward: 15
 exercises:
   - type: shadowing
@@ -39,9 +39,31 @@ exercises:
   - type: speak_prompt
     payload:
       prompt: Say what you are going to do today and in what order.
-      min_seconds: 20
-      max_seconds: 60
+      min_seconds: 30
+      max_seconds: 90
       target_language:
         - "Today I'm going to ..."
         - "First ..., and then ..."
         - "If I have time, I'll ..."
+
+  # Added for ADR 0014: a longer shadowing and a free answer, so one run gives real practice.
+  - type: shadowing
+    payload:
+      audio:
+        text: >
+          Today I'm going to finish the API for the shopping cart first, and then I'll review two pull requests. If I have time, I'll look at the slow query that support reported yesterday.
+        voice: en-US-EmmaNeural
+      modes: [with_text, without_text]
+      speeds: [0.75, 1.0]
+
+  - type: speak_prompt
+    payload:
+      prompt: >
+        Plan your whole day out loud: your main task, what comes after it, what you'll do if you have time, and when you'll be available for questions.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - "My main task today is ..."
+        - "Once that's done, I'll ..."
+        - "If I have time, I'll ..."
+        - "I'll be free for questions after ..."

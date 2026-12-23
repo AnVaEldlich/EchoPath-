@@ -1,0 +1,53 @@
+id: s2-pair-programming-speak-up-a-full-pairing-session-in-your-own-words
+order: 6
+title: 'Speak up: a full pairing session, in your own words'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Thanks for pairing with me today. The goal is to add retry logic to the payment client. I''ll drive first, and you navigate. Okay, let me think out loud. We need to retry only when the error is temporary. So first I''ll check the status code, and then wait a bit before the next attempt. Hmm, wait, what happens if the server stays down? Maybe I should add a maximum number of attempts. Can I suggest something? We could use a library for the waiting time. Good idea, let me try it. Let''s wrap up: we added the logic and three tests, and the logging is for tomorrow.'
+        voice: en-US-AvaNeural
+      question: What is left for tomorrow?
+      expected_ideas:
+        - the logging
+        - the retry logic and three tests are done
+        - a maximum number of attempts
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Thanks for pairing with me today. The goal is to add retry logic to the payment client. I''ll drive first, and you navigate. Okay, let me think out loud. We need to retry only when the error is temporary. So first I''ll check the status code, and then wait a bit before the next attempt. Hmm, wait, what happens if the server stays down? Maybe I should add a maximum number of attempts. Can I suggest something? We could use a library for the waiting time. Good idea, let me try it. Let''s wrap up: we added the logic and three tests, and the logging is for tomorrow.'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Hmm, wait, what happens if the server stays down?
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: 'Role-play a pair programming session on your own: set the goal, think out loud while solving a problem, give or receive one suggestion and close with a summary and a next step. Speak for at least two minutes.'
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Thanks for pairing with me.
+        - Let me think out loud.
+        - Can I suggest something?
+        - Let's wrap up.
+  - type: speak_prompt
+    payload:
+      prompt: Now you are the one who is stuck, and your partner is much faster. Ask them to slow down, say what you understood, what you did not and what you will practice alone afterwards.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Hold on, I think we're moving too fast.
+        - I understood ..., but I didn't understand ...
+        - Can you show me again?
+        - Afterwards, I'll practice ...

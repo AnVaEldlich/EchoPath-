@@ -26,8 +26,12 @@ class Settings(BaseSettings):
     database_url: str
     redis_url: str = "redis://localhost:6379/0"
 
-    login_max_attempts: int = 10
+    login_max_attempts: int = 10  # failed logins per email and IP
+    login_ip_max_attempts: int = 50  # failed logins per IP, whatever the email
     login_window_seconds: int = 900
+    # Proxies in front of the API that append to X-Forwarded-For (Render's, plus Vercel's when
+    # the web proxies /api/v1). 0 = use the socket address, the right value without a proxy.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     content_dir: Path = REPO_ROOT / "content"
 

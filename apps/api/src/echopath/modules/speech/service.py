@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from echopath.core.clock import Clock
 from echopath.core.config import get_settings
 from echopath.core.errors import AppError
+from echopath.core.export import columns
 from echopath.core.ids import uuid7
 from echopath.integrations.storage.port import StoragePort
 from echopath.modules.curriculum.service import CurriculumService
@@ -36,6 +37,7 @@ _EXTENSIONS = {
 }
 _ABANDONED_AFTER = timedelta(hours=1)
 _PAGE_SIZE_MAX = 50
+_PURGE_BATCH = 500
 
 
 def base_mime_type(mime_type: str) -> str:
@@ -49,6 +51,13 @@ def recording_key(user_id: UUID, recording_id: UUID) -> str:
 
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40] or "recording"
+
+
+def _filename(recording: Recording) -> str:
+    return (
+        f"echopath-{recording.created_at:%Y-%m-%d}-{_slug(recording.title)}"
+        f".{_EXTENSIONS[recording.mime_type]}"
+    )
 
 
 def _prompt_snippet(payload: dict[str, Any]) -> str | None:
@@ -164,10 +173,7 @@ class SpeechService:
         recording = await self._require(user_id, recording_id)
         if recording.upload_status != UploadStatus.UPLOADED:
             raise AppError("recording_not_found", "Recording not found.", 404)
-        filename = (
-            f"echopath-{recording.created_at:%Y-%m-%d}-{_slug(recording.title)}"
-            f".{_EXTENSIONS[recording.mime_type]}"
-        )
+        filename = _filename(recording)
         url = self._storage.presign_download(
             recording.storage_key,
             expires_in=self._settings.presign_seconds,
@@ -178,32 +184,52 @@ class SpeechService:
             url=url, expires_in=self._settings.presign_seconds, filename=filename
         )
 
+    async def export_for_user(self, user_id: UUID) -> dict[str, Any]:
+        """What each recording is, with a short-lived link to download its audio."""
+        rows = await repository.all_for_user(self._session, user_id)
+        expires_in = self._settings.presign_seconds
+        recordings = [
+            {
+                **columns(row, hide={"storage_key", "upload_status"}),
+                "filename": _filename(row),
+                "download_url": self._storage.presign_download(
+                    row.storage_key,
+                    expires_in=expires_in,
+                    content_type=row.mime_type,
+                    filename=_filename(row),
+                ),
+            }
+            for row in sorted(rows, key=lambda row: row.id)
+            if row.upload_status == UploadStatus.UPLOADED
+        ]
+        return {"recordings": recordings, "download_links_expire_in_seconds": expires_in}
+
     async def delete(self, user_id: UUID, recording_id: UUID) -> None:
         recording = await self._require(user_id, recording_id)
         await self._storage.delete([recording.storage_key])
         await self._session.delete(recording)
         await self._session.commit()
 
-    async def delete_all_for_user(self, user_id: UUID) -> int:
-        """For account deletion (security.mdc: the voice is personal data)."""
-        rows = await repository.all_for_user(self._session, user_id)
-        await self._storage.delete([row.storage_key for row in rows])
-        await repository.delete_many(self._session, [row.id for row in rows])
-        await self._session.commit()
-        return len(rows)
-
     async def purge_expired(self) -> int:
         """Worker job: recordings past `retain_until`, and uploads that never finished."""
         now = self._clock()
-        rows = await repository.expired(
-            self._session, now=now, abandoned_before=now - _ABANDONED_AFTER
-        )
-        await self._storage.delete([row.storage_key for row in rows])
-        await repository.delete_many(self._session, [row.id for row in rows])
-        await self._session.commit()
-        if rows:
-            logger.info("purged recordings", extra={"count": len(rows)})
-        return len(rows)
+        total = 0
+        while True:
+            rows = await repository.expired(
+                self._session,
+                now=now,
+                abandoned_before=now - _ABANDONED_AFTER,
+                limit=_PURGE_BATCH,
+            )
+            await self._storage.delete([row.storage_key for row in rows])
+            await repository.delete_many(self._session, [row.id for row in rows])
+            await self._session.commit()
+            total += len(rows)
+            if len(rows) < _PURGE_BATCH:
+                break
+        if total:
+            logger.info("purged recordings", extra={"fields": {"count": total}})
+        return total
 
     async def _require(self, user_id: UUID, recording_id: UUID) -> Recording:
         recording = await repository.get_for_user(self._session, user_id, recording_id)

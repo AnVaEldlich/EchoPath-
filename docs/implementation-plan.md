@@ -11,6 +11,7 @@ Documentos relacionados:
 - [domain-model.md](domain-model.md): entidades y tablas.
 - [api.md](api.md): contratos HTTP.
 - [decisions/](decisions/): ADRs (stack, monorepo, pipeline de voz, tutor IA, almacenamiento local, ruta C2).
+- [pendientes-y-plan.md](pendientes-y-plan.md): inventario de bugs, huecos y mejoras (revisión del 2026-12-14) y el orden propuesto para resolverlos.
 
 ---
 
@@ -70,7 +71,7 @@ Hito (algo que un usuario real puede usar)  →  Fase (2–4 semanas)  →  Épi
 ```
 
 - Cada tarea de la sección 4 lleva la etiqueta de su épica, por ejemplo `[E02]`, para ver de un vistazo qué parte del producto avanza.
-- El **contenido** es una pista paralela al código. Es la parte más grande del plan: ~720 lecciones por área para el camino completo (ver [sizing.md](sizing.md#2-contenido-por-área)).
+- El **contenido** es una pista paralela al código. Es la parte más grande del plan: ~1,266 lecciones por área para el camino completo (ver [sizing.md](sizing.md#2-contenido-por-área)).
 - Si se crean issues en GitHub, se usan las mismas etiquetas (`E02`, `fase-1`, `hito-A`).
 
 ### Hitos
@@ -79,8 +80,8 @@ Hito (algo que un usuario real puede usar)  →  Fase (2–4 semanas)  →  Épi
 |---|---|---|---|---|
 | ✅ **0. Fundaciones** | 0 | Registrarse e iniciar sesión. | — | 1–2 |
 | **A. Beta cerrada** | 1, 2, 3 y primer despliegue | Onboarding, lecciones diarias, streak, Free Talk con reporte, tutor y editar su perfil. | IT, Etapa 1, unidades 1–6 (~36 lecciones), a mano | 7–10 |
-| **B. Ruta C1** | 4, 5, 6 | Ir de B1 a C1 de punta a punta, con checkpoints, banco de errores y recordatorios. | IT, etapas 1–5 (~495 lecciones), con generación y revisión | 8–9 |
-| **C. Ruta C2** | 8 | Seguir de C1 a C2 con ejercicios avanzados. | IT, etapas 6–7 (~225 lecciones) | 2–3 |
+| **B. Ruta C1** | 4, 5, 6 | Ir de B1 a C1 de punta a punta, con checkpoints, banco de errores y recordatorios. | IT, etapas 1–5 (~804 lecciones), con generación y revisión | 8–9 |
+| **C. Ruta C2** | 8 | Seguir de C1 a C2 con ejercicios avanzados. | IT, etapas 6–7 (~462 lecciones) | 2–3 |
 | Producción | 7 | — | — | Continuo |
 
 ### Épicas
@@ -127,14 +128,14 @@ Cada fase termina con algo usable. Las estimaciones son para una persona a medio
 
 **Objetivo:** el ciclo diario básico: abrir la app → hacer una lección → ganar XP → mantener el streak.
 
-**Avance (2026-12-09):**
+**Avance (2026-12-14):**
 
-- Listos: E04 (currículo), E03 sin la prueba de ubicación, E02, el cambio de contraseña, E05/E06 (camino, reproductor y los 5 ejercicios) y E07 (XP, meta diaria, streak y freezes).
-- El audio usa por ahora la voz del navegador, y la grabación no se sube hasta E08 ([ADR 0008](decisions/0008-audio-del-mvp.md)).
-- Siguen: la prueba de ubicación y el resto del contenido de la Etapa 1 (6 de ~36 lecciones escritas).
+- Listos: E04 (currículo), E03 con la prueba de ubicación provisional ([ADR 0009](decisions/0009-prueba-de-ubicacion-provisional.md)), E02, el cambio de contraseña, E05/E06 (camino, reproductor y los 5 ejercicios) y E07 (XP, meta diaria, streak y freezes).
+- El audio usa por ahora la voz del navegador ([ADR 0008](decisions/0008-audio-del-mvp.md)); la grabación ya se sube y se guarda en el perfil ([ADR 0010](decisions/0010-grabaciones-y-foto-de-perfil.md)), pero no se transcribe hasta E08.
+- Siguen: el resto del contenido de la Etapa 1 (6 de ~36 lecciones escritas) y la Ola 0 de [pendientes-y-plan.md](pendientes-y-plan.md).
 
 - [x] [E03] **Onboarding**: área profesional (IT en el MVP), subárea, **meta de nivel (C1 o C2)**, minutos diarios (10/20/30/45/60) con el tiempo estimado hasta la meta (fórmula de [sizing.md](sizing.md#1-tiempo-del-estudiante)), zona horaria e idioma de las explicaciones (EN/ES).
-- [ ] [E03] **Prueba de ubicación** (ver [learning-methodology.md](learning-methodology.md#2-prueba-de-ubicación)): bloque de listening + 2 respuestas habladas cortas. Resultado: B1, B1+, B2, B2+, C1 o "no admitido". Con C1, el usuario queda listo para el tramo C2, que se abre en la Fase 8; mientras tanto practica en la Etapa 5.
+- [x] [E03] **Prueba de ubicación**, provisional hasta E08/E09: el nivel sale solo del listening y las tareas habladas se graban sin puntuar ([ADR 0009](decisions/0009-prueba-de-ubicacion-provisional.md)). Diseño completo en [learning-methodology.md](learning-methodology.md#2-prueba-de-ubicación)): bloque de listening + 2 respuestas habladas cortas. Resultado: B1, B1+, B2, B2+, C1 o "no admitido". Con C1, el usuario queda listo para el tramo C2, que se abre en la Fase 8; mientras tanto practica en la Etapa 5.
 - [x] [E02] **Perfil y ajustes** (página `/profile`):
   - Cuenta: nombre visible; el email se muestra pero no se edita todavía (cambiarlo necesita verificación por correo, Fase 6).
   - Aprendizaje: área y subárea, meta de nivel (C1/C2) y meta diaria.
@@ -195,7 +196,7 @@ Diseño en [ADR 0004](decisions/0004-ai-tutor.md).
 - [ ] [E04, E11] Generación de variantes de lección por área con Claude **en tiempo de contenido** (no en cada visita), revisadas y guardadas en caché por `(plantilla, área, etapa)`.
 - [ ] [E06] Nuevos ejercicios: `four_three_two` (técnica 4/3/2), `roleplay_ai` (conversación con un personaje: entrevista, stand-up, cliente), `retell` (escuchar y resumir), `explain_concept` (explicar un concepto de tu área), `debate`, `rapid_fire` (respuestas rápidas), `minimal_pairs`.
 - [ ] [E11] Recomendador de la próxima lección según debilidades detectadas.
-- [ ] [Contenido] Etapas 1–5 de IT completas (~495 lecciones) con plantilla → generación → validación → revisión.
+- [ ] [Contenido] Etapas 1–5 de IT completas (~804 lecciones) con plantilla → generación → validación → revisión.
 
 ### Fase 5 — Pronunciación, banco de errores y evaluaciones (3 semanas)
 
@@ -227,7 +228,7 @@ Diseño en [ADR 0004](decisions/0004-ai-tutor.md).
 - [ ] [E03, E14] Colocación: un resultado C1 en la prueba de ubicación entra en la Etapa 6.
 - [ ] [E06, E14] Ejercicios C2: `impromptu`, `register_shift`, `mediation`, `implicit_meaning`, `qa_defense` (ver [learning-methodology.md §6](learning-methodology.md#6-técnicas-tipos-de-ejercicio)).
 - [ ] [E09, E14] Reportes y feedback calibrados para C2: matiz, registro y precisión en lugar de errores básicos.
-- [ ] [Contenido] Etapas 6–7 de IT (~225 lecciones), con audio de varias voces, acentos y velocidad real.
+- [ ] [Contenido] Etapas 6–7 de IT (~462 lecciones), con audio de varias voces, acentos y velocidad real.
 
 **Hecho cuando:** un usuario en la Etapa 5 aprueba su checkpoint, elige seguir a C2 y completa una lección de `mediation` con feedback de nivel C2.
 
@@ -242,7 +243,7 @@ Diseño en [ADR 0004](decisions/0004-ai-tutor.md).
 | Errores de transcripción tomados como errores del usuario | Usar la confianza por palabra: con confianza baja se marca "posible pronunciación", no "error de gramática". |
 | Contenido generado de baja calidad | Generación en tiempo de contenido con revisión y validación de esquema, nunca directo al usuario sin pasar por el validador. |
 | Alcance demasiado grande | Fases cortas con un "hecho cuando" verificable; nada de la fase N+1 entra antes de cerrar la N. Los hitos A, B y C se pueden lanzar por separado. |
-| Producir el contenido (~720 lecciones por área) | Pista paralela con metas medidas por `echopath content stats`; generación con revisión desde la Fase 4; las plantillas se reutilizan entre áreas. |
+| Producir el contenido (~1,266 lecciones por área) | Pista paralela con metas medidas por `echopath content stats`; generación con revisión desde la Fase 4; las plantillas se reutilizan entre áreas. |
 | Listening C2 poco natural con TTS | Diálogos con varias voces, estilos y acentos; velocidad real; evaluar audio auténtico con licencia antes de la Fase 8. |
 | Metas de horas mal calibradas | El checkpoint decide el avance, no solo las horas; ajustar `target_hours` con datos de la beta. |
 
@@ -251,9 +252,5 @@ Diseño en [ADR 0004](decisions/0004-ai-tutor.md).
 ## 6. Cómo seguir
 
 1. Leer [architecture.md](architecture.md) y las reglas en `.cursor/rules/` (o [CLAUDE.md](../CLAUDE.md)).
-2. Siguiente: **Fase 1** en la rama `feature/fase-1-mvp-camino`. Orden sugerido:
-   1. E04 currículo.
-   2. E03 onboarding con E02 perfil (comparten el modelo `learner_profiles`).
-   3. E05/E06 camino y reproductor.
-   4. E07 gamificación.
+2. Siguiente: las olas de [pendientes-y-plan.md](pendientes-y-plan.md#3-plan-de-implementación): estabilizar (Ola 0), dejar todo listo para usuarios reales (Ola 1) y luego la **Fase 2**. El contenido de la Etapa 1 avanza en paralelo.
 3. Cada cambio de stack nuevo necesita un ADR en `docs/decisions/` antes de instalar dependencias.

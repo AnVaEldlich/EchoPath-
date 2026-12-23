@@ -1,0 +1,77 @@
+id: s2-code-review-receiving-reacting-to-feedback
+order: 1
+title: Reacting to feedback
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks for the detailed review, I really appreciate it. I agree with most of your comments, especially the one about the error messages. I hadn't thought about that. I'll fix them this afternoon. There are two comments I'd like to discuss, because I'm not sure I understood them correctly.
+        voice: en-US-AndrewNeural
+      question: What will the speaker do this afternoon?
+      options:
+        - Cancel the pull request
+        - Start a new project
+        - Fix the error messages
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Thanks for the detailed review, I really appreciate it.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I agree with most of your comments.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: There are two comments I'd like to discuss.
+        voice: en-GB-SoniaNeural
+      accept:
+        - There are two comments I'd like to discuss.
+        - There are two comments I would like to discuss.
+  - type: shadowing
+    payload:
+      audio:
+        text: Thanks for the detailed review, I really appreciate it. I agree with most of your comments, especially the one about the error messages. I hadn't thought about that. I'll fix them this afternoon. There are two comments I'd like to discuss, because I'm not sure I understood them correctly.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'You received a long list of review comments. React professionally: thank the reviewer, say which you agree with and ask about the ones you do not understand.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Thanks for the detailed review.
+        - I agree with ...
+        - I hadn't thought about that.
+        - I'd like to discuss ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: To be honest, my first reaction was a bit defensive, but after thinking about it, you're right. The code is hard to follow, and a new person would be confused. I'll rewrite that part and add a short explanation, so the next reader understands it faster.
+        voice: en-GB-SoniaNeural
+      question: How did the speaker feel first and what did they decide?
+      expected_ideas:
+        - they felt defensive at first
+        - decided the reviewer is right
+        - will rewrite and add an explanation
+  - type: speak_prompt
+    payload:
+      prompt: A review comment hurt your pride at first. Describe honestly how you felt, how you changed your mind and what you did with the feedback.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - My first reaction was ...
+        - After thinking about it, ...
+        - You're right that ...
+        - I'll rewrite ... so that ...

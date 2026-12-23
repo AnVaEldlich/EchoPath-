@@ -32,6 +32,8 @@ function completed(result: Partial<PlacementResult>): Placement {
       can_retake: false,
       ...result,
     },
+    can_start_new: false,
+    new_test_from: "2027-01-13T15:00:00Z",
   };
 }
 
@@ -74,5 +76,16 @@ describe("PlacementTest", () => {
     expect(await screen.findByRole("heading", { name: "Let's build up to B1 first" })).toBeInTheDocument();
     expect(screen.getByText(/take the test again on/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Take the test again" })).not.toBeInTheDocument();
+  });
+
+  it("lets a learner who skipped take the test, without skipping again", async () => {
+    mockPlacement({ ...completed({}), status: "skipped", result: null, can_start_new: true, new_test_from: null });
+    renderWithQuery(<PlacementTest alreadyPlaced startStage={1} />);
+
+    expect(await screen.findByRole("heading", { name: "Check your starting point" })).toBeInTheDocument();
+    expect(screen.getByText(/only move you forward/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start the test" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Not now" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: /Skip/ })).not.toBeInTheDocument();
   });
 });

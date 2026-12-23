@@ -32,7 +32,7 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
-    preDeployCommand: alembic upgrade head
+    preDeployCommand: ./predeploy.sh # migraciones + echopath content sync
     autoDeploy: true
     envVars: &api-env
       - key: APP_ENV
@@ -44,6 +44,8 @@ services:
         fromDatabase: { name: echopath-db, property: connectionString }
       - key: REDIS_URL
         fromService: { type: keyvalue, name: echopath-redis, property: connectionString }
+      - key: TRUSTED_PROXY_HOPS
+        value: "2" # proxy de Render + rewrite de Vercel; verificar en staging (docs/deployment.md)
       - key: WEB_ORIGIN
         sync: false # https://tu-dominio
       - key: S3_ENDPOINT_URL

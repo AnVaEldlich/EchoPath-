@@ -1,0 +1,76 @@
+id: s2-clarifying-and-confirming-asking-for-more-detail
+order: 3
+title: Asking for more detail
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: That's interesting, but can you give me a bit more detail? When you say the system is slow, do you mean the page load or the API response? And does it happen all the time, or only at certain hours? Without that information, it's hard for me to know where to start looking.
+        voice: en-US-EmmaNeural
+      question: What does the speaker want to find out?
+      options:
+        - Who caused the problem
+        - What exactly is slow and when
+        - How much it will cost to fix
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Can you give me a bit more detail?
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: When you say it's slow, what do you mean exactly?
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Does it happen all the time, or only at certain hours?
+        voice: en-US-AvaNeural
+      accept:
+        - Does it happen all the time, or only at certain hours?
+  - type: shadowing
+    payload:
+      audio:
+        text: That's interesting, but can you give me a bit more detail? When you say the system is slow, do you mean the page load or the API response? And does it happen all the time, or only at certain hours? Without that information, it's hard for me to know where to start looking.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: A colleague says "the app is broken" without details. Ask three precise questions to understand the problem.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Can you give me a bit more detail?
+        - When you say ..., do you mean ...?
+        - Does it happen ...?
+        - Since when?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'd like to understand the request better. Is this for all customers, or just the new ones? And is it urgent, or can it wait for the next release? I don't want to start working before we're clear about the scope.
+        voice: en-US-AvaNeural
+      question: What two things does the speaker ask about?
+      expected_ideas:
+        - whether it is for all customers or just new ones
+        - whether it is urgent or can wait
+        - wants clarity on the scope before starting
+  - type: speak_prompt
+    payload:
+      prompt: A client asks for a "small change" with very little information. Ask questions to find out the scope, the deadline and who will use it, and say what you need before you can start.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Could you walk me through ...?
+        - Is this for ... or just ...?
+        - Is it urgent, or can it wait?
+        - Before I start, I need to know ...
