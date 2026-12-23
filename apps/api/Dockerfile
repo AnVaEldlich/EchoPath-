@@ -17,7 +17,7 @@ WORKDIR /app/apps/api
 COPY apps/api/pyproject.toml apps/api/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY apps/api/alembic.ini apps/api/docker-entrypoint.sh apps/api/predeploy.sh ./
+COPY apps/api/alembic.ini apps/api/docker-entrypoint.sh apps/api/predeploy.sh apps/api/start.sh ./
 COPY apps/api/migrations ./migrations
 COPY apps/api/src ./src
 COPY content /app/content
