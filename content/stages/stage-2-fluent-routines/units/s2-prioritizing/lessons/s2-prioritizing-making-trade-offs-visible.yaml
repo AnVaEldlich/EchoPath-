@@ -1,0 +1,77 @@
+id: s2-prioritizing-making-trade-offs-visible
+order: 4
+title: Making trade-offs visible
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Every option has a cost, so let me show the trade-offs. If we choose speed, we release on Friday, but we'll have fewer features and more technical debt. If we choose quality, we release in two weeks with all the features. If we choose a balance, we release next Wednesday with the main features. I recommend the balance, but it's your decision.
+        voice: en-GB-SoniaNeural
+      question: What does the speaker recommend?
+      options:
+        - The fastest option
+        - The highest quality option
+        - The balanced option
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Every option has a cost, so let me show the trade-offs.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: If we choose speed, we'll have more technical debt.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I recommend the balance, but it's your decision.
+        voice: en-US-AndrewNeural
+      accept:
+        - I recommend the balance, but it's your decision.
+        - I recommend the balance, but it is your decision.
+  - type: shadowing
+    payload:
+      audio:
+        text: Every option has a cost, so let me show the trade-offs. If we choose speed, we release on Friday, but we'll have fewer features and more technical debt. If we choose quality, we release in two weeks with all the features. If we choose a balance, we release next Wednesday with the main features. I recommend the balance, but it's your decision.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Present three options for a project to your manager: fast, high quality and balanced. Explain the cost of each one and recommend one.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Every option has a cost.
+        - If we choose speed, ...
+        - If we choose quality, ...
+        - I recommend ..., but it's your decision.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I want to be sure you understand what we are giving up. By choosing the fast option, we will not be able to add new features for about a month, because we will be fixing the technical debt. If that's acceptable, I'm happy to proceed with the plan.
+        voice: en-US-AndrewNeural
+      question: What will the team give up with the fast option?
+      expected_ideas:
+        - new features for about a month
+        - they will be fixing technical debt
+        - the speaker wants the manager to understand it
+  - type: speak_prompt
+    payload:
+      prompt: A manager chooses the risky option. Check that they understand the consequences, state the main risk once in clear words and say how you will support the decision anyway.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I want to be sure you understand ...
+        - By choosing this, we give up ...
+        - The main risk is ...
+        - Whatever you decide, I'll support it.

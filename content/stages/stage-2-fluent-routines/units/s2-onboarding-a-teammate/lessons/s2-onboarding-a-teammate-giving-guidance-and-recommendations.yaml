@@ -1,0 +1,77 @@
+id: s2-onboarding-a-teammate-giving-guidance-and-recommendations
+order: 3
+title: Giving guidance and recommendations
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: My advice for your first weeks is to focus on small tasks first. Pick a simple bug and fix it end to end, from the ticket to the deployment. That way you learn the whole process without too much pressure. I'd also recommend that you read the last three post-incident reviews. They teach you more than any manual.
+        voice: en-US-EmmaNeural
+      question: What does the speaker recommend reading?
+      options:
+        - The last three post-incident reviews
+        - The whole code
+        - The company handbook
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: My advice for your first weeks is to focus on small tasks.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Fix a simple bug from the ticket to the deployment.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'd recommend that you read the last post-incident reviews.
+        voice: en-US-AvaNeural
+      accept:
+        - I'd recommend that you read the last post-incident reviews.
+        - I would recommend that you read the last post-incident reviews.
+  - type: shadowing
+    payload:
+      audio:
+        text: My advice for your first weeks is to focus on small tasks first. Pick a simple bug and fix it end to end, from the ticket to the deployment. That way you learn the whole process without too much pressure. I'd also recommend that you read the last three post-incident reviews. They teach you more than any manual.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Give a new teammate advice for their first month. Include what to do first, what to avoid and one thing that helped you when you started.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - My advice is to ...
+        - I'd recommend that you ...
+        - Try to avoid ...
+        - What helped me was ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Don't hesitate to ask for help, even if you think the question is basic. I'd rather answer ten questions now than find a big problem in your work later. If I'm busy, I'll tell you, and we can find a time. There's no need to struggle alone.
+        voice: en-US-AvaNeural
+      question: Why does the speaker want questions?
+      expected_ideas:
+        - prefers answering questions now than finding problems later
+        - no need to struggle alone
+        - will say if busy
+  - type: speak_prompt
+    payload:
+      prompt: A new teammate is afraid of asking too many questions. Reassure them, explain your reasoning and set a simple way to ask for help without interrupting your work.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Don't hesitate to ask for help.
+        - I'd rather ... than ...
+        - If I'm busy, I'll tell you.
+        - There's no need to ...

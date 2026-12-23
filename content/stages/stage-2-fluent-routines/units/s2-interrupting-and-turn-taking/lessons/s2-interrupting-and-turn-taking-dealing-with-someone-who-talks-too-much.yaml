@@ -1,0 +1,76 @@
+id: s2-interrupting-and-turn-taking-dealing-with-someone-who-talks-too-much
+order: 3
+title: Dealing with someone who talks too much
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks, Mark, that's very useful. I'm conscious of the time, so let me stop you there and hear from a few other people. We can keep talking about the technical details after the meeting if you like. Does anyone else have a different view on this?
+        voice: en-US-EmmaNeural
+      question: What does the speaker do in this situation?
+      options:
+        - Asks Mark to leave the meeting
+        - Agrees with everything Mark says
+        - Politely stops Mark and invites others
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Thanks, that's very useful.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'm conscious of the time, so let me stop you there.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: We can keep talking about it after the meeting.
+        voice: en-US-AvaNeural
+      accept:
+        - We can keep talking about it after the meeting.
+  - type: shadowing
+    payload:
+      audio:
+        text: Thanks, Mark, that's very useful. I'm conscious of the time, so let me stop you there and hear from a few other people. We can keep talking about the technical details after the meeting if you like. Does anyone else have a different view on this?
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: A colleague has been talking for five minutes about a small detail. Thank them, politely end their turn and move the discussion forward.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Thanks, that's very useful.
+        - I'm conscious of the time.
+        - Let's take that offline.
+        - Does anyone else want to ...?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I understand that this is important to you, but I think we've gone a bit off topic. Why don't we create a separate meeting to talk about the migration in detail? Then we can use today's time to decide about the release.
+        voice: en-US-AvaNeural
+      question: What does the speaker suggest?
+      expected_ideas:
+        - a separate meeting about the migration
+        - use today's time to decide about the release
+        - they went off topic
+  - type: speak_prompt
+    payload:
+      prompt: The meeting is going off topic and two people are arguing. Bring the conversation back to the agenda, suggest a separate meeting for the side topic and keep a positive tone.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I think we've gone a bit off topic.
+        - Why don't we set up a separate meeting?
+        - Let's get back to the agenda.
+        - I appreciate both points of view.

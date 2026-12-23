@@ -1,0 +1,53 @@
+id: s2-emails-out-loud-speak-up-from-an-inbox-to-a-spoken-update
+order: 6
+title: 'Speak up: from an inbox to a spoken update'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Good morning, everyone. I want to tell you about three emails from this week. First, the client wrote to say they're happy with the new design, but they want a faster home page. I'd like to answer them today, politely, and give a realistic date. Second, a vendor asked us to renew our monitoring license. We'll need a decision before the end of the month. Third, I had to say no to an extra project, because our schedule is full. I explained the reason and offered another option. Does anyone have comments before I send the replies?
+        voice: en-US-AvaNeural
+      question: What does the speaker plan to do before sending the replies?
+      expected_ideas:
+        - ask if anyone has comments
+        - answer the client with a realistic date
+        - the license needs a decision
+  - type: shadowing
+    payload:
+      audio:
+        text: Good morning, everyone. I want to tell you about three emails from this week. First, the client wrote to say they're happy with the new design, but they want a faster home page. I'd like to answer them today, politely, and give a realistic date. Second, a vendor asked us to renew our monitoring license. We'll need a decision before the end of the month. Third, I had to say no to an extra project, because our schedule is full. I explained the reason and offered another option. Does anyone have comments before I send the replies?
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Does anyone have comments before I send the replies?
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Give a two-minute spoken briefing of the three most important emails of your week. Summarize each one, say what you will answer and ask for opinions on the most difficult one. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - I want to tell you about ...
+        - First, ... Second, ... Third, ...
+        - I'd like to answer ...
+        - Does anyone have comments?
+  - type: speak_prompt
+    payload:
+      prompt: 'Now choose one of the difficult emails and say out loud how you will answer it: the greeting, the first sentence, the main message, the next step and the closing.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'll start with ...
+        - The first sentence will be ...
+        - I'll explain that ...
+        - I'll close by ...

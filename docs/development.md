@@ -36,8 +36,20 @@ pnpm dev                      # web :3000, API :8000 (recarga en caliente) y wor
 | `pnpm gen:api` | Exporta el OpenAPI del API y regenera `packages/api-client`. Córrelo tras cambiar un endpoint o schema; CI falla si queda desactualizado. |
 | `cd apps/api && uv run alembic revision --autogenerate -m "..."` | Nueva migración (revísala antes de commitear). |
 | `pnpm content:sync` | Valida `content/` y lo carga en la base de datos. Córrelo tras editar el YAML. Idempotente: lo que se borra del YAML queda archivado, no se elimina. |
+| `pnpm content:difficulty` | Comprueba que la dificultad sube por etapa ([guía](progresion-de-dificultad.md)): palabras de shadowing, duración de las respuestas habladas, frases meta y ejercicios por lección. Sale con código 1 si hay avisos. |
 | `pnpm content:stats` | Lecciones escritas contra la meta de cada etapa (`docs/sizing.md`). |
 | `pnpm infra:down` | Detiene los contenedores (los datos quedan en volúmenes). |
+
+## Cuenta de administrador
+
+Para ver todas las etapas con todas las lecciones abiertas (revisar contenido o probar funciones), haz admin a tu cuenta local ([ADR 0015](decisions/0015-rol-admin.md)):
+
+```powershell
+cd apps/api
+uv run echopath users set-role tu-correo@ejemplo.com admin
+```
+
+`learner` lo deshace. Aplica en la siguiente petición; recarga la página. Las lecciones siguen pidiendo su habla mínima para cerrarse. Para probar el desbloqueo normal, usa otra cuenta.
 
 ## Pruebas del API
 

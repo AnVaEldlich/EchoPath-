@@ -685,6 +685,29 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /**
+         * GoalOut
+         * @description Hours of speaking and listening practice to reach the level the learner chose.
+         */
+        GoalOut: {
+            /** Target Level */
+            target_level: string;
+            /**
+             * Hours
+             * @description From the learner's start stage to the end of the level
+             */
+            hours: number;
+            /**
+             * Practice Hours
+             * @description Practised so far, every stage included
+             */
+            practice_hours: number;
+            /**
+             * Speaking Hours
+             * @description The part of `practice_hours` spent speaking
+             */
+            speaking_hours: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -814,6 +837,13 @@ export interface components {
         PathOut: {
             /** Stages */
             stages: components["schemas"]["PathStageOut"][];
+            goal: components["schemas"]["GoalOut"];
+            /**
+             * Unlocked All
+             * @description Admin view: every stage and lesson is open (ADR 0015)
+             * @default false
+             */
+            unlocked_all: boolean;
             /**
              * Current Lesson Id
              * @description The next lesson to do, if any
@@ -845,18 +875,26 @@ export interface components {
             level: string;
             /** Title */
             title: string;
-            /** Target Hours */
+            /**
+             * Target Hours
+             * @description The stage's goal: the researched practice hours
+             */
             target_hours: number;
             /** Practice Hours */
             practice_hours: number;
             /**
+             * Unlock Hours
+             * @description Hours the stage needs before the next one opens: the part of `target_hours` its published content can give (ADR 0014)
+             */
+            unlock_hours: number;
+            /**
              * Hours Met
-             * @description The stage's practice hours are done
+             * @description `practice_hours` reached `unlock_hours`
              */
             hours_met: boolean;
             /**
              * Locked By Hours
-             * @description Closed until the stage before it reaches its practice hours
+             * @description Closed until the stage before it reaches its `unlock_hours`
              */
             locked_by_hours: boolean;
             /**
@@ -1250,6 +1288,12 @@ export interface components {
              * @enum {string}
              */
             status: "pending_placement" | "active" | "not_admitted" | "deleted";
+            /**
+             * Role
+             * @default learner
+             * @enum {string}
+             */
+            role: "learner" | "admin";
             /**
              * Created At
              * Format: date-time

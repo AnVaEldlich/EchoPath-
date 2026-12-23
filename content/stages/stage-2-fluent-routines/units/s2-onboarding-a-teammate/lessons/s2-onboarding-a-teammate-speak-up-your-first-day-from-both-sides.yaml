@@ -1,0 +1,53 @@
+id: s2-onboarding-a-teammate-speak-up-your-first-day-from-both-sides
+order: 6
+title: 'Speak up: your first day, from both sides'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Welcome to the team, we're really happy that you're here. Let me explain how we work. We have a stand-up every morning at ten, sprint planning every two weeks, and we use the chat for quick questions. My advice is to start with a small bug and fix it from the ticket to the deployment. Don't hesitate to ask for help, even if the question is basic. I'd rather answer ten questions now than find a problem later. After your first pull request, I'll give you some feedback. In a few weeks, I'd like to hear your fresh point of view, so please be honest. We're glad you're here.
+        voice: en-US-AvaNeural
+      question: When will the speaker ask for the newcomer's point of view?
+      expected_ideas:
+        - in a few weeks
+        - wants honesty
+        - the newcomer has a fresh perspective
+  - type: shadowing
+    payload:
+      audio:
+        text: Welcome to the team, we're really happy that you're here. Let me explain how we work. We have a stand-up every morning at ten, sprint planning every two weeks, and we use the chat for quick questions. My advice is to start with a small bug and fix it from the ticket to the deployment. Don't hesitate to ask for help, even if the question is basic. I'd rather answer ten questions now than find a problem later. After your first pull request, I'll give you some feedback. In a few weeks, I'd like to hear your fresh point of view, so please be honest. We're glad you're here.
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'd rather answer ten questions now than find a problem later.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Onboard a new teammate in a two-minute speech. Welcome them, explain how the team works, give advice, say you will give feedback and promise a check-in later. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Welcome to the team.
+        - Let me explain how we work.
+        - My advice is to ...
+        - I'd like to hear your point of view.
+  - type: speak_prompt
+    payload:
+      prompt: Now you are the new teammate answering at your first one-on-one. Say how you feel, one thing that surprised you, one thing that is unclear and what you want to achieve in the first month.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - So far, I'm really enjoying ...
+        - One thing that surprised me is ...
+        - It would help me to understand ...
+        - In the first month, I'd like to ...

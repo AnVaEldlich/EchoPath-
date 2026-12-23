@@ -1,0 +1,76 @@
+id: s2-chat-and-calls-joining-and-starting-a-call
+order: 1
+title: Joining and starting a call
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Hi, can you hear me okay? I'm going to turn my camera on in a second. Sorry, I was on mute. Let's wait a minute for Anna to join. While we wait, I'll share my screen. Can everyone see my screen? Great, let's start with the dashboard.
+        voice: en-US-AndrewNeural
+      question: Why did the speaker wait before starting?
+      options:
+        - Anna had not joined yet
+        - The screen was not working
+        - The speaker was on mute
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Hi, can you hear me okay?
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Sorry, I was on mute.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Can everyone see my screen?
+        voice: en-GB-SoniaNeural
+      accept:
+        - Can everyone see my screen?
+  - type: shadowing
+    payload:
+      audio:
+        text: Hi, can you hear me okay? I'm going to turn my camera on in a second. Sorry, I was on mute. Let's wait a minute for Anna to join. While we wait, I'll share my screen. Can everyone see my screen? Great, let's start with the dashboard.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: You start a video call with your team. Check the audio, wait for a late person and share your screen before you begin.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Can you hear me okay?
+        - Sorry, I was on mute.
+        - Let's give it a minute.
+        - Can everyone see my screen?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I think the connection is unstable on my side. If I freeze, please just keep going, and I'll catch up with the notes later. If it gets really bad, I'll turn off my camera and join by phone, and I'll message you in the chat.
+        voice: en-GB-SoniaNeural
+      question: What will the speaker do if the connection gets very bad?
+      expected_ideas:
+        - turn off the camera
+        - join by phone
+        - message in the chat
+  - type: speak_prompt
+    payload:
+      prompt: Your connection is bad and you have an important presentation in five minutes. Tell the team the problem, give a plan B and ask them for patience.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I think my connection is unstable.
+        - If I freeze, ...
+        - My plan B is to ...
+        - Thanks for your patience.

@@ -1,0 +1,53 @@
+id: s2-status-reports-speak-up-a-full-status-presentation
+order: 6
+title: 'Speak up: a full status presentation'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Good morning, everyone. This is the monthly status of the mobile project. In short, we are slightly behind, but the quality is good. We finished eighteen of the twenty planned features, and the number of crashes went down from two percent to point five percent. The main risk is the payment screen, which depends on an external vendor. If they are late, we will need an extra week. My recommendation is to move the release by one week and talk to the vendor now. For the business, this means a safer launch and fewer complaints. I'm happy to take your questions.
+        voice: en-US-AvaNeural
+      question: What does the speaker recommend?
+      expected_ideas:
+        - move the release by one week
+        - talk to the vendor now
+        - for a safer launch with fewer complaints
+  - type: shadowing
+    payload:
+      audio:
+        text: Good morning, everyone. This is the monthly status of the mobile project. In short, we are slightly behind, but the quality is good. We finished eighteen of the twenty planned features, and the number of crashes went down from two percent to point five percent. The main risk is the payment screen, which depends on an external vendor. If they are late, we will need an extra week. My recommendation is to move the release by one week and talk to the vendor now. For the business, this means a safer launch and fewer complaints. I'm happy to take your questions.
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: In short, we are slightly behind, but the quality is good.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Give a complete status presentation of a project (real or invented). Include the general status, two numbers, a trend, one risk, your recommendation and an invitation to ask questions. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - In short, we are ...
+        - We finished ... of ...
+        - The main risk is ...
+        - My recommendation is to ...
+  - type: speak_prompt
+    payload:
+      prompt: Now a manager challenges your recommendation and says it is too expensive. Answer with two arguments, accept one concern and propose an alternative.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I understand your concern about ...
+        - The reason I recommend it is ...
+        - The alternative would be to ...
+        - What do you think?

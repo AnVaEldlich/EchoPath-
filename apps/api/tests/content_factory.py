@@ -12,7 +12,7 @@ DOMAIN: dict[str, Any] = {
 }
 
 
-def stage(order: int = 1, track: str = "c1", hours: int = 25) -> dict[str, Any]:
+def stage(order: int = 1, track: str = "c1", hours: int = 25, planned: int = 10) -> dict[str, Any]:
     return {
         "id": f"stage-{order}",
         "order": order,
@@ -21,7 +21,7 @@ def stage(order: int = 1, track: str = "c1", hours: int = 25) -> dict[str, Any]:
         "title": f"Stage {order}",
         "target_hours": hours,
         "checkpoint_min_score": 2.0,
-        "planned_lessons": 10,
+        "planned_lessons": planned,
     }
 
 

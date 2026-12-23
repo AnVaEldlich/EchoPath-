@@ -3,6 +3,6 @@ order: 5
 track: c1
 level: "C1"
 title: C1 Gateway
-target_hours: 60
+target_hours: 124
 checkpoint_min_score: 4.0
-planned_lessons: 90
+planned_lessons: 186

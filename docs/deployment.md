@@ -48,7 +48,7 @@ Los planes gratuitos cambian; verifica los límites vigentes en cada sitio.
    $env:DATABASE_URL = "<cadena de Neon>"; $env:SECRET_KEY = "<la misma>"
    uv run echopath content sync
    ```
-   Repítelo cada vez que cambies `content/`.
+   Repítelo cada vez que cambies `content/`. Con la misma conexión puedes hacer admin a tu cuenta: `uv run echopath users set-role <tu-correo> admin` ([ADR 0015](decisions/0015-rol-admin.md)).
 7. Verifica `https://<api>.onrender.com/api/v1/health` → `status: ok`.
 
 ## 5. Web — Vercel (Hobby)

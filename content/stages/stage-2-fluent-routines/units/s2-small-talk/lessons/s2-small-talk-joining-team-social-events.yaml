@@ -1,0 +1,76 @@
+id: s2-small-talk-joining-team-social-events
+order: 3
+title: Joining team social events
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: There's a team dinner on Friday, and I hope you can come. It's not mandatory, of course, but it's a great chance to get to know everyone outside of work. We're thinking about an Italian restaurant, but we can choose something else. Are there any food restrictions that we should know about?
+        voice: en-US-EmmaNeural
+      question: What does the speaker ask?
+      options:
+        - If people can pay
+        - If people will arrive late
+        - If there are food restrictions
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: There's a team dinner on Friday, and I hope you can come.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: It's not mandatory, of course.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Are there any food restrictions we should know about?
+        voice: en-US-AvaNeural
+      accept:
+        - Are there any food restrictions we should know about?
+  - type: shadowing
+    payload:
+      audio:
+        text: There's a team dinner on Friday, and I hope you can come. It's not mandatory, of course, but it's a great chance to get to know everyone outside of work. We're thinking about an Italian restaurant, but we can choose something else. Are there any food restrictions that we should know about?
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: You are organizing a team dinner. Invite your colleagues, say when and where, tell them it is optional and ask about preferences.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - There's a team dinner on ...
+        - I hope you can come.
+        - It's not mandatory, but ...
+        - Are there any ...?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks for the invitation. I'd love to come, but I can't stay late because I have to pick up my kids. Would it be okay if I join for the first hour? I really want to be part of the team, even if I can only stay for a little while.
+        voice: en-US-AvaNeural
+      question: What is the speaker's situation?
+      expected_ideas:
+        - cannot stay late
+        - has to pick up kids
+        - wants to join for the first hour
+  - type: speak_prompt
+    payload:
+      prompt: You cannot attend a team event fully. Thank them, explain your limit without too much detail and propose what you can do.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Thanks for the invitation.
+        - I'd love to come, but ...
+        - Would it be okay if ...?
+        - I really want to be part of ...

@@ -1,0 +1,76 @@
+id: s2-prioritizing-saying-yes-with-conditions
+order: 5
+title: Saying yes with conditions
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Yes, we can do that, but only if a few things are true. We need the final design by Monday, we need access to the client's test server, and nobody can change the requirements after we start. If any of these conditions is not met, the deadline will have to move. Are you comfortable with that?
+        voice: en-US-BrianNeural
+      question: What happens if a condition is not met?
+      options:
+        - The deadline will move
+        - The project will be cancelled
+        - The price will go down
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Yes, we can do that, but only if a few things are true.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We need the final design by Monday.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: If any of these conditions is not met, the deadline will have to move.
+        voice: en-GB-RyanNeural
+      accept:
+        - If any of these conditions is not met, the deadline will have to move.
+  - type: shadowing
+    payload:
+      audio:
+        text: Yes, we can do that, but only if a few things are true. We need the final design by Monday, we need access to the client's test server, and nobody can change the requirements after we start. If any of these conditions is not met, the deadline will have to move. Are you comfortable with that?
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Accept a difficult request with conditions. Say yes, list three conditions clearly and explain what happens if they are not met.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Yes, we can do that, but only if ...
+        - We need ... by ...
+        - If any of these is not met, ...
+        - Are you comfortable with that?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Great, so we agree on the plan. To make sure we're on the same page, I'll send you an email with the conditions we discussed. Please reply with a short confirmation. That way, if there's a change later, we can look at the same document.
+        voice: en-GB-RyanNeural
+      question: Why will the speaker send an email?
+      expected_ideas:
+        - to confirm the conditions in writing
+        - to have one shared document
+        - so changes can be discussed later
+  - type: speak_prompt
+    payload:
+      prompt: After a verbal agreement with a client, explain why you want to put it in writing, what you will include in the message and how the client should answer.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - To make sure we're on the same page, ...
+        - I'll send you ...
+        - Please reply with ...
+        - That way, if there's a change, ...

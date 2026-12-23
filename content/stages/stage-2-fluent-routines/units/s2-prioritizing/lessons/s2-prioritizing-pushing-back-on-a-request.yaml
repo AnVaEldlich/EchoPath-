@@ -1,0 +1,76 @@
+id: s2-prioritizing-pushing-back-on-a-request
+order: 2
+title: Pushing back on a request
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I understand why this is important to you, but I'm afraid we can't do it this week. We're in the middle of a major release, and adding this would put the whole release at risk. What we can do is include it in the next sprint, and in the meantime, I can give you a simple workaround.
+        voice: en-GB-RyanNeural
+      question: What does the speaker offer instead?
+      options:
+        - The next sprint and a workaround
+        - Doing it today
+        - Cancelling the release
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I understand why this is important to you, but I'm afraid we can't do it this week.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Adding this would put the whole release at risk.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: What we can do is include it in the next sprint.
+        voice: en-US-BrianNeural
+      accept:
+        - What we can do is include it in the next sprint.
+  - type: shadowing
+    payload:
+      audio:
+        text: I understand why this is important to you, but I'm afraid we can't do it this week. We're in the middle of a major release, and adding this would put the whole release at risk. What we can do is include it in the next sprint, and in the meantime, I can give you a simple workaround.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'A salesperson asks you for an urgent feature for a client. Push back politely: show you understand, explain the risk of doing it now and offer an alternative.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I understand why this is important.
+        - I'm afraid we can't ...
+        - It would put ... at risk.
+        - What we can do is ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I hear you, and I don't want to say no without understanding the problem. Can you tell me what happens if we deliver this in two weeks instead of this week? If the client could really leave, then we have to reconsider. Otherwise, I'd like to keep the plan.
+        voice: en-US-BrianNeural
+      question: What does the speaker ask?
+      expected_ideas:
+        - what happens if delivery is in two weeks
+        - whether the client could really leave
+        - wants to understand the problem before saying no
+  - type: speak_prompt
+    payload:
+      prompt: A senior manager insists on adding a feature in the middle of a sprint. Ask questions to understand the real urgency, say what you would have to remove and ask them to decide.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I hear you.
+        - What happens if we deliver this later?
+        - To add this, we'd have to remove ...
+        - Which one would you prefer?

@@ -1,0 +1,76 @@
+id: s2-status-reports-highlighting-risks
+order: 3
+title: Highlighting risks
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: There are two risks I'd like to highlight. The first one is that we depend on a single person for the deployment scripts, and that person goes on holiday next week. The second one is the license of the testing tool, which expires in March. Neither is critical today, but both could slow us down if we don't act.
+        voice: en-US-EmmaNeural
+      question: What is the first risk?
+      options:
+        - Depending on one person for deployment scripts
+        - A broken testing tool
+        - A lack of budget
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: There are two risks I'd like to highlight.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We depend on a single person for the deployment scripts.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Neither is critical today, but both could slow us down.
+        voice: en-US-AvaNeural
+      accept:
+        - Neither is critical today, but both could slow us down.
+  - type: shadowing
+    payload:
+      audio:
+        text: There are two risks I'd like to highlight. The first one is that we depend on a single person for the deployment scripts, and that person goes on holiday next week. The second one is the license of the testing tool, which expires in March. Neither is critical today, but both could slow us down if we don't act.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Present two risks to your team: say what each one is, how likely it is, how serious it would be and what you suggest to reduce it.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - There are two risks I'd like to highlight.
+        - The first one is ...
+        - It's likely / unlikely because ...
+        - To reduce it, we could ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: To be honest, I think the biggest risk is the schedule. We planned the work as if nothing could go wrong, but we already had two delays. I'd suggest adding a buffer of one week, and talking to the client now, before the situation becomes more difficult.
+        voice: en-US-AvaNeural
+      question: What does the speaker suggest?
+      expected_ideas:
+        - add a buffer of one week
+        - talk to the client now
+        - the biggest risk is the schedule
+  - type: speak_prompt
+    payload:
+      prompt: You think your project's plan is too optimistic. Tell your manager honestly, explain why with two facts and propose a more realistic plan.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - To be honest, I think ...
+        - We planned it as if ...
+        - We already had ...
+        - I'd suggest that we ...

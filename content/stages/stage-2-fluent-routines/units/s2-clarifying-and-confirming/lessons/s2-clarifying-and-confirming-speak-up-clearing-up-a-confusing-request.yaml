@@ -1,0 +1,53 @@
+id: s2-clarifying-and-confirming-speak-up-clearing-up-a-confusing-request
+order: 6
+title: 'Speak up: clearing up a confusing request'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Thanks for explaining the request. Let me make sure I understood. You want a new report for the sales team, with data from the last three months, and you need it by Friday. Is that right? Before I start, I have two questions. First, do you want the numbers by region or by product? Second, is the data from the old system good enough, or do we need to clean it first? Okay, great. So, to confirm: regional numbers, old data after a quick check, and delivery on Friday morning. I''ll send you a short summary by email so we have it in writing.'
+        voice: en-US-AvaNeural
+      question: What does the speaker plan to do at the end?
+      expected_ideas:
+        - send a summary by email
+        - deliver on Friday morning
+        - use regional numbers
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Thanks for explaining the request. Let me make sure I understood. You want a new report for the sales team, with data from the last three months, and you need it by Friday. Is that right? Before I start, I have two questions. First, do you want the numbers by region or by product? Second, is the data from the old system good enough, or do we need to clean it first? Okay, great. So, to confirm: regional numbers, old data after a quick check, and delivery on Friday morning. I''ll send you a short summary by email so we have it in writing.'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Before I start, I have two questions.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: 'A colleague asks you for something vague. Handle the full conversation: repeat what you understood, ask for details, point out one risk and confirm what you will deliver and when. Speak for at least two minutes.'
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Let me make sure I understood.
+        - Before I start, I have a few questions.
+        - One thing I'm worried about is ...
+        - So, to confirm, ...
+  - type: speak_prompt
+    payload:
+      prompt: Now imagine the person changes the request in the middle of the work. Explain politely what the change means for the deadline and ask them to confirm the new plan.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - That's a bigger change than it looks.
+        - It means that ...
+        - I can still deliver ... if ...
+        - Can you confirm that in writing?

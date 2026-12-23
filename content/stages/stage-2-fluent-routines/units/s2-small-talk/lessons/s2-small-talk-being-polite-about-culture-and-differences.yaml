@@ -1,0 +1,76 @@
+id: s2-small-talk-being-polite-about-culture-and-differences
+order: 4
+title: Being polite about culture and differences
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: In my country, people usually say what they think very directly, so sometimes I sound rude when I don't want to. If you ever feel that I was too direct, please tell me. I'm still learning how to give feedback in a softer way here. I prefer that you tell me, instead of feeling uncomfortable.
+        voice: en-GB-SoniaNeural
+      question: What does the speaker ask?
+      options:
+        - To be told if they sound too direct
+        - To speak more directly
+        - To change country
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: In my country, people usually say what they think very directly.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Sometimes I sound rude when I don't want to.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Please tell me if I was too direct.
+        voice: en-US-AndrewNeural
+      accept:
+        - Please tell me if I was too direct.
+  - type: shadowing
+    payload:
+      audio:
+        text: In my country, people usually say what they think very directly, so sometimes I sound rude when I don't want to. If you ever feel that I was too direct, please tell me. I'm still learning how to give feedback in a softer way here. I prefer that you tell me, instead of feeling uncomfortable.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Explain one cultural difference you noticed at work (communication, time, hierarchy). Describe it without judging and say how you are adapting.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - In my country, ...
+        - Here, people usually ...
+        - At first, it was surprising.
+        - Now I try to ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: That's interesting, I never thought about it like that. In my culture, being late by ten minutes is normal, but here, people really care about time. At the beginning I felt stressed, but now I understand it's a way to show respect. It's a good lesson for me.
+        voice: en-US-AndrewNeural
+      question: What did the speaker learn?
+      expected_ideas:
+        - being on time shows respect here
+        - being ten minutes late is normal in their culture
+        - at first they felt stressed
+  - type: speak_prompt
+    payload:
+      prompt: Share something you learned from a colleague with a different background. Say what was different, how you reacted at the beginning and what it taught you.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - That's interesting, I never thought about it like that.
+        - In my culture, ...
+        - At the beginning, I felt ...
+        - Now I understand that ...

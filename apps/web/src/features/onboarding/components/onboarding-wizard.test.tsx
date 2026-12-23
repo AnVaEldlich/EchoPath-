@@ -20,7 +20,7 @@ const OPTIONS: OnboardingOptions = {
   target_levels: ["C1", "C2"],
   daily_goals: [
     { minutes: 20, months_to_c1: 22, months_to_c2: 36 },
-    { minutes: 30, months_to_c1: 14, months_to_c2: 24 },
+    { minutes: 30, months_to_c1: 30, months_to_c2: 50 },
   ],
 };
 
@@ -49,7 +49,7 @@ describe("OnboardingWizard", () => {
     await user.click(await screen.findByRole("radio", { name: /C2 · Mastery/ }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(await screen.findByText("C2 from B1 in about 24 months")).toBeInTheDocument();
+    expect(await screen.findByText("C2 from B1 in about 4 years")).toBeInTheDocument();
   });
 
   it("saves the profile and the language, then opens the path", async () => {

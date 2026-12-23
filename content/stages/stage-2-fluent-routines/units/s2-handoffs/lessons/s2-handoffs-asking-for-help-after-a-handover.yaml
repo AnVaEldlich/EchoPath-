@@ -1,0 +1,77 @@
+id: s2-handoffs-asking-for-help-after-a-handover
+order: 5
+title: Asking for help after a handover
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Hi, sorry to bother you while you're on leave, but I have a quick question about the billing project. I found a part of the code with no tests, and I'm not sure if it's intentional. It's not urgent, so you can reply when you have time. Thanks a lot, and enjoy your break.
+        voice: en-US-BrianNeural
+      question: How urgent is the question?
+      options:
+        - It is not urgent
+        - It is extremely urgent
+        - It must be answered today
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Sorry to bother you while you're on leave.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I have a quick question about the billing project.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: It's not urgent, so you can reply when you have time.
+        voice: en-GB-RyanNeural
+      accept:
+        - It's not urgent, so you can reply when you have time.
+        - It is not urgent, so you can reply when you have time.
+  - type: shadowing
+    payload:
+      audio:
+        text: Hi, sorry to bother you while you're on leave, but I have a quick question about the billing project. I found a part of the code with no tests, and I'm not sure if it's intentional. It's not urgent, so you can reply when you have time. Thanks a lot, and enjoy your break.
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Contact a colleague on leave with a small question. Be respectful of their time: apologize briefly, ask your question clearly and say how urgent it is.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Sorry to bother you, but ...
+        - I have a quick question about ...
+        - It's not urgent.
+        - Thanks, and enjoy your break.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks for getting back to me so quickly. That's exactly what I needed to know. I'll add this explanation to the documentation, so the next person won't have to ask you the same question. Have a great rest of your leave.
+        voice: en-GB-RyanNeural
+      question: What will the speaker do with the answer?
+      expected_ideas:
+        - add it to the documentation
+        - so nobody asks the same question again
+        - thanks the colleague for answering quickly
+  - type: speak_prompt
+    payload:
+      prompt: A colleague helped you during their holiday. Thank them, explain how their answer solved the problem, say how you will keep the knowledge for the team and wish them a good rest.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Thanks for getting back to me.
+        - That was exactly what I needed.
+        - I'll add it to ...
+        - Have a great rest of your leave.

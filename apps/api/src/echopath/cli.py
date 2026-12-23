@@ -58,8 +58,31 @@ def _content(action: str, content_dir: Path | None) -> None:
         )
     elif action == "stats":
         print(render_stats(content_stats(_load(content_dir))))
+    elif action == "difficulty":
+        from echopath.modules.curriculum.difficulty import difficulty_report, render_difficulty
+
+        rows = difficulty_report(_load(content_dir))
+        print(render_difficulty(rows))
+        if any(row.warnings for row in rows):
+            sys.exit(1)
     else:
         asyncio.run(_sync(content_dir))
+
+
+async def _set_role(email: str, role: str) -> None:
+    from echopath.core.db import SessionFactory, engine
+    from echopath.modules.identity.models import UserRole
+    from echopath.modules.identity.service import set_user_role
+
+    try:
+        async with SessionFactory() as session:
+            found = await set_user_role(session, email, UserRole(role))
+    finally:
+        await engine.dispose()
+    if not found:
+        print(f"No account uses {email}.", file=sys.stderr)
+        sys.exit(1)
+    print(f"{email} is now {role}. It applies on the next request.")
 
 
 def main() -> None:
@@ -72,15 +95,26 @@ def main() -> None:
     content = commands.add_parser("content", help="Validate, load or measure content/")
     content.add_argument(
         "action",
-        choices=["validate", "sync", "stats"],
+        choices=["validate", "sync", "stats", "difficulty"],
         help="validate: check the YAML; sync: load it into the database; stats: compare it "
-        "with the plan in docs/sizing.md",
+        "with the plan in docs/sizing.md; difficulty: check that difficulty grows by stage "
+        "(exit 1 on warnings)",
     )
     content.add_argument("--dir", type=Path, default=None, help="Defaults to CONTENT_DIR")
+
+    users = commands.add_parser("users", help="Manage accounts")
+    user_commands = users.add_subparsers(dest="action", required=True)
+    set_role = user_commands.add_parser(
+        "set-role", help="admin: every stage and lesson open (ADR 0015); learner: the normal path"
+    )
+    set_role.add_argument("email")
+    set_role.add_argument("role", choices=["admin", "learner"])
 
     args = parser.parse_args()
     if args.command == "openapi":
         _openapi(args.output)
+    elif args.command == "users":
+        asyncio.run(_set_role(args.email, args.role))
     else:
         _content(args.action, args.dir)
 

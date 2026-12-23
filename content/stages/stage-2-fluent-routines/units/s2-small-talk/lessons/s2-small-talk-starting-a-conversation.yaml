@@ -1,0 +1,77 @@
+id: s2-small-talk-starting-a-conversation
+order: 1
+title: Starting a conversation
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Hi, I don't think we've met. I'm Carlos, I work in the data team. Are you new here? Nice to meet you. How are you finding the company so far? I remember my first week, it was a lot of information. If you need anything, just ask. We usually have lunch together at noon, so you're welcome to join.
+        voice: en-US-AndrewNeural
+      question: What does Carlos invite the new person to do?
+      options:
+        - Have lunch with the team at noon
+        - Move to the data team
+        - Attend a training course
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Hi, I don't think we've met.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: How are you finding the company so far?
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: You're welcome to join us for lunch.
+        voice: en-GB-SoniaNeural
+      accept:
+        - You're welcome to join us for lunch.
+        - You are welcome to join us for lunch.
+  - type: shadowing
+    payload:
+      audio:
+        text: Hi, I don't think we've met. I'm Carlos, I work in the data team. Are you new here? Nice to meet you. How are you finding the company so far? I remember my first week, it was a lot of information. If you need anything, just ask. We usually have lunch together at noon, so you're welcome to join.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: You meet a new colleague in the kitchen. Introduce yourself, ask about them, share one detail about yourself and invite them to something.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Hi, I don't think we've met.
+        - I work in ...
+        - How are you finding ...?
+        - You're welcome to join us.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks, that's very kind. I started on Monday, and everyone has been really friendly. I used to work at a smaller company, so it's a big change for me. I'm still learning the names of all the teams, but I'm sure I'll get used to it.
+        voice: en-GB-SoniaNeural
+      question: What is the speaker's situation?
+      expected_ideas:
+        - started on Monday
+        - used to work at a smaller company
+        - still learning the names of the teams
+  - type: speak_prompt
+    payload:
+      prompt: 'You are the new person. Answer the friendly questions: when you started, where you worked before, how you feel and one thing you hope to learn.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I started on ...
+        - I used to work at ...
+        - It's a big change for me.
+        - I'm sure I'll get used to it.

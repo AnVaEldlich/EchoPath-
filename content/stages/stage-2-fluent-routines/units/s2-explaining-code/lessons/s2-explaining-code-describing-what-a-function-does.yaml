@@ -1,0 +1,77 @@
+id: s2-explaining-code-describing-what-a-function-does
+order: 1
+title: Describing what a function does
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: This function takes a list of orders and returns the total amount for each customer. First, it groups the orders by customer. Then, for each group, it adds the prices and applies the discount, if there is one. If the list is empty, it returns an empty result instead of an error. It doesn't change the original list.
+        voice: en-US-AndrewNeural
+      question: What does the function return if the list is empty?
+      options:
+        - An error
+        - An empty result
+        - The original list
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: This function takes a list of orders and returns the total for each customer.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: It groups the orders by customer.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: It doesn't change the original list.
+        voice: en-GB-SoniaNeural
+      accept:
+        - It doesn't change the original list.
+        - It does not change the original list.
+  - type: shadowing
+    payload:
+      audio:
+        text: This function takes a list of orders and returns the total amount for each customer. First, it groups the orders by customer. Then, for each group, it adds the prices and applies the discount, if there is one. If the list is empty, it returns an empty result instead of an error. It doesn't change the original list.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Describe out loud what a function you know does: what it receives, what it returns, the main steps and one special case.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - This function takes ... and returns ...
+        - First, it ... Then, it ...
+        - If ..., it returns ...
+        - It doesn't change ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: The name of this method is a bit misleading. It says check, but it also saves the data and sends an email. That's three things in one. I'd split it into three smaller methods with clear names, so anyone can understand what happens without reading all the code.
+        voice: en-GB-SoniaNeural
+      question: What is the problem with the method?
+      expected_ideas:
+        - the name is misleading
+        - it does three things at once
+        - should be split into three smaller methods
+  - type: speak_prompt
+    payload:
+      prompt: A method has a name that does not match its behavior. Explain the problem, what the name suggests versus what the code does and a better design.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - The name is a bit misleading.
+        - It says ..., but it also ...
+        - That's ... things in one.
+        - I'd split it into ...

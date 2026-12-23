@@ -33,7 +33,9 @@ S2 = lesson("s2-talk", order=1, exercises=[QUIZ, TALK])
 
 @pytest.fixture
 async def content(tmp_path: Path) -> None:
-    root = write_content(tmp_path, stages=[stage(1, hours=1), stage(2, hours=1)], lessons=[S1])
+    # One lesson planned and written: opening Stage 2 asks for 60 % of the hour (ADR 0014).
+    stages = [stage(1, hours=1, planned=1), stage(2, hours=1, planned=1), stage(3, track="c2")]
+    root = write_content(tmp_path, stages=stages, lessons=[S1])
     add_unit(root, "stage-2", {"id": "s2-intro", "order": 1, "title": "Two", "domain": "it"}, [S2])
     async with SessionFactory() as session:
         await CurriculumService(session).sync(load_curriculum(root))
@@ -102,7 +104,7 @@ async def test_the_next_stage_waits_for_the_hours(learner: AsyncClient) -> None:
     await finish(learner, "s1-talk")
 
     path = (await learner.get(PATH)).json()
-    one, two = path["stages"]
+    one, two, _ = path["stages"]
     assert one["status"] == "active" and not one["hours_met"]
     assert two["status"] == "locked" and two["locked_by_hours"]
     assert two["units"][0]["lessons"][0]["status"] == "locked"
@@ -119,7 +121,7 @@ async def test_the_hours_open_the_next_stage(learner: AsyncClient) -> None:
 
     path = (await learner.get(PATH)).json()
 
-    one, two = path["stages"]
+    one, two, _ = path["stages"]
     assert one["status"] == "completed" and one["hours_met"]
     assert not two["locked_by_hours"]
     assert path["practice_more"] is False
@@ -133,6 +135,7 @@ async def test_the_hours_alone_do_not_skip_lessons(learner: AsyncClient) -> None
 
     path = (await learner.get(PATH)).json()
 
+    assert path["stages"][0]["unlock_hours"] == 0.6
     assert path["stages"][1]["locked_by_hours"]
     assert path["stages"][0]["practice_hours"] == 0.5
 
@@ -181,3 +184,35 @@ async def test_only_the_current_stage_can_be_reset(learner: AsyncClient) -> None
     assert response.json()["error"]["code"] == "stage_not_current"
     path = (await learner.get(PATH)).json()
     assert path["stages"][0]["units"][0]["lessons"][0]["status"] == "completed"
+
+
+async def test_the_hours_to_open_grow_with_the_written_lessons(
+    registered: AsyncClient, tmp_path: Path
+) -> None:
+    # 2 of 8 planned lessons written: 40 h x 60 % x 2/8 = 6 h.
+    other = {**S1, "id": "s1-other", "order": 2}
+    root = write_content(tmp_path, stages=[stage(1, hours=40, planned=8)], lessons=[S1, other])
+    async with SessionFactory() as session:
+        await CurriculumService(session).sync(load_curriculum(root))
+    profile = {"domain": "it", "subdomain": "backend", "daily_goal_minutes": 20}
+    await registered.put("/api/v1/onboarding/profile", json=profile)
+    await registered.post("/api/v1/onboarding/placement/skip")
+
+    path = (await registered.get(PATH)).json()
+
+    assert (path["stages"][0]["target_hours"], path["stages"][0]["unlock_hours"]) == (40, 6.0)
+
+
+async def test_the_goal_is_the_researched_hours_to_the_chosen_level(learner: AsyncClient) -> None:
+    await finish(learner, "s1-talk")
+
+    goal = (await learner.get(PATH)).json()["goal"]
+
+    assert goal["target_level"] == "C1"
+    assert goal["hours"] == 2  # stages 1 and 2; stage 3 belongs to C2
+    assert goal["speaking_hours"] == round(31 / 3600, 2)
+    assert goal["practice_hours"] >= goal["speaking_hours"]
+
+    profile = {"domain": "it", "subdomain": "backend", "daily_goal_minutes": 20}
+    await learner.put("/api/v1/onboarding/profile", json={**profile, "target_level": "C2"})
+    assert (await learner.get(PATH)).json()["goal"]["hours"] == 27

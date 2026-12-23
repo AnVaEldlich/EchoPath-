@@ -1,0 +1,77 @@
+id: s2-status-reports-answering-questions-about-your-report
+order: 5
+title: Answering questions about your report
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: That's a fair question. I don't have the exact number in front of me, but I believe it was around three hundred customers. I'll double-check and send you the correct figure by the end of the day. Let me also add that the trend is positive, so even if I'm a little off, the conclusion doesn't change.
+        voice: en-US-BrianNeural
+      question: What will the speaker do after the meeting?
+      options:
+        - Cancel the report
+        - Ask a colleague to answer
+        - Send the exact figure
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: That's a fair question.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I don't have the exact number in front of me.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'll double-check and send you the correct figure.
+        voice: en-GB-RyanNeural
+      accept:
+        - I'll double-check and send you the correct figure.
+        - I will double-check and send you the correct figure.
+  - type: shadowing
+    payload:
+      audio:
+        text: That's a fair question. I don't have the exact number in front of me, but I believe it was around three hundred customers. I'll double-check and send you the correct figure by the end of the day. Let me also add that the trend is positive, so even if I'm a little off, the conclusion doesn't change.
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: In a meeting, a manager asks you for a number you do not know. Answer honestly, give an estimate, promise to confirm it and explain why it does not change the conclusion.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - That's a fair question.
+        - I don't have the exact number, but I believe ...
+        - I'll double-check and get back to you.
+        - The conclusion doesn't change because ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Could you tell me how you calculated that? The result looks very different from what I expected. Maybe I'm missing something. I'd like to understand which data you used, and if it includes the free users or only the paying ones.
+        voice: en-GB-RyanNeural
+      question: What does the speaker want to know?
+      expected_ideas:
+        - how the result was calculated
+        - which data was used
+        - whether free users were included
+  - type: speak_prompt
+    payload:
+      prompt: You question the numbers of a colleague's report in a respectful way. Ask how the calculation was made, explain why it surprised you and suggest a way to double-check together.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Could you tell me how you calculated that?
+        - It looks different from what I expected.
+        - Maybe I'm missing something.
+        - Shall we check it together?

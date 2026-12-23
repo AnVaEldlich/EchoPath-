@@ -1,0 +1,53 @@
+id: s2-one-on-one-speak-up-a-full-one-on-one-conversation
+order: 6
+title: 'Speak up: a full one-on-one conversation'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Thanks for making time for this. I prepared three points. First, a quick update: I finished the migration ahead of schedule, and the feedback was positive. Second, a challenge: I want to speak more in meetings, so I''d welcome your advice. Third, my goals. In two years, I''d like to be a senior engineer. I''m good at coding, but I want to improve my leadership skills. For example, I''d like to lead a small project and mentor a junior colleague. Also, could I ask you for honest feedback about my communication? I sometimes worry that my emails are too long. I really want to learn from this. Thank you.'
+        voice: en-US-AvaNeural
+      question: What feedback does the speaker ask for?
+      expected_ideas:
+        - about their communication
+        - their emails may be too long
+        - wants to learn
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Thanks for making time for this. I prepared three points. First, a quick update: I finished the migration ahead of schedule, and the feedback was positive. Second, a challenge: I want to speak more in meetings, so I''d welcome your advice. Third, my goals. In two years, I''d like to be a senior engineer. I''m good at coding, but I want to improve my leadership skills. For example, I''d like to lead a small project and mentor a junior colleague. Also, could I ask you for honest feedback about my communication? I sometimes worry that my emails are too long. I really want to learn from this. Thank you.'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Could I ask you for honest feedback about my communication?
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Run a complete one-on-one as the employee. Open with your topics, report progress with evidence, name a challenge, state a goal, ask for feedback and raise one concern respectfully. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Thanks for making time for this.
+        - Overall, I'm happy with ...
+        - In two years, I'd like to ...
+        - Could I ask you for honest feedback?
+  - type: speak_prompt
+    payload:
+      prompt: Now play the manager answering the same employee. Give positive and constructive feedback, a practical plan for their goal and a response to their concern. Speak for at least two minutes.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I appreciate that you asked.
+        - One thing I noticed is ...
+        - I suggest three steps.
+        - Thank you for telling me about ...

@@ -1,0 +1,77 @@
+id: s2-estimating-effort-giving-an-estimate
+order: 1
+title: Giving an estimate
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: If I had to guess, I'd say this will take about three days. The code itself is simple, maybe one day, but I need to test it with real data, and that always takes longer than expected. So, I'd say three days, and if everything goes well, maybe two. I'll know more after I look at the data tomorrow.
+        voice: en-US-AndrewNeural
+      question: Why does the speaker say three days and not one?
+      options:
+        - The code is very complex
+        - Testing with real data takes longer
+        - The speaker is on holiday
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: If I had to guess, I'd say this will take about three days.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The code itself is simple, but testing takes longer.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'll know more after I look at the data.
+        voice: en-GB-SoniaNeural
+      accept:
+        - I'll know more after I look at the data.
+        - I will know more after I look at the data.
+  - type: shadowing
+    payload:
+      audio:
+        text: If I had to guess, I'd say this will take about three days. The code itself is simple, maybe one day, but I need to test it with real data, and that always takes longer than expected. So, I'd say three days, and if everything goes well, maybe two. I'll know more after I look at the data tomorrow.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Your manager asks how long a task will take. Give an estimate with a range, explain what is easy, what is uncertain and when you will have a better estimate.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - If I had to guess, I'd say ...
+        - The code itself is ...
+        - but ... always takes longer.
+        - I'll know more after ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm not comfortable giving a number yet. There are too many unknowns, and I don't want to promise something that I can't deliver. Could I spend half a day investigating, and then give you a proper estimate? That would be more honest.
+        voice: en-GB-SoniaNeural
+      question: What does the speaker ask for?
+      expected_ideas:
+        - half a day to investigate
+        - a proper estimate afterwards
+        - too many unknowns to give a number now
+  - type: speak_prompt
+    payload:
+      prompt: You are asked for a deadline on a task with many unknowns. Explain why you cannot give a reliable date yet, propose a short investigation and say what you will deliver at the end of it.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'm not comfortable giving a number yet.
+        - There are too many unknowns.
+        - Could I spend ... investigating?
+        - After that, I'll give you ...

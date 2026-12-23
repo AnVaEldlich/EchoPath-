@@ -71,7 +71,7 @@ Hito (algo que un usuario real puede usar)  →  Fase (2–4 semanas)  →  Épi
 ```
 
 - Cada tarea de la sección 4 lleva la etiqueta de su épica, por ejemplo `[E02]`, para ver de un vistazo qué parte del producto avanza.
-- El **contenido** es una pista paralela al código. Es la parte más grande del plan: ~720 lecciones por área para el camino completo (ver [sizing.md](sizing.md#2-contenido-por-área)).
+- El **contenido** es una pista paralela al código. Es la parte más grande del plan: ~1,266 lecciones por área para el camino completo (ver [sizing.md](sizing.md#2-contenido-por-área)).
 - Si se crean issues en GitHub, se usan las mismas etiquetas (`E02`, `fase-1`, `hito-A`).
 
 ### Hitos
@@ -80,8 +80,8 @@ Hito (algo que un usuario real puede usar)  →  Fase (2–4 semanas)  →  Épi
 |---|---|---|---|---|
 | ✅ **0. Fundaciones** | 0 | Registrarse e iniciar sesión. | — | 1–2 |
 | **A. Beta cerrada** | 1, 2, 3 y primer despliegue | Onboarding, lecciones diarias, streak, Free Talk con reporte, tutor y editar su perfil. | IT, Etapa 1, unidades 1–6 (~36 lecciones), a mano | 7–10 |
-| **B. Ruta C1** | 4, 5, 6 | Ir de B1 a C1 de punta a punta, con checkpoints, banco de errores y recordatorios. | IT, etapas 1–5 (~495 lecciones), con generación y revisión | 8–9 |
-| **C. Ruta C2** | 8 | Seguir de C1 a C2 con ejercicios avanzados. | IT, etapas 6–7 (~225 lecciones) | 2–3 |
+| **B. Ruta C1** | 4, 5, 6 | Ir de B1 a C1 de punta a punta, con checkpoints, banco de errores y recordatorios. | IT, etapas 1–5 (~804 lecciones), con generación y revisión | 8–9 |
+| **C. Ruta C2** | 8 | Seguir de C1 a C2 con ejercicios avanzados. | IT, etapas 6–7 (~462 lecciones) | 2–3 |
 | Producción | 7 | — | — | Continuo |
 
 ### Épicas
@@ -196,7 +196,7 @@ Diseño en [ADR 0004](decisions/0004-ai-tutor.md).
 - [ ] [E04, E11] Generación de variantes de lección por área con Claude **en tiempo de contenido** (no en cada visita), revisadas y guardadas en caché por `(plantilla, área, etapa)`.
 - [ ] [E06] Nuevos ejercicios: `four_three_two` (técnica 4/3/2), `roleplay_ai` (conversación con un personaje: entrevista, stand-up, cliente), `retell` (escuchar y resumir), `explain_concept` (explicar un concepto de tu área), `debate`, `rapid_fire` (respuestas rápidas), `minimal_pairs`.
 - [ ] [E11] Recomendador de la próxima lección según debilidades detectadas.
-- [ ] [Contenido] Etapas 1–5 de IT completas (~495 lecciones) con plantilla → generación → validación → revisión.
+- [ ] [Contenido] Etapas 1–5 de IT completas (~804 lecciones) con plantilla → generación → validación → revisión.
 
 ### Fase 5 — Pronunciación, banco de errores y evaluaciones (3 semanas)
 
@@ -228,7 +228,7 @@ Diseño en [ADR 0004](decisions/0004-ai-tutor.md).
 - [ ] [E03, E14] Colocación: un resultado C1 en la prueba de ubicación entra en la Etapa 6.
 - [ ] [E06, E14] Ejercicios C2: `impromptu`, `register_shift`, `mediation`, `implicit_meaning`, `qa_defense` (ver [learning-methodology.md §6](learning-methodology.md#6-técnicas-tipos-de-ejercicio)).
 - [ ] [E09, E14] Reportes y feedback calibrados para C2: matiz, registro y precisión en lugar de errores básicos.
-- [ ] [Contenido] Etapas 6–7 de IT (~225 lecciones), con audio de varias voces, acentos y velocidad real.
+- [ ] [Contenido] Etapas 6–7 de IT (~462 lecciones), con audio de varias voces, acentos y velocidad real.
 
 **Hecho cuando:** un usuario en la Etapa 5 aprueba su checkpoint, elige seguir a C2 y completa una lección de `mediation` con feedback de nivel C2.
 
@@ -243,7 +243,7 @@ Diseño en [ADR 0004](decisions/0004-ai-tutor.md).
 | Errores de transcripción tomados como errores del usuario | Usar la confianza por palabra: con confianza baja se marca "posible pronunciación", no "error de gramática". |
 | Contenido generado de baja calidad | Generación en tiempo de contenido con revisión y validación de esquema, nunca directo al usuario sin pasar por el validador. |
 | Alcance demasiado grande | Fases cortas con un "hecho cuando" verificable; nada de la fase N+1 entra antes de cerrar la N. Los hitos A, B y C se pueden lanzar por separado. |
-| Producir el contenido (~720 lecciones por área) | Pista paralela con metas medidas por `echopath content stats`; generación con revisión desde la Fase 4; las plantillas se reutilizan entre áreas. |
+| Producir el contenido (~1,266 lecciones por área) | Pista paralela con metas medidas por `echopath content stats`; generación con revisión desde la Fase 4; las plantillas se reutilizan entre áreas. |
 | Listening C2 poco natural con TTS | Diálogos con varias voces, estilos y acentos; velocidad real; evaluar audio auténtico con licencia antes de la Fase 8. |
 | Metas de horas mal calibradas | El checkpoint decide el avance, no solo las horas; ajustar `target_hours` con datos de la beta. |
 

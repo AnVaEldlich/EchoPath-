@@ -23,7 +23,7 @@ En producción no se publican `/docs` ni `/openapi.json`; el cliente TypeScript 
 | 0 | `GET /health` | core | Estado del API, DB y Redis. |
 | 0 | `POST /auth/register` | identity | Crea usuario (`pending_placement`). |
 | 0 | `POST /auth/login` · `POST /auth/refresh` · `POST /auth/logout` | identity | Sesión con cookies. |
-| 0 | `GET /me` | identity | Usuario + perfil + resumen de gamificación. |
+| 0 | `GET /me` | identity | Usuario + perfil + resumen de gamificación. Incluye `role` (`learner` \| `admin`, [ADR 0015](decisions/0015-rol-admin.md)). |
 | 1 | `PATCH /me` | identity | Editar nombre visible, zona horaria (aplica desde el siguiente día local) e idioma de las explicaciones. |
 | 1 | `POST /auth/change-password` | identity | Contraseña actual + nueva; cierra las demás sesiones. |
 | 1 | `GET /onboarding/options` | onboarding | Áreas con subáreas, metas de nivel y metas diarias con los meses estimados hasta C1 y C2. |
@@ -32,7 +32,7 @@ En producción no se publican `/docs` ni `/openapi.json`; el cliente TypeScript 
 | 1 | `POST /onboarding/placement` · `GET /onboarding/placement` | onboarding | Iniciar (o retomar) la prueba de ubicación y consultar la última. Quien la saltó puede hacerla cuando quiera; quien tiene resultado, 30 días después (`can_start_new`, `new_test_from`). Repetirla solo sube la etapa de inicio, nunca la baja ni cambia el estado de la cuenta. 409 `retake_not_yet` o `placement_unavailable`. |
 | 1 | `POST /onboarding/placement/{id}/answers` | onboarding | Enviar una respuesta (listening o grabación); cuenta la primera. Devuelve `listening_done`. |
 | 1 | `POST /onboarding/placement/{id}/complete` · `POST /onboarding/placement/skip` | onboarding | Terminar la prueba (nivel, etapa de inicio y admisión) o saltarla y empezar en la Etapa 1. [ADR 0009](decisions/0009-prueba-de-ubicacion-provisional.md). |
-| 1 | `GET /learning/path` | learning | Mapa: etapas, unidades, lecciones con estado. Cada etapa trae `practice_hours`, `target_hours`, `hours_met` y `locked_by_hours` (la etapa abre cuando la anterior tiene sus horas). Con `practice_more`, `current_lesson_id` es una lección para repetir. [ADR 0013](decisions/0013-horas-y-habla-obligatorias.md). |
+| 1 | `GET /learning/path` | learning | Mapa: etapas, unidades, lecciones con estado. Cada etapa trae `practice_hours`, `target_hours` (la meta), `unlock_hours` (lo que se exige para abrir la siguiente, según el contenido publicado: [ADR 0014](decisions/0014-horas-segun-contenido.md)), `hours_met` y `locked_by_hours`. Con `unlocked_all` (cuentas admin, [ADR 0015](decisions/0015-rol-admin.md)) todas las etapas y lecciones están abiertas. `goal` trae la meta del alumno: nivel elegido, horas desde su etapa de ubicación, horas hechas y cuántas fueron hablando. Con `practice_more`, `current_lesson_id` es una lección para repetir. [ADR 0013](decisions/0013-horas-y-habla-obligatorias.md). |
 | 1 | `POST /learning/stages/{id}/reset` | learning | Empieza de nuevo la etapa actual: borra sus lecciones, respuestas y horas (204). XP, racha, actividad diaria y grabaciones se quedan. 409 `stage_not_current` si no es la etapa actual. Límite: 10 por hora. |
 | 1 | `GET /learning/lessons/{id}` | learning | Lección con ejercicios sin las respuestas, el punto donde retomar, `min_speaking_seconds` y `spoken_seconds` (lo hablado en la pasada actual). 403 `lesson_locked`. |
 | 1 | `POST /learning/attempts` | learning | Registrar intento (idempotente con `client_attempt_id`). |

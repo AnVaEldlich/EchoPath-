@@ -21,7 +21,9 @@ from echopath.modules.onboarding.service import OnboardingService
 router = APIRouter(prefix="/learning", tags=["learning"])
 
 
-def get_learning_service(session: SessionDep, redis: RedisDep, clock: ClockDep) -> LearningService:
+def get_learning_service(
+    session: SessionDep, redis: RedisDep, clock: ClockDep, user: CurrentUser
+) -> LearningService:
     curriculum = CurriculumService(session)
     return LearningService(
         session,
@@ -29,6 +31,7 @@ def get_learning_service(session: SessionDep, redis: RedisDep, clock: ClockDep) 
         OnboardingService(session, curriculum),
         build_gamification(session, redis),
         clock,
+        unlock_all=user.role == "admin",
     )
 
 

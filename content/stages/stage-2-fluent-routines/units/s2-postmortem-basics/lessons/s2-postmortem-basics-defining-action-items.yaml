@@ -1,0 +1,76 @@
+id: s2-postmortem-basics-defining-action-items
+order: 4
+title: Defining action items
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let's turn this into actions. The first action is to change the alert from low to high priority, and Maria will do that by Wednesday. The second is to update the runbook, and Tom will do it by Friday. The third is to give every new engineer access to the logs on their first day, and I will talk to the security team. Each action has an owner and a date.
+        voice: en-GB-SoniaNeural
+      question: Who will update the runbook?
+      options:
+        - Maria
+        - The speaker
+        - Tom
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Let's turn this into actions.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Each action has an owner and a date.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Maria will change the alert by Wednesday.
+        voice: en-US-AndrewNeural
+      accept:
+        - Maria will change the alert by Wednesday.
+  - type: shadowing
+    payload:
+      audio:
+        text: Let's turn this into actions. The first action is to change the alert from low to high priority, and Maria will do that by Wednesday. The second is to update the runbook, and Tom will do it by Friday. The third is to give every new engineer access to the logs on their first day, and I will talk to the security team. Each action has an owner and a date.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: After a review, define three actions with owner and date to prevent the same incident. Make each one specific and measurable.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let's turn this into actions.
+        - The first action is to ...
+        - will do that by ...
+        - Each action has an owner and a date.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm worried that this list is too long. In my experience, if we have ten actions, we do three and forget the rest. I'd prefer to choose the three that give us the most protection, and put the other ones in the backlog. Then we can really finish them.
+        voice: en-US-AndrewNeural
+      question: What does the speaker prefer?
+      expected_ideas:
+        - choose only three actions
+        - put the others in the backlog
+        - finish them for real
+  - type: speak_prompt
+    payload:
+      prompt: A review produced a list of fifteen actions. Convince the team to choose a few, explain how to decide which ones and how you will keep track of the rest.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'm worried that this list is too long.
+        - In my experience, ...
+        - I'd prefer to choose ...
+        - We can put the others in ...

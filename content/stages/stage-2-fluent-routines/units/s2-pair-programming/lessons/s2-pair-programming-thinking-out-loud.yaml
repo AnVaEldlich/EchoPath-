@@ -1,0 +1,76 @@
+id: s2-pair-programming-thinking-out-loud
+order: 2
+title: Thinking out loud
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Okay, let me think out loud. We need to check if the token is still valid. So first I'll read it from the header, and then I'll compare the expiry date with the current time. Hmm, wait, what happens if the clocks are different on the two servers? Maybe I should add a small margin. Let me try that.
+        voice: en-GB-RyanNeural
+      question: What problem does the speaker notice?
+      options:
+        - The token is too long
+        - The clocks on two servers can be different
+        - The header is missing
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Okay, let me think out loud.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: First I'll read it from the header.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Wait, what happens if the clocks are different?
+        voice: en-US-BrianNeural
+      accept:
+        - Wait, what happens if the clocks are different?
+  - type: shadowing
+    payload:
+      audio:
+        text: Okay, let me think out loud. We need to check if the token is still valid. So first I'll read it from the header, and then I'll compare the expiry date with the current time. Hmm, wait, what happens if the clocks are different on the two servers? Maybe I should add a small margin. Let me try that.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Solve a small programming problem while speaking your thoughts: what you want to do, what could go wrong and what you try first.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let me think out loud.
+        - So first I'll ...
+        - Hmm, wait, what happens if ...?
+        - Maybe I should ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm stuck. I don't understand why this test fails only on my machine. I've checked the configuration, I've restarted everything, and nothing changed. Let me explain what I've tried so far, and maybe you'll see something that I don't. Sometimes it helps just to say it out loud.
+        voice: en-US-BrianNeural
+      question: What does the speaker say about explaining the problem?
+      expected_ideas:
+        - sometimes saying it out loud helps
+        - they have checked configuration and restarted
+        - the test fails only on their machine
+  - type: speak_prompt
+    payload:
+      prompt: You are stuck on a problem. Explain to your partner what you expect, what you see, what you have already tried and ask for fresh eyes.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'm stuck.
+        - I expected ..., but I see ...
+        - So far I've tried ...
+        - Maybe you'll see something I don't.

@@ -1,0 +1,76 @@
+id: s2-interview-warm-up-describing-a-past-experience-with-a-clear-structure
+order: 3
+title: Describing a past experience with a clear structure
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: A good example is a project where we had to migrate a legacy system. The situation was that the old system was slow and expensive. My task was to lead the migration of the payment module. I created a plan, split the work in phases and tested each part carefully. As a result, we reduced the costs by thirty percent, and we had no downtime.
+        voice: en-US-EmmaNeural
+      question: What was the result of the migration?
+      options:
+        - The system became slower
+        - The project was cancelled
+        - Costs went down by thirty percent with no downtime
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: A good example is a project where we migrated a legacy system.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: My task was to lead the migration of the payment module.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: As a result, we reduced the costs by thirty percent.
+        voice: en-US-AvaNeural
+      accept:
+        - As a result, we reduced the costs by thirty percent.
+  - type: shadowing
+    payload:
+      audio:
+        text: A good example is a project where we had to migrate a legacy system. The situation was that the old system was slow and expensive. My task was to lead the migration of the payment module. I created a plan, split the work in phases and tested each part carefully. As a result, we reduced the costs by thirty percent, and we had no downtime.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Answer "Tell me about a time you solved a hard problem" with four parts: situation, task, action and result. Include at least one number.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - A good example is ...
+        - The situation was ...
+        - My task was to ...
+        - As a result, ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'd like to be honest about a failure. In a previous job, I released a feature without enough testing, and it caused a problem for some customers. I told my manager immediately, we fixed it in two hours, and I wrote a checklist for the team. Since then, no similar problem has happened.
+        voice: en-US-AvaNeural
+      question: What did the speaker do after the failure?
+      expected_ideas:
+        - told the manager immediately
+        - fixed it in two hours
+        - wrote a checklist for the team
+  - type: speak_prompt
+    payload:
+      prompt: Answer "Tell me about a mistake you made". Explain what happened, how you reacted, what you changed and why you are better now. Do not blame others.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'd like to be honest about ...
+        - I told ... immediately.
+        - I changed ...
+        - Since then, ...

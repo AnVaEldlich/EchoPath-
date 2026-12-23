@@ -1,0 +1,53 @@
+id: s2-code-review-receiving-speak-up-handling-a-tough-review
+order: 6
+title: 'Speak up: handling a tough review'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks for the detailed review, I really appreciate it. I agree with most of your comments, especially the one about error messages, and I've fixed them. I have one question about the comment on line forty. When you say the function does too much, do you mean I should split it, or move code into a helper? On the architecture comment, I see your point, but I don't think we should change it in this pull request, because it affects other teams. Let's write it down and discuss it in planning. I've pushed all the other changes. Could you take another look?
+        voice: en-US-AvaNeural
+      question: What does the speaker want to discuss in planning?
+      expected_ideas:
+        - the architecture change
+        - it affects other teams
+        - not in this pull request
+  - type: shadowing
+    payload:
+      audio:
+        text: Thanks for the detailed review, I really appreciate it. I agree with most of your comments, especially the one about error messages, and I've fixed them. I have one question about the comment on line forty. When you say the function does too much, do you mean I should split it, or move code into a helper? On the architecture comment, I see your point, but I don't think we should change it in this pull request, because it affects other teams. Let's write it down and discuss it in planning. I've pushed all the other changes. Could you take another look?
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I don't think we should change it in this pull request.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Reply out loud to a tough review. Thank the reviewer, accept some comments, ask about one unclear comment, politely refuse one large change with a reason and ask for a new review. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Thanks for the detailed review.
+        - I agree with ...
+        - Could you help me understand ...?
+        - I don't think we should ... in this pull request.
+  - type: speak_prompt
+    payload:
+      prompt: Now the reviewer is still not convinced. Defend your choice with one concrete example, admit one weakness and suggest a short experiment to decide with data.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I understand why you're still worried.
+        - For example, ...
+        - I admit that ...
+        - Why don't we try ... and look at the numbers?

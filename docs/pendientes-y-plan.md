@@ -20,7 +20,7 @@
 | `ruff check`, `mypy --strict` (API) | Sin errores |
 | `pytest` (API) | 154 pruebas en verde (65 s) |
 | `vitest`, `eslint`, `tsc` (web) | 43 pruebas en verde, sin errores |
-| Contenido (`echopath content stats`) | **6 de 720 lecciones (1 %)**; Etapa 1: 6/75; etapas 2–7: 0 |
+| Contenido (`echopath content stats`) | **150 de 1,266 lecciones (12 %)**; Etapa 1: 6/102; **Etapa 2: 144/144**; etapas 3–7: 0 |
 
 **Lo que más falta, en orden de impacto:**
 
@@ -119,7 +119,7 @@ Agrupada por la fase del [plan](implementation-plan.md). Las fases 2–8 ya est�
 
 - **Fase 3:** tutor Echo (módulo `tutor`, SSE, límites, uso de tokens).
 - **Fase 4:** 7 tipos de ejercicio nuevos, packs por área, generación de lecciones con revisión, recomendador.
-- **Fase 5:** pronunciación (Azure), banco de errores con FSRS, **checkpoints y avance entre etapas**. Las horas de la etapa ya se exigen desde el [ADR 0013](decisions/0013-horas-y-habla-obligatorias.md); falta el checkpoint.
+- **Fase 5:** pronunciación (Azure), banco de errores con FSRS, **checkpoints y avance entre etapas**. Las horas de la etapa ya se exigen desde el [ADR 0013](decisions/0013-horas-y-habla-obligatorias.md), en la parte que el contenido publicado puede dar ([ADR 0014](decisions/0014-horas-segun-contenido.md), [plan](plan-horas-alcanzables.md)); falta el checkpoint y activar el 40 % de Free Talk cuando exista.
 - **Fase 6:** PWA, Web Push y hora del recordatorio (la columna `reminder_time` del modelo de dominio **no existe** todavía), logros, login con Google, verificación y cambio de email. El ítem "foto de perfil" de esta fase ya está hecho.
 - **Fase 7:** ver secciones B, G y H.
 - **Fase 8:** ruta C2.
@@ -301,8 +301,8 @@ Siguen el plan de implementación sin cambios de orden: **Fase 4** (personalizac
 |---|---|---|
 | Durante las olas 0–1 | E3 plantilla y guía de estilo; E4 banco de ubicación revisado; E5 validaciones | A mano |
 | Antes de cerrar la ola 3 | E1: Etapa 1 con 36 lecciones (unidades 1–6) | A mano, ~5 lecciones por semana |
-| Hito B | Etapas 1–5 de IT (~495 lecciones) | Generación con Claude en tiempo de contenido + revisión (Fase 4) |
-| Hito C | Etapas 6–7 (~225 lecciones) | Igual, con audio de varias voces y acentos |
+| Hito B | Etapas 1–5 de IT (~804 lecciones) | Generación con Claude en tiempo de contenido + revisión (Fase 4) |
+| Hito C | Etapas 6–7 (~462 lecciones) | Igual, con audio de varias voces y acentos |
 
 ### Reglas para ejecutar el plan
 

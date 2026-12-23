@@ -1585,6 +1585,38 @@
         "title": "ExerciseOut",
         "description": "An exercise as the player needs it: the answers are removed (ADR 0008)."
       },
+      "GoalOut": {
+        "properties": {
+          "target_level": {
+            "type": "string",
+            "title": "Target Level"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours",
+            "description": "From the learner's start stage to the end of the level"
+          },
+          "practice_hours": {
+            "type": "number",
+            "title": "Practice Hours",
+            "description": "Practised so far, every stage included"
+          },
+          "speaking_hours": {
+            "type": "number",
+            "title": "Speaking Hours",
+            "description": "The part of `practice_hours` spent speaking"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_level",
+          "hours",
+          "practice_hours",
+          "speaking_hours"
+        ],
+        "title": "GoalOut",
+        "description": "Hours of speaking and listening practice to reach the level the learner chose."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1896,6 +1928,15 @@
             "type": "array",
             "title": "Stages"
           },
+          "goal": {
+            "$ref": "#/components/schemas/GoalOut"
+          },
+          "unlocked_all": {
+            "type": "boolean",
+            "title": "Unlocked All",
+            "description": "Admin view: every stage and lesson is open (ADR 0015)",
+            "default": false
+          },
           "current_lesson_id": {
             "anyOf": [
               {
@@ -1929,6 +1970,7 @@
         "type": "object",
         "required": [
           "stages",
+          "goal",
           "current_lesson_id",
           "practice_more",
           "current_stage_id"
@@ -1963,21 +2005,27 @@
           },
           "target_hours": {
             "type": "integer",
-            "title": "Target Hours"
+            "title": "Target Hours",
+            "description": "The stage's goal: the researched practice hours"
           },
           "practice_hours": {
             "type": "number",
             "title": "Practice Hours"
           },
+          "unlock_hours": {
+            "type": "number",
+            "title": "Unlock Hours",
+            "description": "Hours the stage needs before the next one opens: the part of `target_hours` its published content can give (ADR 0014)"
+          },
           "hours_met": {
             "type": "boolean",
             "title": "Hours Met",
-            "description": "The stage's practice hours are done"
+            "description": "`practice_hours` reached `unlock_hours`"
           },
           "locked_by_hours": {
             "type": "boolean",
             "title": "Locked By Hours",
-            "description": "Closed until the stage before it reaches its practice hours"
+            "description": "Closed until the stage before it reaches its `unlock_hours`"
           },
           "status": {
             "type": "string",
@@ -2006,6 +2054,7 @@
           "title",
           "target_hours",
           "practice_hours",
+          "unlock_hours",
           "hours_met",
           "locked_by_hours",
           "status",
@@ -2960,6 +3009,15 @@
               "deleted"
             ],
             "title": "Status"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "admin"
+            ],
+            "title": "Role",
+            "default": "learner"
           },
           "created_at": {
             "type": "string",

@@ -1,0 +1,77 @@
+id: s2-one-on-one-talking-about-your-progress-and-challenges
+order: 2
+title: Talking about your progress and challenges
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Overall, I'm happy with my progress. I finished the migration ahead of schedule, and the feedback from the team was positive. The challenge for me is to speak more in meetings, because sometimes I stay silent when I have a good idea. I'd like to work on that, and I'd welcome any advice.
+        voice: en-GB-RyanNeural
+      question: What does the speaker want to improve?
+      options:
+        - Speaking more in meetings
+        - Writing faster
+        - Learning a new language
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Overall, I'm happy with my progress.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I finished the migration ahead of schedule.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'd welcome any advice.
+        voice: en-US-BrianNeural
+      accept:
+        - I'd welcome any advice.
+        - I would welcome any advice.
+  - type: shadowing
+    payload:
+      audio:
+        text: Overall, I'm happy with my progress. I finished the migration ahead of schedule, and the feedback from the team was positive. The challenge for me is to speak more in meetings, because sometimes I stay silent when I have a good idea. I'd like to work on that, and I'd welcome any advice.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Tell your manager about your progress: one success with evidence, one challenge you are working on and what kind of help you want.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Overall, I'm happy with ...
+        - I finished ...
+        - The challenge for me is ...
+        - I'd welcome any advice.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks for sharing that. I think you underestimate your contribution. People in the team often mention your documentation as an example of good work. About the meetings, a simple idea is to send your ideas in the chat before the meeting, and then mention them when we talk.
+        voice: en-US-BrianNeural
+      question: What advice does the manager give?
+      expected_ideas:
+        - send ideas in the chat before the meeting
+        - mention them during the meeting
+        - the documentation is an example of good work
+  - type: speak_prompt
+    payload:
+      prompt: A teammate says they feel they are not contributing enough. Give honest positive feedback with two examples and a practical suggestion to improve one point.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I think you underestimate ...
+        - People often mention ...
+        - A simple idea is to ...
+        - How does that sound?

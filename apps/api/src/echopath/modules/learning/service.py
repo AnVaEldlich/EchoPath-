@@ -21,6 +21,7 @@ from echopath.modules.learning.schemas import (
     AttemptIn,
     AttemptOut,
     ExerciseOut,
+    GoalOut,
     LessonOut,
     LessonResultOut,
     LessonStatus,
@@ -35,6 +36,24 @@ from echopath.modules.onboarding.service import OnboardingService
 # Stages of the C2 track open in phase 8 (ADR 0006); until then they show as "coming soon".
 OPEN_TRACKS = frozenset({"c1"})
 
+# Where a stage's hours come from (learning-methodology §4): new lessons and their review,
+# and Free Talk. Only the parts that exist in the app are asked for (ADR 0014).
+LESSONS_SHARE = 0.6
+FREE_TALK_SHARE = 0.4
+FREE_TALK_AVAILABLE = False
+
+
+def unlock_hours(stage: StageSummary) -> float:
+    """Practice hours the stage needs before the next one opens.
+
+    Each published lesson carries its part of the stage goal, so the requirement grows with the
+    content; with every planned lesson and Free Talk it is the whole `target_hours`.
+    """
+    published = len(_lessons(stage))
+    written = min(1.0, published / stage.planned_lessons) if stage.planned_lessons else 1.0
+    share = LESSONS_SHARE * written + (FREE_TALK_SHARE if FREE_TALK_AVAILABLE else 0.0)
+    return round(stage.target_hours * share, 2)
+
 
 @dataclass(frozen=True, slots=True)
 class _PathState:
@@ -47,6 +66,7 @@ class _PathState:
     hours: dict[str, float]
     locked_by_hours: frozenset[str]
     practice_more: bool
+    goal: GoalOut
 
 
 def _lessons(stage: StageSummary) -> list[LessonSummary]:
@@ -95,8 +115,12 @@ class LearningService:
         onboarding: OnboardingService,
         gamification: GamificationService,
         clock: Clock = utcnow,
+        *,
+        unlock_all: bool = False,
     ) -> None:
         self._session = session
+        # Admins see every stage and lesson open; business rules stay the same (ADR 0015).
+        self._unlock_all = unlock_all
         self._gamification = gamification
         self._clock = clock
         self._curriculum = curriculum
@@ -114,9 +138,10 @@ class LearningService:
             row.lesson_id: row
             for row in await repository.list_lesson_progress(self._session, user_id)
         }
+        stage_rows = await repository.list_stage_progress(self._session, user_id)
         hours = {
             row.stage_id: (row.speaking_seconds + row.listening_seconds) / 3600
-            for row in await repository.list_stage_progress(self._session, user_id)
+            for row in stage_rows
         }
         open_stages = [stage for stage in stages if stage.track in OPEN_TRACKS]
         statuses: dict[str, LessonStatus] = {}
@@ -133,14 +158,14 @@ class LearningService:
         last_open: StageSummary | None = None
         previous: StageSummary | None = None
         for stage in (stage for stage in open_stages if stage.position >= start):
-            if previous is not None and hours.get(previous.id, 0.0) < previous.target_hours:
+            if previous is not None and hours.get(previous.id, 0.0) < unlock_hours(previous):
                 hours_open = False
-            if not hours_open:
+            if not hours_open and not self._unlock_all:
                 locked_by_hours.add(stage.id)
             elif _lessons(stage):
                 last_open = stage
             for lesson in _lessons(stage):
-                unlocked = previous_done and hours_open
+                unlocked = (previous_done and hours_open) or self._unlock_all
                 status = self._status(progress.get(lesson.id), unlocked=unlocked)
                 statuses[lesson.id] = status
                 if current is None and status in ("available", "in_progress"):
@@ -148,12 +173,20 @@ class LearningService:
                 previous_done = status == "completed"
             previous = stage
 
+        if self._unlock_all:
+            # Admins (ADR 0015): the stages that are not out yet open too, to build them.
+            for stage in stages:
+                if stage.track in OPEN_TRACKS:
+                    continue
+                for lesson in _lessons(stage):
+                    statuses[lesson.id] = self._status(progress.get(lesson.id), unlocked=True)
+
         practice_more = False
         lesson_id: str | None = current[1] if current else None
         placed = next((stage.id for stage in stages if stage.position == start), None)
         current_stage = current[0] if current else placed
         if current is None and last_open is not None:
-            short = hours.get(last_open.id, 0.0) < last_open.target_hours
+            short = hours.get(last_open.id, 0.0) < unlock_hours(last_open)
             if short:
                 # Every open lesson is done but the stage still needs hours: practise again.
                 practice_more = True
@@ -170,6 +203,15 @@ class LearningService:
                 ),
                 None,
             )
+        # The learner's goal: the researched hours from their stage to the level they chose.
+        goal_tracks = {"c1"} if profile.target_level == "C1" else {"c1", "c2"}
+        goal_stages = [s for s in stages if s.position >= start and s.track in goal_tracks]
+        goal = GoalOut(
+            target_level=profile.target_level,
+            hours=sum(s.target_hours for s in goal_stages),
+            practice_hours=round(sum(hours.values()), 2),
+            speaking_hours=round(sum(row.speaking_seconds for row in stage_rows) / 3600, 2),
+        )
         return _PathState(
             stages,
             statuses,
@@ -180,6 +222,7 @@ class LearningService:
             hours,
             frozenset(locked_by_hours),
             practice_more,
+            goal,
         )
 
     @staticmethod
@@ -201,12 +244,15 @@ class LearningService:
                 for lesson in unit.lessons
             ]
             stage_status: StageStatus
-            if stage.track not in OPEN_TRACKS:
+            if self._unlock_all and not lesson_statuses:
+                # Admins see every stage open; one with nothing written yet is still to come.
+                stage_status = "coming_soon"
+            elif stage.track not in OPEN_TRACKS and not (self._unlock_all and lesson_statuses):
                 stage_status = "coming_soon"
             elif (
                 lesson_statuses
                 and all(s == "completed" for s in lesson_statuses)
-                and hours.get(stage.id, 0.0) >= stage.target_hours
+                and hours.get(stage.id, 0.0) >= unlock_hours(stage)
             ):
                 # Done means every lesson and the stage's practice hours.
                 stage_status = "completed"
@@ -228,7 +274,8 @@ class LearningService:
                     title=stage.title,
                     target_hours=stage.target_hours,
                     practice_hours=round(hours.get(stage.id, 0.0), 2),
-                    hours_met=hours.get(stage.id, 0.0) >= stage.target_hours,
+                    unlock_hours=unlock_hours(stage),
+                    hours_met=hours.get(stage.id, 0.0) >= unlock_hours(stage),
                     locked_by_hours=stage.id in state.locked_by_hours,
                     status=stage_status,
                     units=[
@@ -261,6 +308,8 @@ class LearningService:
             current_lesson_id=state.current_lesson_id,
             current_stage_id=state.current_stage_id,
             practice_more=state.practice_more,
+            goal=state.goal,
+            unlocked_all=self._unlock_all,
         )
 
     async def lesson(self, user_id: UUID, lesson_id: str) -> LessonOut:

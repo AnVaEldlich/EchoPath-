@@ -1,0 +1,53 @@
+id: s2-explaining-code-speak-up-explaining-a-technical-decision-to-a-mixed-audience
+order: 6
+title: 'Speak up: explaining a technical decision to a mixed audience'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Thanks for the question. Let me draw the big picture in simple words. Our system is like a restaurant. The API is the waiter, who takes the order. The services are the kitchen, and each one cooks a different dish. When a dish is ready, the kitchen tells the waiter, so nobody waits in line. We chose this design because it''s easier to grow: if one part is slow, we can add more cooks without changing the rest. The disadvantage is that it''s more complex, so we need good monitoring. If you want technical details, I''m happy to continue after the meeting.'
+        voice: en-US-AvaNeural
+      question: What is the disadvantage of the design?
+      expected_ideas:
+        - it is more complex
+        - it needs good monitoring
+        - easier to grow
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Thanks for the question. Let me draw the big picture in simple words. Our system is like a restaurant. The API is the waiter, who takes the order. The services are the kitchen, and each one cooks a different dish. When a dish is ready, the kitchen tells the waiter, so nobody waits in line. We chose this design because it''s easier to grow: if one part is slow, we can add more cooks without changing the rest. The disadvantage is that it''s more complex, so we need good monitoring. If you want technical details, I''m happy to continue after the meeting.'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: If you want technical details, I'm happy to continue after the meeting.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Explain a technical decision to a group that includes managers and engineers. Use a comparison, state the main benefit and one disadvantage, and offer more details for those who want them. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Let me explain it in simple words.
+        - It's like ...
+        - We chose this because ...
+        - The disadvantage is that ...
+  - type: speak_prompt
+    payload:
+      prompt: A senior engineer asks a tough technical question about scaling. Answer clearly, admit what you do not know and say how you will find the answer.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - That's a good question.
+        - As far as I know, ...
+        - I'm not sure about ...
+        - I'll check and get back to you.

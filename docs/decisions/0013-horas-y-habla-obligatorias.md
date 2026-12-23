@@ -1,6 +1,6 @@
 # ADR 0013 — Horas de etapa y habla mínima obligatorias
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado. El [ADR 0014](0014-horas-segun-contenido.md) cambia cuántas horas se exigen para abrir etapa (punto 1).
 - **Fecha:** 2026-12-15
 
 ## Contexto
@@ -25,6 +25,6 @@ Además, una lección se podía terminar sin hablar nada, porque los ejercicios 
 
 ## Consecuencias
 
-- Hoy la Etapa 1 tiene 6 lecciones y pide 25 h. Mientras no haya más lecciones, ni Free Talk (Fase 2), llegar a la Etapa 2 exige repetir mucho las mismas lecciones. Al crecer el contenido (36 lecciones en la Etapa 1) y llegar el Free Talk, las horas salen solas. Las metas de horas se recalibran con datos de la beta.
+- *(Resuelto en el ADR 0014.)* Hoy la Etapa 1 tiene 6 lecciones y pide 25 h. Mientras no haya más lecciones, ni Free Talk (Fase 2), llegar a la Etapa 2 exige repetir mucho las mismas lecciones. Al crecer el contenido (36 lecciones en la Etapa 1) y llegar el Free Talk, las horas salen solas. Las metas de horas se recalibran con datos de la beta.
 - Los segundos de habla los reporta el navegador (ADR 0008). Los topes por ejercicio limitan el abuso; con la transcripción (Fase 2) el API medirá el habla con el audio.
 - El progreso ya hecho no se pierde: una lección empezada o terminada en una etapa que ahora pide horas sigue abierta.
