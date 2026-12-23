@@ -1,0 +1,77 @@
+id: s2-code-review-receiving-disagreeing-respectfully
+order: 3
+title: Disagreeing respectfully
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I see your point, but I'd like to keep it as it is. If we split this function, we have to pass six parameters between the two parts, and I think that makes the code harder to understand, not easier. I'm open to other ideas, though. Maybe we could add a clear comment instead?
+        voice: en-US-EmmaNeural
+      question: What does the speaker propose instead?
+      options:
+        - Split the function
+        - Add a clear comment
+        - Delete the function
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I see your point, but I'd like to keep it as it is.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I think that makes the code harder to understand.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'm open to other ideas, though.
+        voice: en-US-AvaNeural
+      accept:
+        - I'm open to other ideas, though.
+        - I am open to other ideas, though.
+  - type: shadowing
+    payload:
+      audio:
+        text: I see your point, but I'd like to keep it as it is. If we split this function, we have to pass six parameters between the two parts, and I think that makes the code harder to understand, not easier. I'm open to other ideas, though. Maybe we could add a clear comment instead?
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: You disagree with a review comment. Show that you understand the reviewer's idea, explain your reason with a concrete problem and propose another solution.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I see your point, but ...
+        - If we ..., we have to ...
+        - I think that makes ...
+        - Maybe we could ... instead?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm sorry, but I really don't think we should change the architecture in this pull request. It's a big decision, and it affects other teams. Why don't we write down your idea and discuss it in the next planning? I think it deserves a proper conversation.
+        voice: en-US-AvaNeural
+      question: Why does the speaker not want to change the architecture here?
+      expected_ideas:
+        - it is a big decision
+        - it affects other teams
+        - it deserves a proper conversation
+  - type: speak_prompt
+    payload:
+      prompt: A reviewer asks for a large change outside the scope of your pull request. Say no respectfully, explain why it does not belong here and suggest where the idea can be discussed.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I really don't think we should ... in this pull request.
+        - It's a big decision, and ...
+        - Why don't we ...?
+        - I think it deserves ...

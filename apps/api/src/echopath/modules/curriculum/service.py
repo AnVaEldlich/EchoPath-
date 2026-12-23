@@ -174,6 +174,7 @@ class CurriculumService:
                 level=stage.level,
                 title=stage.title,
                 target_hours=stage.target_hours,
+                planned_lessons=stage.planned_lessons,
                 units=units_by_stage.get(stage.id, []),
             )
             for stage in await repository.list_stages(self._session)

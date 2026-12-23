@@ -1,0 +1,77 @@
+id: s2-code-review-receiving-asking-for-clarification-on-a-comment
+order: 2
+title: Asking for clarification on a comment
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Sorry, I'm not sure I understand your comment on line forty. When you say the function does too much, do you mean I should split it into two functions, or just move some code into a helper? Both are possible, but I'd like to do what you have in mind, so I don't have to change it twice.
+        voice: en-GB-RyanNeural
+      question: What does the speaker want to know?
+      options:
+        - Whether to split the function or use a helper
+        - Whether to delete the function
+        - Who wrote the function
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Sorry, I'm not sure I understand your comment.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: When you say it does too much, what do you mean exactly?
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I don't want to change it twice.
+        voice: en-US-BrianNeural
+      accept:
+        - I don't want to change it twice.
+        - I do not want to change it twice.
+  - type: shadowing
+    payload:
+      audio:
+        text: Sorry, I'm not sure I understand your comment on line forty. When you say the function does too much, do you mean I should split it into two functions, or just move some code into a helper? Both are possible, but I'd like to do what you have in mind, so I don't have to change it twice.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'A reviewer wrote a vague comment: "this is not clean". Ask politely what exactly they mean, offer two interpretations and ask for an example.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I'm not sure I understand your comment.
+        - When you say ..., do you mean ... or ...?
+        - Could you give me an example?
+        - I'd like to do what you have in mind.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Could we have a quick call about this? It's easier to explain in person than in the comments. I'll share my screen, and you can show me what you would change. If we agree on the approach, I can finish the work in about an hour.
+        voice: en-US-BrianNeural
+      question: Why does the speaker want a call?
+      expected_ideas:
+        - easier to explain in person
+        - to share the screen
+        - can finish in an hour if they agree
+  - type: speak_prompt
+    payload:
+      prompt: A discussion in the pull request has become too long and confusing. Suggest a call, say what you will prepare and say how you will record the decision afterwards.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Could we have a quick call about this?
+        - It's easier to explain ...
+        - I'll share my screen.
+        - I'll write down what we decide.

@@ -13,14 +13,10 @@ import { cn } from "@/lib/utils";
 
 import { type LearningPath, type PathLesson, type PathStage, useLearningPath } from "../api/use-path";
 import { PathNode } from "./path-node";
+import { goalText, hoursText, stageHoursText, unlockText } from "./stage-hours";
 
 // Horizontal offsets that give the path its winding shape.
 const OFFSETS = [0, 52, 78, 52, 0, -52, -78, -52];
-
-function hoursText(hours: number) {
-  if (hours < 1) return `${Math.round(hours * 60)} min`;
-  return `${hours.toFixed(1)} h`;
-}
 
 function findLesson(path: LearningPath, id: string | null | undefined) {
   if (!id) return undefined;
@@ -41,7 +37,10 @@ function ContinueCard({ path, displayName }: { path: LearningPath; displayName: 
     current?.stage ??
     path.stages.find((item) => item.status === "active") ??
     path.stages[0];
-  const progress = stage ? Math.min(100, (stage.practice_hours / stage.target_hours) * 100) : 0;
+  const next = stage ? path.stages.find((item) => item.position === stage.position + 1) : undefined;
+  // Towards opening the next stage first; once that is done, towards the stage goal.
+  const aim = stage && next && !stage.hours_met ? stage.unlock_hours : stage?.target_hours;
+  const progress = stage && aim ? Math.min(100, (stage.practice_hours / aim) * 100) : 0;
   // After placement the learner's stage may have no lessons yet: the next one comes from earlier.
   const borrowed = current && stage && current.stage.id !== stage.id ? current.stage : null;
 
@@ -61,13 +60,22 @@ function ContinueCard({ path, displayName }: { path: LearningPath; displayName: 
           <Progress
             value={progress}
             className="h-3 bg-white/25 [&_[data-slot=progress-indicator]]:bg-white"
-            aria-label="Practice hours in this stage"
+            aria-label={next && !stage.hours_met ? `Practice hours to open Stage ${next.position}` : "Practice hours in this stage"}
           />
           <p className="flex items-center gap-1.5 text-sm opacity-90">
             <Clock className="size-4" aria-hidden />
-            {hoursText(stage.practice_hours)} of {stage.target_hours} h practised
+            {stageHoursText(stage)}
           </p>
+          {next ? <p className="text-sm font-bold">{unlockText(stage, next.position)}</p> : null}
+          <p className="text-xs opacity-80">{goalText(path.goal)}</p>
         </div>
+      ) : null}
+      {path.practice_more && stage ? (
+        <p className="mt-4 text-sm font-bold">
+          You&apos;ve done every lesson here. Stage {stage.position} still needs{" "}
+          {hoursText(Math.max(0, stage.unlock_hours - stage.practice_hours))} of speaking and listening: practise a
+          lesson again to open the next stage.
+        </p>
       ) : null}
       {borrowed ? (
         <p className="mt-4 text-sm font-bold">
@@ -81,7 +89,12 @@ function ContinueCard({ path, displayName }: { path: LearningPath; displayName: 
           className="mt-5 w-full border-0 text-primary shadow-[0_4px_0_var(--color-primary-shadow)]"
         >
           <Link href={`/lesson/${current.lesson.id}`}>
-            {current.lesson.status === "in_progress" ? "Resume" : "Start"}: {current.lesson.title}
+            {current.lesson.status === "in_progress"
+              ? "Resume"
+              : current.lesson.status === "completed"
+                ? "Practise again"
+                : "Start"}
+            : {current.lesson.title}
           </Link>
         </ActionButton>
       ) : (
@@ -93,7 +106,15 @@ function ContinueCard({ path, displayName }: { path: LearningPath; displayName: 
   );
 }
 
-function StageBanner({ stage }: { stage: PathStage }) {
+/** The stage whose hours keep `stage` closed: the nearest earlier one still short of them. */
+function blockingStage(stages: PathStage[], index: number) {
+  return stages
+    .slice(0, index)
+    .reverse()
+    .find((item) => item.unlock_hours > 0 && !item.hours_met);
+}
+
+function StageBanner({ stage, blocker }: { stage: PathStage; blocker?: PathStage }) {
   const closed = stage.status === "coming_soon" || stage.status === "locked";
   return (
     <div
@@ -108,6 +129,11 @@ function StageBanner({ stage }: { stage: PathStage }) {
           {stage.track === "c2" ? " · C2 track" : ""}
         </p>
         <h2 className="font-extrabold text-foreground">{stage.title}</h2>
+        {stage.locked_by_hours && blocker ? (
+          <p className="text-xs font-bold">
+            Opens when Stage {blocker.position} reaches {hoursText(blocker.unlock_hours)} of practice
+          </p>
+        ) : null}
       </div>
       {stage.status === "coming_soon" ? (
         <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
@@ -152,12 +178,20 @@ export function LearningPathView({ displayName, children }: { displayName: strin
       aria-labelledby="path-title"
       className="mx-auto flex w-full max-w-md flex-col items-center gap-8 px-4 py-8"
     >
+      {path.data.unlocked_all ? (
+        <p
+          role="status"
+          className="w-full rounded-2xl border-2 border-dashed border-primary/50 bg-primary/5 px-4 py-3 text-sm font-semibold"
+        >
+          Admin view: every stage and lesson is open. Lessons still ask for their speaking time to finish.
+        </p>
+      ) : null}
       <ContinueCard path={path.data} displayName={displayName} />
       {children}
 
-      {path.data.stages.map((stage) => (
+      {path.data.stages.map((stage, index) => (
         <motion.div key={stage.id} variants={fadeUp} className="flex w-full flex-col items-center gap-6">
-          <StageBanner stage={stage} />
+          <StageBanner stage={stage} blocker={blockingStage(path.data.stages, index)} />
           {stage.units.map((unit) => (
             <div key={unit.id} className="flex w-full flex-col items-center gap-5">
               <p className="text-sm font-bold text-muted-foreground">{unit.title}</p>

@@ -1,0 +1,77 @@
+id: s2-code-review-giving-asking-questions-instead-of-giving-orders
+order: 4
+title: Asking questions instead of giving orders
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Could you help me understand why we need this variable? I don't see where it's used. Maybe I'm missing something. Also, what would happen if the service returns an empty response? I couldn't find a test for that case. If it's already handled somewhere else, just point me to it.
+        voice: en-GB-SoniaNeural
+      question: Why does the speaker ask questions?
+      options:
+        - To fail the pull request
+        - To understand the code without sounding rude
+        - To test the author
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Could you help me understand why we need this variable?
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Maybe I'm missing something.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: If it's already handled somewhere else, just point me to it.
+        voice: en-US-AndrewNeural
+      accept:
+        - If it's already handled somewhere else, just point me to it.
+        - If it is already handled somewhere else, just point me to it.
+  - type: shadowing
+    payload:
+      audio:
+        text: Could you help me understand why we need this variable? I don't see where it's used. Maybe I'm missing something. Also, what would happen if the service returns an empty response? I couldn't find a test for that case. If it's already handled somewhere else, just point me to it.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Instead of saying "this is wrong", ask three polite questions about a piece of code you do not fully understand.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Could you help me understand why ...?
+        - I don't see where ...
+        - What would happen if ...?
+        - Maybe I'm missing something.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'd change this comment, because it's a bit confusing. Instead of writing what the code does, which we can already read, explain why it does it. For example, say that we wait two seconds because the vendor limits the number of requests. That is useful information.
+        voice: en-US-AndrewNeural
+      question: What should the comment explain?
+      expected_ideas:
+        - why the code does it
+        - for example, the vendor limits requests
+        - not what the code does
+  - type: speak_prompt
+    payload:
+      prompt: A colleague's comments only repeat what the code does. Give feedback about writing better comments with one bad and one good example and an easy rule to remember.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'd change this comment.
+        - Instead of writing ..., explain why ...
+        - For example, ...
+        - A simple rule is ...

@@ -1,0 +1,76 @@
+id: s2-interrupting-and-turn-taking-getting-your-turn-to-speak
+order: 2
+title: Getting your turn to speak
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I've been trying to say something for a while, but it's hard to find a gap. Could I make a quick point? I don't think we need a new tool for this. The one we already have can do the job if we change the configuration. It would save us a lot of money and time.
+        voice: en-GB-RyanNeural
+      question: What does the speaker suggest?
+      options:
+        - Buy a new tool
+        - Use the existing tool with a new configuration
+        - Cancel the project
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Could I make a quick point?
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I've been trying to say something for a while.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Can I come in here for a second?
+        voice: en-US-BrianNeural
+      accept:
+        - Can I come in here for a second?
+  - type: shadowing
+    payload:
+      audio:
+        text: I've been trying to say something for a while, but it's hard to find a gap. Could I make a quick point? I don't think we need a new tool for this. The one we already have can do the job if we change the configuration. It would save us a lot of money and time.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: In a big meeting, you want to give an idea but other people keep talking. Ask for the floor politely and present your idea in three or four sentences.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Could I make a quick point?
+        - Can I come in here?
+        - My suggestion is ...
+        - It would save us ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'd like to hear what Anna thinks about this. She worked on the same problem last year, and she's been quiet so far. Anna, would you like to share your experience with the rest of the team?
+        voice: en-US-BrianNeural
+      question: Who does the speaker invite to speak and why?
+      expected_ideas:
+        - Anna
+        - she worked on the same problem last year
+        - she has been quiet so far
+  - type: speak_prompt
+    payload:
+      prompt: You lead a meeting and one person has not said anything. Invite them to speak without putting pressure on them, and thank them for their contribution.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'd like to hear what ... thinks.
+        - Would you like to share ...?
+        - Thanks, that's really helpful.
+        - Does anyone want to add anything?

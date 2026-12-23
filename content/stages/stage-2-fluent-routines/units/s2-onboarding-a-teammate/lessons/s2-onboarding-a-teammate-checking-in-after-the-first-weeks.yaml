@@ -1,0 +1,77 @@
+id: s2-onboarding-a-teammate-checking-in-after-the-first-weeks
+order: 5
+title: Checking in after the first weeks
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: How are you finding the first weeks? Is there anything that is not clear, or anything that we could do better for new people? It's useful for us to hear your fresh point of view. You see things that we don't see anymore, because we got used to them. Please be honest, it won't be a problem.
+        voice: en-US-BrianNeural
+      question: Why does the speaker ask for opinions?
+      options:
+        - Because the speaker is leaving
+        - Because there is a problem with the new person
+        - Because a new person has a fresh point of view
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: How are you finding the first weeks?
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Is there anything that is not clear?
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: It's useful for us to hear your fresh point of view.
+        voice: en-GB-RyanNeural
+      accept:
+        - It's useful for us to hear your fresh point of view.
+        - It is useful for us to hear your fresh point of view.
+  - type: shadowing
+    payload:
+      audio:
+        text: How are you finding the first weeks? Is there anything that is not clear, or anything that we could do better for new people? It's useful for us to hear your fresh point of view. You see things that we don't see anymore, because we got used to them. Please be honest, it won't be a problem.
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Do a check-in with a teammate who joined three weeks ago. Ask how they feel, what is unclear and what the team could improve, and invite honesty.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - How are you finding the first weeks?
+        - Is there anything that ...?
+        - We'd like to hear your point of view.
+        - Please be honest.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Honestly, the onboarding was good, but the documentation is outdated. Some commands in the guide don't work anymore, and I lost half a day because of that. I'd be happy to update the guide while I learn, so the next person has an easier start.
+        voice: en-GB-RyanNeural
+      question: What problem did the speaker find?
+      expected_ideas:
+        - the documentation is outdated
+        - some commands don't work
+        - lost half a day
+  - type: speak_prompt
+    payload:
+      prompt: Give honest feedback on your onboarding. Say one good thing, one problem with an example of the cost, and offer to help to fix it.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Honestly, the onboarding was good, but ...
+        - Some ... don't work anymore.
+        - I lost ... because of that.
+        - I'd be happy to ...

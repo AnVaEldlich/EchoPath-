@@ -8,6 +8,8 @@ const tones = {
     "bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-primary-shadow)] hover:bg-primary/90",
   secondary:
     "border-2 border-border bg-card text-foreground shadow-[0_4px_0_var(--color-border)] hover:bg-muted",
+  danger:
+    "bg-destructive text-white shadow-[0_4px_0_color-mix(in_oklch,var(--color-destructive),black_25%)] hover:bg-destructive/90",
 } as const;
 
 type ActionButtonProps = ComponentProps<typeof Button> & { tone?: keyof typeof tones };

@@ -1,0 +1,76 @@
+id: s2-emails-out-loud-summarizing-an-email-you-received
+order: 1
+title: Summarizing an email you received
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'I got an email from the client this morning. In short, they are happy with the demo, but they want two changes before the launch: a different color for the main button, and a faster loading time on the home page. They also asked for a new date, and I think we should answer them today.'
+        voice: en-US-AndrewNeural
+      question: What does the client want before the launch?
+      options:
+        - A completely new design
+        - A lower price
+        - Two small changes
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I got an email from the client this morning.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: In short, they are happy with the demo, but they want two changes.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I think we should answer them today.
+        voice: en-GB-SoniaNeural
+      accept:
+        - I think we should answer them today.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'I got an email from the client this morning. In short, they are happy with the demo, but they want two changes before the launch: a different color for the main button, and a faster loading time on the home page. They also asked for a new date, and I think we should answer them today.'
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'You received a long email from a client. Summarize it for your team in thirty seconds: what they want, what they are worried about and what you suggest answering.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I got an email from ...
+        - In short, ...
+        - They also asked for ...
+        - I think we should ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: The email from the vendor says our license expires at the end of the month. If we don't renew it, we'll lose access to the monitoring tool. They offered a discount if we sign a two-year contract, so I'd like your opinion before I reply.
+        voice: en-GB-SoniaNeural
+      question: What does the speaker want from the team?
+      expected_ideas:
+        - an opinion before replying
+        - the license expires at the end of the month
+        - a discount for a two-year contract
+  - type: speak_prompt
+    payload:
+      prompt: Your manager asks, "What did the vendor say?" Explain the main points of their email in your own words, say what is urgent and what you need from your manager to reply.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - The email says that ...
+        - If we don't ..., we'll ...
+        - They offered ...
+        - I'd like your opinion before I reply.

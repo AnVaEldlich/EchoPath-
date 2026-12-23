@@ -1,0 +1,77 @@
+id: s2-incident-first-report-raising-the-alarm
+order: 1
+title: Raising the alarm
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Hi everyone, I need your attention. We have a problem in production. Since about ten minutes ago, users cannot log in. The error rate went from almost zero to forty percent. I don't know the cause yet, but I'm starting an incident channel now. Please join it if you can help, and avoid posting guesses in the general channel.
+        voice: en-US-AndrewNeural
+      question: What does the speaker ask people to do?
+      options:
+        - Go home
+        - Restart their computers
+        - Join the incident channel if they can help
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Hi everyone, I need your attention.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Users cannot log in since about ten minutes ago.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I don't know the cause yet.
+        voice: en-GB-SoniaNeural
+      accept:
+        - I don't know the cause yet.
+        - I do not know the cause yet.
+  - type: shadowing
+    payload:
+      audio:
+        text: Hi everyone, I need your attention. We have a problem in production. Since about ten minutes ago, users cannot log in. The error rate went from almost zero to forty percent. I don't know the cause yet, but I'm starting an incident channel now. Please join it if you can help, and avoid posting guesses in the general channel.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'You notice a serious problem in production. Raise the alarm: say what is wrong, since when, how big it is, what you don''t know and where people should go.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I need your attention.
+        - We have a problem in ...
+        - Since about ..., ...
+        - I don't know the cause yet.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm the incident lead for this one. Let's keep the communication simple. I'll ask for updates every fifteen minutes. If you find something important, say it in the channel, and I will write it down. Please don't make changes in production without telling me first.
+        voice: en-GB-SoniaNeural
+      question: What rule does the speaker give?
+      expected_ideas:
+        - do not change production without telling the lead
+        - updates every fifteen minutes
+        - important findings go in the channel
+  - type: speak_prompt
+    payload:
+      prompt: You become incident lead. Introduce yourself, set three communication rules and say how often you will give updates.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'm the incident lead.
+        - Let's keep the communication simple.
+        - Please don't ... without telling me.
+        - I'll ask for updates every ...

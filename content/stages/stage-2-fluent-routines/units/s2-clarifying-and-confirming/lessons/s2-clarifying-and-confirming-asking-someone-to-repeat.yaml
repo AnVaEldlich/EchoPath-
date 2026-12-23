@@ -1,0 +1,77 @@
+id: s2-clarifying-and-confirming-asking-someone-to-repeat
+order: 1
+title: Asking someone to repeat
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Sorry, you broke up for a second. Could you say that again, please? I think I missed the part about the deadline. Also, you're speaking quite fast, so could you slow down a little? I'm taking notes, and I don't want to get anything wrong.
+        voice: en-US-AndrewNeural
+      question: Why does the speaker ask the other person to slow down?
+      options:
+        - They have a bad connection
+        - They are in a hurry
+        - They are taking notes
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Sorry, you broke up for a second.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Could you say that again, please?
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Could you slow down a little? I'm taking notes.
+        voice: en-GB-SoniaNeural
+      accept:
+        - Could you slow down a little? I'm taking notes.
+        - Could you slow down a little? I am taking notes.
+  - type: shadowing
+    payload:
+      audio:
+        text: Sorry, you broke up for a second. Could you say that again, please? I think I missed the part about the deadline. Also, you're speaking quite fast, so could you slow down a little? I'm taking notes, and I don't want to get anything wrong.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: The audio is bad and you missed an important part of what a colleague said. Ask them politely to repeat it and to speak more slowly.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Sorry, you broke up for a second.
+        - Could you say that again, please?
+        - Could you speak a bit more slowly?
+        - I missed the part about ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm sorry, I didn't catch the last part. Was it the staging server or the production server that went down? It makes a big difference for what we need to do next.
+        voice: en-GB-SoniaNeural
+      question: What does the speaker need to know?
+      expected_ideas:
+        - which server went down
+        - staging or production
+        - it changes what they need to do
+  - type: speak_prompt
+    payload:
+      prompt: A teammate explains a problem very quickly and uses words you don't know. Ask them to repeat, to explain the unknown term and to give one example.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I didn't catch the last part.
+        - What do you mean by ...?
+        - Could you give me an example?
+        - Just to be sure, ...

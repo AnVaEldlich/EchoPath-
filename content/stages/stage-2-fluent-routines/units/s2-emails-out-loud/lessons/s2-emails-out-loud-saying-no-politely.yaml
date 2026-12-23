@@ -1,0 +1,77 @@
+id: s2-emails-out-loud-saying-no-politely
+order: 4
+title: Saying no politely
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thank you for thinking of me for this project. Unfortunately, I won't be able to take it on right now, because my schedule is full until the end of the quarter. I'd be happy to help in another way, for example by reviewing the design, or by recommending someone from my team.
+        voice: en-GB-SoniaNeural
+      question: How does the speaker offer to help?
+      options:
+        - By working extra hours
+        - By joining next quarter
+        - By reviewing the design or recommending someone
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Thank you for thinking of me for this project.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Unfortunately, I won't be able to take it on right now.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'd be happy to help in another way.
+        voice: en-US-AndrewNeural
+      accept:
+        - I'd be happy to help in another way.
+        - I would be happy to help in another way.
+  - type: shadowing
+    payload:
+      audio:
+        text: Thank you for thinking of me for this project. Unfortunately, I won't be able to take it on right now, because my schedule is full until the end of the quarter. I'd be happy to help in another way, for example by reviewing the design, or by recommending someone from my team.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: A manager asks you to join a new project, but you have no time. Decline politely, explain the reason briefly and offer an alternative.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Thank you for thinking of me.
+        - Unfortunately, I won't be able to ...
+        - The reason is that ...
+        - I'd be happy to ... instead.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I appreciate the offer, but I have to say no to the weekend work. I've already made plans, and I think the team will be more productive if we all rest. If it's a real emergency, please call me, and we can talk about it.
+        voice: en-US-AndrewNeural
+      question: Under what condition would the speaker work on the weekend?
+      expected_ideas:
+        - only in a real emergency
+        - has plans already
+        - believes rest improves productivity
+  - type: speak_prompt
+    payload:
+      prompt: 'A client keeps asking for extra features outside of the contract. Say no without damaging the relationship: acknowledge the idea, explain the limit and propose another way forward.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I understand why that's important.
+        - Unfortunately, it's outside the scope.
+        - What we could do is ...
+        - Shall we discuss it in the next phase?

@@ -1,0 +1,77 @@
+id: s2-meeting-follow-ups-assigning-and-accepting-tasks
+order: 2
+title: Assigning and accepting tasks
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Can you take care of the monitoring dashboard this week? It doesn't have to be perfect, but we need something in place before the launch. Sure, I can do that. I'll start tomorrow, and I'll need access to the production metrics. Okay, I'll ask the platform team to give you access today.
+        voice: en-GB-RyanNeural
+      question: What does the person who accepts the task need?
+      options:
+        - More time
+        - A new laptop
+        - Access to the production metrics
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Can you take care of the monitoring dashboard this week?
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Sure, I can do that.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'll need access to the production metrics.
+        voice: en-US-BrianNeural
+      accept:
+        - I'll need access to the production metrics.
+        - I will need access to the production metrics.
+  - type: shadowing
+    payload:
+      audio:
+        text: Can you take care of the monitoring dashboard this week? It doesn't have to be perfect, but we need something in place before the launch. Sure, I can do that. I'll start tomorrow, and I'll need access to the production metrics. Okay, I'll ask the platform team to give you access today.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: You are the team lead. Ask a teammate to take a task, explain what you expect and by when, and ask what they need.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Can you take care of ...?
+        - It doesn't have to be perfect, but ...
+        - We need it by ...
+        - Is there anything you need from me?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'd love to help, but I'm already working on two other things this week. If this is urgent, I can take it on Thursday. Otherwise, maybe Ben could do it? He has more free time right now, and he knows that part of the system.
+        voice: en-US-BrianNeural
+      question: What does the speaker offer?
+      expected_ideas:
+        - to do it on Thursday if urgent
+        - suggests Ben as an alternative
+        - already busy with two other things
+  - type: speak_prompt
+    payload:
+      prompt: Your manager asks you to take a new task when you are already very busy. Say honestly what you are working on, explain what you can and cannot do, and propose a solution.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'd love to help, but ...
+        - At the moment I'm working on ...
+        - If this is urgent, I can ...
+        - Otherwise, maybe ... could ...

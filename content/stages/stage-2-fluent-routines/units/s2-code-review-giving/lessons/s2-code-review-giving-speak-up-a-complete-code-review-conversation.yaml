@@ -1,0 +1,53 @@
+id: s2-code-review-giving-speak-up-a-complete-code-review-conversation
+order: 6
+title: 'Speak up: a complete code review conversation'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Thanks for the pull request, I really like how you split the logic into small functions. It''s much easier to read. I have four comments. The first one is blocking: here we build the query with user input, which is a security risk, and a parameterized query solves it. The other three are suggestions. For example, have you considered using the standard library here? It''s already tested. Also, could you help me understand why we need this variable? Maybe I''m missing something. Once the first comment is fixed, I''ll approve. If it helps, we can have a short call. Nice work overall.'
+        voice: en-US-AvaNeural
+      question: Which of the four comments is blocking?
+      expected_ideas:
+        - the security risk with the query
+        - use a parameterized query
+        - the other three are suggestions
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Thanks for the pull request, I really like how you split the logic into small functions. It''s much easier to read. I have four comments. The first one is blocking: here we build the query with user input, which is a security risk, and a parameterized query solves it. The other three are suggestions. For example, have you considered using the standard library here? It''s already tested. Also, could you help me understand why we need this variable? Maybe I''m missing something. Once the first comment is fixed, I''ll approve. If it helps, we can have a short call. Nice work overall.'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Once the first comment is fixed, I'll approve.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Review a colleague's pull request out loud. Start positive, give one blocking issue with its reason and fix, give two suggestions as questions or ideas and close with the next step. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Thanks for the pull request.
+        - This one is blocking because ...
+        - Have you considered ...?
+        - Once it's fixed, I'll approve.
+  - type: speak_prompt
+    payload:
+      prompt: The author disagrees with your blocking comment. Listen to their reason, accept what is valid, explain why your concern remains and propose a test or a compromise.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - That's a fair point.
+        - I still have a concern about ...
+        - Could we add a test for ...?
+        - Would that work for you?

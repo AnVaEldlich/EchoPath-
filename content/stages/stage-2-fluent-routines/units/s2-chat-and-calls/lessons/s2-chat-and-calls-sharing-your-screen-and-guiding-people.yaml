@@ -1,0 +1,76 @@
+id: s2-chat-and-calls-sharing-your-screen-and-guiding-people
+order: 2
+title: Sharing your screen and guiding people
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm going to walk you through the new interface. First, click on the settings icon in the top right corner. Then, scroll down until you see the section called Notifications. Do you see it? Good. Now, turn on the option at the bottom, and tell me if anything changes on your side.
+        voice: en-GB-RyanNeural
+      question: What should the listener do after finding Notifications?
+      options:
+        - Close the settings
+        - Turn on the option at the bottom
+        - Restart the app
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'm going to walk you through the new interface.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Click on the settings icon in the top right corner.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Tell me if anything changes on your side.
+        voice: en-US-BrianNeural
+      accept:
+        - Tell me if anything changes on your side.
+  - type: shadowing
+    payload:
+      audio:
+        text: I'm going to walk you through the new interface. First, click on the settings icon in the top right corner. Then, scroll down until you see the section called Notifications. Do you see it? Good. Now, turn on the option at the bottom, and tell me if anything changes on your side.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Guide a colleague on a call to do a task in a tool you know well. Give five clear steps and check at each step that they can follow.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I'm going to walk you through ...
+        - First, click on ...
+        - Then, scroll down ...
+        - Do you see it?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Sorry, can you zoom in a bit? The text is too small for me to read. And could you go back to the previous page? I think I missed the part where you changed the configuration, and I'd like to see it again.
+        voice: en-US-BrianNeural
+      question: What two things does the speaker ask for?
+      expected_ideas:
+        - zoom in because the text is small
+        - go back to the previous page
+        - wants to see the configuration change again
+  - type: speak_prompt
+    payload:
+      prompt: 'You are watching a colleague''s demo and you cannot follow. Ask politely for different things: to zoom in, go back, slow down and explain one step again.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Could you zoom in a bit?
+        - Could you go back to ...?
+        - I missed the part where ...
+        - Could you explain that again?

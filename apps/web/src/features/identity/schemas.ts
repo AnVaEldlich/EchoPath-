@@ -31,5 +31,10 @@ export const changePasswordSchema = z
     message: "The passwords don't match.",
   });
 
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, "Enter your password."),
+});
+
 export type AccountValues = z.infer<typeof accountSchema>;
+export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>;
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

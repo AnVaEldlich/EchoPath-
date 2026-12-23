@@ -1,0 +1,76 @@
+id: s2-estimating-effort-explaining-why-something-takes-time
+order: 2
+title: Explaining why something takes time
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'I understand that it looks like a small change, but there''s more work behind it than you can see. We have to update the database, change three services, migrate old data and test everything on different devices. The button is the easy part. Think of it like an iceberg: most of the work is under the water.'
+        voice: en-GB-RyanNeural
+      question: What does the iceberg represent?
+      options:
+        - The cost of the project
+        - The risk of failure
+        - The hidden work behind a small change
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: It looks like a small change, but there's more work behind it.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The button is the easy part.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Most of the work is under the water.
+        voice: en-US-BrianNeural
+      accept:
+        - Most of the work is under the water.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'I understand that it looks like a small change, but there''s more work behind it than you can see. We have to update the database, change three services, migrate old data and test everything on different devices. The button is the easy part. Think of it like an iceberg: most of the work is under the water.'
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: A non-technical colleague thinks a change should take ten minutes. Explain, with a simple comparison, why it takes longer and what the hidden work is.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - It looks small, but ...
+        - Behind that, we have to ...
+        - Think of it like ...
+        - That's why it takes ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I know it's frustrating to wait. We could make it faster, but we would have to skip some tests, and that increases the risk of bugs in production. Fixing bugs later usually costs more than doing things properly now. I'd rather deliver one day later, but with quality.
+        voice: en-US-BrianNeural
+      question: Why does the speaker prefer to deliver later?
+      expected_ideas:
+        - skipping tests increases the risk of bugs
+        - fixing bugs later costs more
+        - wants to deliver with quality
+  - type: speak_prompt
+    payload:
+      prompt: A client is impatient and asks you to skip tests to deliver earlier. Show that you understand their pressure, explain the risk in simple terms and offer a realistic alternative.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I know it's frustrating to wait.
+        - We could ..., but ...
+        - The risk is that ...
+        - I'd rather ..., but with quality.

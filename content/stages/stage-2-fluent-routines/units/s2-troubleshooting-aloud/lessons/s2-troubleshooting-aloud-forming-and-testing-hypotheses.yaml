@@ -1,0 +1,76 @@
+id: s2-troubleshooting-aloud-forming-and-testing-hypotheses
+order: 2
+title: Forming and testing hypotheses
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'I have two theories. Theory one: the database is slow because of a new query. If that''s true, we should see it in the slow query log. Theory two: the network is the problem. If that''s true, other services would also be slow, and they aren''t. So I think theory one is more likely, and I''ll check the log first.'
+        voice: en-GB-RyanNeural
+      question: Why does the speaker prefer theory one?
+      options:
+        - The database is new
+        - Other services are not slow
+        - The log is empty
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I have two theories.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: If that's true, we should see it in the log.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I think theory one is more likely.
+        voice: en-US-BrianNeural
+      accept:
+        - I think theory one is more likely.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'I have two theories. Theory one: the database is slow because of a new query. If that''s true, we should see it in the slow query log. Theory two: the network is the problem. If that''s true, other services would also be slow, and they aren''t. So I think theory one is more likely, and I''ll check the log first.'
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Explain two possible causes of a problem. For each one, say what you would expect to see if it were true, and decide which one to test first.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I have two theories.
+        - If that's true, we should see ...
+        - That's why I think ... is more likely.
+        - I'll check ... first.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Let's not guess. Every theory needs a test. If we change two things at the same time, we won't know which one solved the problem. So, I'd like to change only one thing, measure the result and then decide what to do next. It's slower, but it's more reliable.
+        voice: en-US-BrianNeural
+      question: What method does the speaker propose?
+      expected_ideas:
+        - change only one thing at a time
+        - measure the result
+        - it is slower but more reliable
+  - type: speak_prompt
+    payload:
+      prompt: Your teammate wants to change many settings at once to fix a bug. Convince them to work more methodically, with a clear reason and a simple process.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Let's not guess.
+        - Every theory needs a test.
+        - If we change two things at the same time, ...
+        - It's slower, but it's more reliable.

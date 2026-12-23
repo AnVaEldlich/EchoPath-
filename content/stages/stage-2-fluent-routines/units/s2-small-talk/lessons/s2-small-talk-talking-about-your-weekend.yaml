@@ -1,0 +1,76 @@
+id: s2-small-talk-talking-about-your-weekend
+order: 2
+title: Talking about your weekend
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: How was your weekend? Mine was pretty relaxing. On Saturday, I went hiking with some friends, and we got lost for a while, which was funny. On Sunday, I stayed at home and cooked. I tried a new recipe, but I burned the rice. Anyway, I'm glad it's Monday. Well, almost. What about you? Did you do anything fun?
+        voice: en-GB-RyanNeural
+      question: What did the speaker do on Sunday?
+      options:
+        - Went hiking
+        - Cooked at home
+        - Worked all day
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: How was your weekend?
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We went hiking and got lost for a while.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: What about you? Did you do anything fun?
+        voice: en-US-BrianNeural
+      accept:
+        - What about you? Did you do anything fun?
+  - type: shadowing
+    payload:
+      audio:
+        text: How was your weekend? Mine was pretty relaxing. On Saturday, I went hiking with some friends, and we got lost for a while, which was funny. On Sunday, I stayed at home and cooked. I tried a new recipe, but I burned the rice. Anyway, I'm glad it's Monday. Well, almost. What about you? Did you do anything fun?
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: A colleague asks about your weekend on Monday. Tell them what you did in three or four sentences, add one small funny or surprising detail and ask them back.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - How was your weekend?
+        - On Saturday, I ...
+        - Anyway, ...
+        - What about you?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I didn't do much, to be honest. I was a bit tired after a busy week, so I mostly rested. I watched a couple of series and went for a walk on Sunday evening. Nothing exciting, but I needed it. I think I'm ready for a new week now.
+        voice: en-US-BrianNeural
+      question: How was the speaker's weekend?
+      expected_ideas:
+        - quiet and restful
+        - watched series
+        - walked on Sunday evening
+  - type: speak_prompt
+    payload:
+      prompt: Your weekend was quiet and you have little to say. Answer naturally without sounding boring or rude, and show interest in the other person.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I didn't do much, to be honest.
+        - I mostly ...
+        - Nothing exciting, but ...
+        - How about you?

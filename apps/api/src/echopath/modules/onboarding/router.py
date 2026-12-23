@@ -6,7 +6,11 @@ from fastapi import APIRouter, Depends
 from echopath.core.clock import ClockDep
 from echopath.core.db import SessionDep
 from echopath.modules.curriculum.service import CurriculumService
-from echopath.modules.identity.dependencies import CurrentUser, IdentityServiceDep
+from echopath.modules.identity.dependencies import (
+    CurrentUser,
+    IdentityServiceDep,
+    limit_per_user,
+)
 from echopath.modules.onboarding.placement import PlacementService
 from echopath.modules.onboarding.placement_schemas import (
     PlacementAnswerIn,
@@ -74,7 +78,10 @@ async def current_placement(user: CurrentUser, service: PlacementServiceDep) -> 
 
 
 @router.post(
-    "/placement", response_model=PlacementOut, summary="Start the placement test, or resume it"
+    "/placement",
+    response_model=PlacementOut,
+    summary="Start the placement test, or resume it",
+    dependencies=[Depends(limit_per_user("placement"))],
 )
 async def start_placement(user: CurrentUser, service: PlacementServiceDep) -> PlacementOut:
     return await service.start(user.id, user.status)
@@ -91,6 +98,7 @@ async def skip_placement(user: CurrentUser, service: PlacementServiceDep) -> Pla
     "/placement/{test_id}/answers",
     response_model=PlacementAnswerOut,
     summary="Answer one item (the first answer counts)",
+    dependencies=[Depends(limit_per_user("placement"))],
 )
 async def answer_placement(
     test_id: UUID, body: PlacementAnswerIn, user: CurrentUser, service: PlacementServiceDep
@@ -106,4 +114,4 @@ async def answer_placement(
 async def complete_placement(
     test_id: UUID, user: CurrentUser, service: PlacementServiceDep
 ) -> PlacementOut:
-    return await service.complete(user.id, test_id)
+    return await service.complete(user.id, test_id, user.status)

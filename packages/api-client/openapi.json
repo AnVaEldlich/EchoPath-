@@ -271,6 +271,38 @@
           }
         }
       },
+      "delete": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Delete your account, progress and recordings for good",
+        "operationId": "identity_delete_me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "patch": {
         "tags": [
           "identity"
@@ -360,7 +392,7 @@
         "summary": "Redirect to your profile photo",
         "operationId": "identity_get_avatar",
         "responses": {
-          "307": {
+          "302": {
             "description": "Successful Response"
           },
           "404": {
@@ -850,6 +882,41 @@
         }
       }
     },
+    "/api/v1/learning/stages/{stage_id}/reset": {
+      "post": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Start the current stage again: its lessons, answers and hours",
+        "operationId": "learning_reset_stage",
+        "parameters": [
+          {
+            "name": "stage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Stage Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/gamification/summary": {
       "get": {
         "tags": [
@@ -1105,10 +1172,86 @@
           }
         }
       }
+    },
+    "/api/v1/me/export": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Download a copy of everything EchoPath keeps about you",
+        "operationId": "privacy_export_account",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExportOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccountExportOut": {
+        "properties": {
+          "format_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Format Version",
+            "default": 1
+          },
+          "exported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Exported At"
+          },
+          "account": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Account"
+          },
+          "onboarding": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Onboarding",
+            "description": "Profile and placement tests"
+          },
+          "learning": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Learning",
+            "description": "Lesson and stage progress, every answer"
+          },
+          "gamification": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Gamification",
+            "description": "Streak, practised days and XP"
+          },
+          "recordings": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Recordings",
+            "description": "Recordings with short-lived download links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exported_at",
+          "account",
+          "onboarding",
+          "learning",
+          "gamification",
+          "recordings"
+        ],
+        "title": "AccountExportOut",
+        "description": "Everything kept about the learner, one section per module. Audio comes as links."
+      },
       "AttemptIn": {
         "properties": {
           "client_attempt_id": {
@@ -1337,6 +1480,21 @@
         ],
         "title": "DayOut"
       },
+      "DeleteAccountIn": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "DeleteAccountIn"
+      },
       "DomainOut": {
         "properties": {
           "id": {
@@ -1426,6 +1584,38 @@
         ],
         "title": "ExerciseOut",
         "description": "An exercise as the player needs it: the answers are removed (ADR 0008)."
+      },
+      "GoalOut": {
+        "properties": {
+          "target_level": {
+            "type": "string",
+            "title": "Target Level"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours",
+            "description": "From the learner's start stage to the end of the level"
+          },
+          "practice_hours": {
+            "type": "number",
+            "title": "Practice Hours",
+            "description": "Practised so far, every stage included"
+          },
+          "speaking_hours": {
+            "type": "number",
+            "title": "Speaking Hours",
+            "description": "The part of `practice_hours` spent speaking"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_level",
+          "hours",
+          "practice_hours",
+          "speaking_hours"
+        ],
+        "title": "GoalOut",
+        "description": "Hours of speaking and listening practice to reach the level the learner chose."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1525,6 +1715,16 @@
             "title": "Start Index",
             "description": "Index of the exercise to resume from"
           },
+          "min_speaking_seconds": {
+            "type": "number",
+            "title": "Min Speaking Seconds",
+            "description": "Speaking the lesson needs in one run before it can be finished"
+          },
+          "spoken_seconds": {
+            "type": "number",
+            "title": "Spoken Seconds",
+            "description": "Speaking counted so far in the current run"
+          },
           "exercises": {
             "items": {
               "$ref": "#/components/schemas/ExerciseOut"
@@ -1544,6 +1744,8 @@
           "stage_title",
           "status",
           "start_index",
+          "min_speaking_seconds",
+          "spoken_seconds",
           "exercises"
         ],
         "title": "LessonOut"
@@ -1726,6 +1928,15 @@
             "type": "array",
             "title": "Stages"
           },
+          "goal": {
+            "$ref": "#/components/schemas/GoalOut"
+          },
+          "unlocked_all": {
+            "type": "boolean",
+            "title": "Unlocked All",
+            "description": "Admin view: every stage and lesson is open (ADR 0015)",
+            "default": false
+          },
           "current_lesson_id": {
             "anyOf": [
               {
@@ -1737,6 +1948,11 @@
             ],
             "title": "Current Lesson Id",
             "description": "The next lesson to do, if any"
+          },
+          "practice_more": {
+            "type": "boolean",
+            "title": "Practice More",
+            "description": "Every open lesson is done but the stage needs more hours: `current_lesson_id` is a lesson to practise again"
           },
           "current_stage_id": {
             "anyOf": [
@@ -1754,7 +1970,9 @@
         "type": "object",
         "required": [
           "stages",
+          "goal",
           "current_lesson_id",
+          "practice_more",
           "current_stage_id"
         ],
         "title": "PathOut"
@@ -1787,11 +2005,27 @@
           },
           "target_hours": {
             "type": "integer",
-            "title": "Target Hours"
+            "title": "Target Hours",
+            "description": "The stage's goal: the researched practice hours"
           },
           "practice_hours": {
             "type": "number",
             "title": "Practice Hours"
+          },
+          "unlock_hours": {
+            "type": "number",
+            "title": "Unlock Hours",
+            "description": "Hours the stage needs before the next one opens: the part of `target_hours` its published content can give (ADR 0014)"
+          },
+          "hours_met": {
+            "type": "boolean",
+            "title": "Hours Met",
+            "description": "`practice_hours` reached `unlock_hours`"
+          },
+          "locked_by_hours": {
+            "type": "boolean",
+            "title": "Locked By Hours",
+            "description": "Closed until the stage before it reaches its `unlock_hours`"
           },
           "status": {
             "type": "string",
@@ -1820,6 +2054,9 @@
           "title",
           "target_hours",
           "practice_hours",
+          "unlock_hours",
+          "hours_met",
+          "locked_by_hours",
           "status",
           "units"
         ],
@@ -1975,6 +2212,24 @@
                 "type": "null"
               }
             ]
+          },
+          "can_start_new": {
+            "type": "boolean",
+            "title": "Can Start New",
+            "description": "A new test can start now: never placed, skipped, or the waiting time is over"
+          },
+          "new_test_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Test From",
+            "description": "When a new test can start, if it has to wait"
           }
         },
         "type": "object",
@@ -1985,7 +2240,9 @@
           "speaking",
           "answered",
           "listening_done",
-          "result"
+          "result",
+          "can_start_new",
+          "new_test_from"
         ],
         "title": "PlacementOut"
       },
@@ -2752,6 +3009,15 @@
               "deleted"
             ],
             "title": "Status"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "admin"
+            ],
+            "title": "Role",
+            "default": "learner"
           },
           "created_at": {
             "type": "string",

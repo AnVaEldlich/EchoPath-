@@ -1,0 +1,53 @@
+id: s2-sprint-planning-speak-up-leading-a-sprint-planning
+order: 6
+title: 'Speak up: leading a sprint planning'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Welcome to sprint planning, everyone. Our goal for this sprint is to get the onboarding flow ready for real users. We only have eight working days, so we need to be realistic. Looking at the backlog, I think we can fit the sign-up page and the welcome email. The tutorial is a bigger piece of work, so let''s break it down: the screens, the content and the tests. Dev can take the backend, but he depends on the platform team, so I''ll talk to them today. Let''s recap: we commit to twelve tasks, the tutorial is a stretch goal, and the demo is on the last Friday. Is everyone comfortable with that?'
+        voice: en-US-AvaNeural
+      question: Why will the speaker talk to the platform team?
+      expected_ideas:
+        - Dev depends on them
+        - to unblock the backend work
+        - today
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Welcome to sprint planning, everyone. Our goal for this sprint is to get the onboarding flow ready for real users. We only have eight working days, so we need to be realistic. Looking at the backlog, I think we can fit the sign-up page and the welcome email. The tutorial is a bigger piece of work, so let''s break it down: the screens, the content and the tests. Dev can take the backend, but he depends on the platform team, so I''ll talk to them today. Let''s recap: we commit to twelve tasks, the tutorial is a stretch goal, and the demo is on the last Friday. Is everyone comfortable with that?'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Is everyone comfortable with that?
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Lead a complete sprint planning of about two minutes. Present the goal, say how many days you have, choose what fits, break one big item down, deal with one dependency and close with a recap. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Welcome to sprint planning.
+        - We only have ... days.
+        - This is too big, so let's break it down.
+        - 'Let''s recap: ...'
+  - type: speak_prompt
+    payload:
+      prompt: Now someone says the sprint is not realistic and wants to drop the goal. Listen to the concern, agree on what is true, defend the goal with one argument and offer a compromise.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I see your point about ...
+        - That said, I think ...
+        - What if we ...?
+        - Can we agree on that?

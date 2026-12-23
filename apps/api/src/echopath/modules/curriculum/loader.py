@@ -17,7 +17,7 @@ from echopath.modules.curriculum.content_schema import (
     StageFile,
     UnitFile,
 )
-from echopath.modules.curriculum.exercise_types import EXERCISE_TYPES
+from echopath.modules.curriculum.exercise_types import EXERCISE_TYPES, is_spoken
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
@@ -79,6 +79,9 @@ def _check_unique(reader: _Reader, path: Path, label: str, values: Iterable[obje
 
 
 def _check_exercises(reader: _Reader, path: Path, lesson: LessonFile) -> None:
+    if not any(is_spoken(exercise.type, exercise.payload) for exercise in lesson.exercises):
+        # Every lesson asks the learner to speak (ADR 0013).
+        reader.report(path, "exercises: a lesson needs at least one spoken exercise")
     for index, exercise in enumerate(lesson.exercises):
         schema = EXERCISE_TYPES.get(exercise.type)
         if schema is None:

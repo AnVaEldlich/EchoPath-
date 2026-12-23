@@ -1,6 +1,6 @@
 # ADR 0011 — Despliegue: Vercel + Render + Cloudflare R2
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado; sustituido en parte por el [ADR 0012](0012-despliegue-gratuito.md) (opción gratuita)
 - **Fecha:** 2026-12-14
 
 ## Contexto

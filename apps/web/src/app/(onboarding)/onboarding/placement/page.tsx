@@ -35,5 +35,5 @@ export default function PlacementPage() {
     );
   }
   if (!me.data || !profile.data) return <LoadingScreen />;
-  return <PlacementTest alreadyPlaced={me.data.status === "active"} />;
+  return <PlacementTest alreadyPlaced={me.data.status === "active"} startStage={profile.data.start_stage} />;
 }

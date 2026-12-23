@@ -14,8 +14,130 @@ scenarios:
     title: Demo for a client
   - id: retrospective
     title: Sprint retrospective
+  - id: weekly-team-sync
+    title: Weekly team sync
+  - id: sprint-planning
+    title: Sprint planning
+  - id: sprint-demo
+    title: Sprint demo to stakeholders
+  - id: estimation-session
+    title: Estimation session
+  - id: scope-negotiation
+    title: Negotiating scope with a client
+  - id: delay-announcement
+    title: Announcing a delay
+  - id: pair-programming
+    title: Pair programming session
+  - id: code-review-call
+    title: Code review call
+  - id: incident-war-room
+    title: Incident war room
+  - id: support-call
+    title: Customer support call
+  - id: post-incident-review
+    title: Post-incident review
+  - id: one-on-one
+    title: One-on-one with your manager
+  - id: onboarding-buddy
+    title: Onboarding a new teammate
+  - id: interview-warm-up
+    title: Job interview warm-up
+  - id: team-social
+    title: Team social conversation
 vocabulary:
   - { term: blocker, example: "I don't have any blockers today." }
   - { term: to roll back, example: "We rolled back the release after the error spike." }
   - { term: pull request, example: "Could you take a look at my pull request?" }
   - { term: edge case, example: "That's an edge case we didn't cover." }
+  - { term: agenda, example: "Let's go through the agenda first." }
+  - { term: action item, example: "Each action item needs an owner." }
+  - { term: to follow up, example: "I'll follow up with Maria tomorrow." }
+  - { term: to wrap up, example: "Let's wrap up in five minutes." }
+  - { term: to loop in, example: "Could you loop in the platform team?" }
+  - { term: on the same page, example: "I want to make sure we're all on the same page." }
+  - { term: to circle back, example: "Let's circle back to this after lunch." }
+  - { term: offline, example: "We can discuss the details offline." }
+  - { term: to clarify, example: "Let me clarify what I meant." }
+  - { term: to paraphrase, example: "Let me paraphrase to check I understood." }
+  - { term: scope, example: "That's outside the scope of this sprint." }
+  - { term: to sign off, example: "Who has to sign off on this?" }
+  - { term: to flag, example: "I'd like to flag a risk with the schedule." }
+  - { term: heads-up, example: "Just a heads-up: the deploy is at noon." }
+  - { term: draft, example: "I'll send you a draft by tomorrow." }
+  - { term: to cc, example: "Could you cc the whole team?" }
+  - { term: turnaround time, example: "What is the turnaround time for a review?" }
+  - { term: to escalate, example: "If it's urgent, we should escalate it." }
+  - { term: status update, example: "Here is a quick status update." }
+  - { term: on track, example: "We're on track for the release." }
+  - { term: ahead of schedule, example: "The migration finished ahead of schedule." }
+  - { term: behind schedule, example: "We're a bit behind schedule." }
+  - { term: milestone, example: "We reached an important milestone this week." }
+  - { term: deliverable, example: "The main deliverable is the new dashboard." }
+  - { term: metric, example: "Which metric tells us if this works?" }
+  - { term: trend, example: "The trend is positive since March." }
+  - { term: spike, example: "There was a spike in traffic at noon." }
+  - { term: to drop, example: "Response time dropped after the fix." }
+  - { term: bottleneck, example: "The database is the main bottleneck." }
+  - { term: to hand over, example: "I'm going to hand over the project to Priya." }
+  - { term: runbook, example: "Check the runbook before you restart the service." }
+  - { term: on call, example: "Who is on call this weekend?" }
+  - { term: shift, example: "My on-call shift starts on Monday." }
+  - { term: sprint goal, example: "Our sprint goal is the new onboarding flow." }
+  - { term: backlog, example: "The backlog has too many old tickets." }
+  - { term: story points, example: "We estimated five story points." }
+  - { term: to break down, example: "Let's break this story down into tasks." }
+  - { term: velocity, example: "Our velocity is about thirty points." }
+  - { term: dependency, example: "We have a dependency on the platform team." }
+  - { term: blocker, example: "The missing credentials are a blocker." }
+  - { term: to slip, example: "The date might slip to next week." }
+  - { term: buffer, example: "Let's add a buffer for unexpected problems." }
+  - { term: trade-off, example: "Every option has a trade-off." }
+  - { term: priority, example: "This is our top priority this week." }
+  - { term: quick win, example: "Fixing the typo is a quick win." }
+  - { term: technical debt, example: "We have a lot of technical debt in this module." }
+  - { term: workaround, example: "There's a simple workaround for now." }
+  - { term: to push back, example: "I had to push back on the new request." }
+  - { term: stakeholder, example: "We need to update all the stakeholders." }
+  - { term: deadline, example: "The deadline is next Friday." }
+  - { term: to commit, example: "We can commit to ten tasks this sprint." }
+  - { term: nitpick, example: "This is just a nitpick, but the name is unclear." }
+  - { term: to approve, example: "I'll approve the pull request once the tests pass." }
+  - { term: to merge, example: "We can merge it today." }
+  - { term: to refactor, example: "We should refactor this function." }
+  - { term: readable, example: "The new version is much more readable." }
+  - { term: naming, example: "The naming is a bit confusing." }
+  - { term: test coverage, example: "Test coverage is below sixty percent." }
+  - { term: to rebase, example: "Please rebase your branch before merging." }
+  - { term: to revert, example: "We had to revert the change." }
+  - { term: commit message, example: "Write a clear commit message." }
+  - { term: to pair, example: "Do you want to pair on this bug?" }
+  - { term: to drive, example: "I'll drive first, and you navigate." }
+  - { term: to navigate, example: "Can you navigate while I type?" }
+  - { term: to extract, example: "Let's extract this into a separate function." }
+  - { term: to rename, example: "Let me rename this variable." }
+  - { term: shortcut, example: "What's the shortcut to rename everywhere?" }
+  - { term: stack trace, example: "Let's read the stack trace together." }
+  - { term: to reproduce, example: "I can't reproduce the bug." }
+  - { term: root cause, example: "The root cause was a missing index." }
+  - { term: to roll back, example: "We rolled back the release." }
+  - { term: outage, example: "The outage lasted fifty minutes." }
+  - { term: severity, example: "We classified it as high severity." }
+  - { term: impact, example: "The impact was limited to mobile users." }
+  - { term: to mitigate, example: "We mitigated the problem with a temporary fix." }
+  - { term: timeline, example: "Let's go through the timeline." }
+  - { term: alert, example: "The alert fired at ten twenty." }
+  - { term: to restore, example: "We restored the service from a backup." }
+  - { term: to escalate an issue, example: "I'll escalate the issue to the senior engineer." }
+  - { term: ticket, example: "I opened a ticket for the slow query." }
+  - { term: reference number, example: "Please give me a reference number." }
+  - { term: to reset, example: "Let me reset your password." }
+  - { term: workload, example: "My workload is too high right now." }
+  - { term: feedback, example: "Could I ask you for some feedback?" }
+  - { term: growth, example: "I'm interested in growth opportunities." }
+  - { term: to mentor, example: "I'd like to mentor a junior colleague." }
+  - { term: onboarding, example: "The onboarding was well organized." }
+  - { term: to get used to, example: "I'm getting used to the new tools." }
+  - { term: strength, example: "My main strength is simplifying problems." }
+  - { term: weakness, example: "My weakness is taking too long to decide." }
+  - { term: to take ownership, example: "I like to take ownership of my projects." }
+  - { term: long-term, example: "My long-term goal is technical leadership." }

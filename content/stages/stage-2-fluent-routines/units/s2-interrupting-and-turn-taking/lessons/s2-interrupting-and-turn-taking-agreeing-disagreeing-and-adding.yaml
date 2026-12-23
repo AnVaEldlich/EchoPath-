@@ -1,0 +1,76 @@
+id: s2-interrupting-and-turn-taking-agreeing-disagreeing-and-adding
+order: 4
+title: Agreeing, disagreeing and adding
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I agree with you on the first point, but I see it a bit differently on the second. In my experience, writing more tests early saves time later, even if it feels slow now. That said, I understand that we have a tight deadline. Maybe we can test only the critical parts for now?
+        voice: en-GB-SoniaNeural
+      question: What compromise does the speaker propose?
+      options:
+        - Test only the critical parts for now
+        - Skip testing completely
+        - Test everything before the deadline
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I agree with you on the first point, but I see it differently on the second.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: In my experience, writing tests early saves time.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Maybe we can find a middle ground.
+        voice: en-US-AndrewNeural
+      accept:
+        - Maybe we can find a middle ground.
+  - type: shadowing
+    payload:
+      audio:
+        text: I agree with you on the first point, but I see it a bit differently on the second. In my experience, writing more tests early saves time later, even if it feels slow now. That said, I understand that we have a tight deadline. Maybe we can test only the critical parts for now?
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: A colleague proposes to skip code reviews to go faster. Say what you agree with, what you disagree with and suggest a compromise.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I agree with you that ...
+        - but I see it differently ...
+        - In my experience, ...
+        - Maybe we can ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Can I build on what Sam just said? If we add a cache for the most common requests, we solve the speed problem and we don't need to change the database. It's a smaller change, and the risk is lower.
+        voice: en-US-AndrewNeural
+      question: What does the speaker add to Sam's idea?
+      expected_ideas:
+        - add a cache for common requests
+        - solves the speed problem without changing the database
+        - smaller change and lower risk
+  - type: speak_prompt
+    payload:
+      prompt: 'In a meeting, two people disagree about a technical decision. Give your own opinion: say which parts of each idea you like, say what worries you and propose a third option.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I can see the value in both ideas.
+        - What worries me is ...
+        - Another option would be to ...
+        - What do you think?

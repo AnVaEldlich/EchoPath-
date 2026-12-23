@@ -1,0 +1,76 @@
+id: s2-incident-first-report-closing-the-incident
+order: 5
+title: Closing the incident
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Good news: the incident is resolved. The error rate has been normal for thirty minutes, and customers can pay again. The cause was a wrong value in the configuration file, which we have already corrected. I want to thank everyone who helped. We will do a review next week to understand what we can improve.'
+        voice: en-US-BrianNeural
+      question: When will the review happen?
+      options:
+        - Next week
+        - Tomorrow
+        - In a month
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: 'Good news: the incident is resolved.'
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The error rate has been normal for thirty minutes.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: We will do a review next week.
+        voice: en-GB-RyanNeural
+      accept:
+        - We will do a review next week.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Good news: the incident is resolved. The error rate has been normal for thirty minutes, and customers can pay again. The cause was a wrong value in the configuration file, which we have already corrected. I want to thank everyone who helped. We will do a review next week to understand what we can improve.'
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Close an incident publicly. Say it is resolved, how you know, what the cause was in one sentence, thank the team and announce what happens next.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - 'Good news: the incident is resolved.'
+        - We know because ...
+        - The cause was ...
+        - We will do a review ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: This is the final message about the incident. In total, the problem lasted fifty minutes, and about three thousand customers were affected. We've already contacted them, and we're giving them a small credit as an apology. Thank you for your patience, and sorry for the inconvenience.
+        voice: en-GB-RyanNeural
+      question: How is the company apologizing to customers?
+      expected_ideas:
+        - a small credit
+        - the problem lasted fifty minutes
+        - about three thousand customers affected
+  - type: speak_prompt
+    payload:
+      prompt: Write and say the final customer message after an incident. Include duration, number affected, apology, compensation and what you will do to avoid it.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - This is the final message about ...
+        - In total, the problem lasted ...
+        - We apologize for ...
+        - To avoid this, we will ...

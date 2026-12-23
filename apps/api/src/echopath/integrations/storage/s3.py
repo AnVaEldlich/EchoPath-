@@ -95,3 +95,29 @@ class S3Storage:
                 Bucket=self._bucket,
                 Delete={"Objects": [{"Key": key} for key in batch], "Quiet": True},
             )
+
+    async def delete_prefix(self, prefix: str) -> int:
+        if not prefix.endswith("/"):
+            raise ValueError("A prefix must end with '/' so it never matches a sibling folder.")
+        keys = await asyncio.to_thread(self._keys_under, prefix)
+        await self.delete(keys)
+        return len(keys)
+
+    async def list_folders(self, prefix: str) -> list[str]:
+        return await asyncio.to_thread(self._folders_under, prefix)
+
+    def _folders_under(self, prefix: str) -> list[str]:
+        paginator = self._client.get_paginator("list_objects_v2")
+        return [
+            item["Prefix"][len(prefix) :].rstrip("/")
+            for page in paginator.paginate(Bucket=self._bucket, Prefix=prefix, Delimiter="/")
+            for item in page.get("CommonPrefixes", [])
+        ]
+
+    def _keys_under(self, prefix: str) -> list[str]:
+        paginator = self._client.get_paginator("list_objects_v2")
+        return [
+            item["Key"]
+            for page in paginator.paginate(Bucket=self._bucket, Prefix=prefix)
+            for item in page.get("Contents", [])
+        ]

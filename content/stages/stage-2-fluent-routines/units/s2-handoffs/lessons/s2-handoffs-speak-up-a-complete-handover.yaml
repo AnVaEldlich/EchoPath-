@@ -1,0 +1,53 @@
+id: s2-handoffs-speak-up-a-complete-handover
+order: 6
+title: 'Speak up: a complete handover'
+kind: speak_up
+estimated_minutes: 10
+xp_reward: 25
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Hi Priya, thanks for taking over the payments project while I''m away. Let me give you the full picture. The new checkout is running in production, and ninety percent of the traffic goes through it. What''s still open is the refund flow, which is about half done. To deploy, follow the steps in the runbook: tests, release tag, deployment, health check. Be careful with the cleanup script, because it deletes data older than thirty days. We also have a nightly job that fails once a week. It''s not serious, but it sends an alert. If anything is unclear, ask Nina for the business rules. I''ll check my messages once a week. Thanks again.'
+        voice: en-US-AvaNeural
+      question: What should Priya be careful with?
+      expected_ideas:
+        - the cleanup script
+        - it deletes data older than thirty days
+        - the nightly job fails once a week
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Hi Priya, thanks for taking over the payments project while I''m away. Let me give you the full picture. The new checkout is running in production, and ninety percent of the traffic goes through it. What''s still open is the refund flow, which is about half done. To deploy, follow the steps in the runbook: tests, release tag, deployment, health check. Be careful with the cleanup script, because it deletes data older than thirty days. We also have a nightly job that fails once a week. It''s not serious, but it sends an alert. If anything is unclear, ask Nina for the business rules. I''ll check my messages once a week. Thanks again.'
+        voice: en-US-AvaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'll check my messages once a week.
+        voice: en-US-EmmaNeural
+  - type: speak_prompt
+    payload:
+      prompt: Hand over a whole project to a colleague. Cover the current state, what is open, how to deploy, one danger, a known problem and who to ask. Speak for at least two minutes.
+      min_seconds: 150
+      max_seconds: 270
+      target_language:
+        - Let me give you the full picture.
+        - What's still open is ...
+        - Be careful with ...
+        - If anything is unclear, ask ...
+  - type: speak_prompt
+    payload:
+      prompt: 'Now play the new owner: ask the questions you would have, repeat the main points to check your understanding and say what you will do first.'
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Let me check I understood.
+        - Which tasks are urgent?
+        - What happens if ...?
+        - The first thing I'll do is ...

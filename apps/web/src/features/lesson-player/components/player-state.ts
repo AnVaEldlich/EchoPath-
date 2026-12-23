@@ -11,6 +11,8 @@ export type PlayerState = {
   /** client_attempt_id of the current check; kept on failure so a retry is not counted twice. */
   attemptId: string;
   listenedSeconds: number;
+  /** Back at one exercise to speak more (ADR 0013): after it, jump here (the end). */
+  finishAt: number | null;
 };
 
 export type PlayerAction =
@@ -19,7 +21,8 @@ export type PlayerAction =
   | { type: "checking" }
   | { type: "checked"; result: AttemptResult }
   | { type: "failed" }
-  | { type: "next" };
+  | { type: "next" }
+  | { type: "redo"; index: number; total: number };
 
 export function initialPlayerState(startIndex: number, newId: () => string): PlayerState {
   return {
@@ -29,6 +32,7 @@ export function initialPlayerState(startIndex: number, newId: () => string): Pla
     result: null,
     attemptId: newId(),
     listenedSeconds: 0,
+    finishAt: null,
   };
 }
 
@@ -47,7 +51,9 @@ export function playerReducer(newId: () => string) {
       case "failed":
         return { ...state, phase: "answering" };
       case "next":
-        return initialPlayerState(state.index + 1, newId);
+        return initialPlayerState(state.finishAt ?? state.index + 1, newId);
+      case "redo":
+        return { ...initialPlayerState(action.index, newId), finishAt: action.total };
     }
   };
 }

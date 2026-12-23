@@ -1,0 +1,76 @@
+id: s2-pair-programming-giving-and-receiving-suggestions
+order: 4
+title: Giving and receiving suggestions
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Can I suggest something? Instead of writing a loop here, we could use the filter function. It's shorter, and I think it's easier to read. If you prefer the loop, that's fine too. It's your code, and we can try both and see which one looks clearer. What do you think?
+        voice: en-GB-SoniaNeural
+      question: What does the speaker suggest?
+      options:
+        - Use the filter function
+        - Write a new loop
+        - Delete the function
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Can I suggest something?
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We could use the filter function instead.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: We can try both and see which one looks clearer.
+        voice: en-US-AndrewNeural
+      accept:
+        - We can try both and see which one looks clearer.
+  - type: shadowing
+    payload:
+      audio:
+        text: Can I suggest something? Instead of writing a loop here, we could use the filter function. It's shorter, and I think it's easier to read. If you prefer the loop, that's fine too. It's your code, and we can try both and see which one looks clearer. What do you think?
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Make a suggestion to your pair partner in a friendly way. Say your idea, one reason and leave the final decision open.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Can I suggest something?
+        - Instead of ..., we could ...
+        - I think it's ...
+        - What do you think?
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: That's a good idea, I hadn't thought about it that way. Let me try it and see how it looks. If it makes the test simpler, I'll keep it. Thanks for the suggestion. By the way, what's the shortcut you used to rename the variable everywhere?
+        voice: en-US-AndrewNeural
+      question: What does the speaker ask at the end?
+      expected_ideas:
+        - the shortcut to rename a variable everywhere
+        - wants to try the suggestion
+        - keeps it if the test is simpler
+  - type: speak_prompt
+    payload:
+      prompt: Your partner gives you a good suggestion. Accept it, show curiosity about the technique and ask about a tool or shortcut you noticed.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - That's a good idea.
+        - I hadn't thought about it that way.
+        - Let me try it.
+        - By the way, how did you ...?

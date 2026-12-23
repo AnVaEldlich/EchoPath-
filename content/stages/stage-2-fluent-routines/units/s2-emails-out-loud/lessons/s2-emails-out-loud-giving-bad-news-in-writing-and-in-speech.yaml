@@ -1,0 +1,76 @@
+id: s2-emails-out-loud-giving-bad-news-in-writing-and-in-speech
+order: 5
+title: Giving bad news in writing and in speech
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I'm sorry to tell you that we will miss the delivery date. We found a serious problem in the payment system, and fixing it properly will take about two weeks. I know this is not what you wanted to hear. I'd like to explain what happened, what we're doing about it, and how we will prevent it in the future.
+        voice: en-US-BrianNeural
+      question: How long will the fix take?
+      options:
+        - About two weeks
+        - About two days
+        - About two months
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I'm sorry to tell you that we will miss the delivery date.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I know this is not what you wanted to hear.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Fixing it properly will take about two weeks.
+        voice: en-GB-RyanNeural
+      accept:
+        - Fixing it properly will take about two weeks.
+  - type: shadowing
+    payload:
+      audio:
+        text: I'm sorry to tell you that we will miss the delivery date. We found a serious problem in the payment system, and fixing it properly will take about two weeks. I know this is not what you wanted to hear. I'd like to explain what happened, what we're doing about it, and how we will prevent it in the future.
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Tell a client that you will miss the delivery date. Say the news clearly in the first sentence, explain the cause, give a new estimate and describe your plan.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - I'm sorry to tell you that ...
+        - The reason is ...
+        - We expect to finish by ...
+        - To prevent this, we will ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'First, thank you for your patience. I want to be transparent: the outage lasted four hours, and about two thousand customers were affected. We''ve already restored the service, and we''re giving all affected customers a free month as an apology.'
+        voice: en-GB-RyanNeural
+      question: How is the company apologizing?
+      expected_ideas:
+        - a free month for affected customers
+        - the outage lasted four hours
+        - about two thousand customers were affected
+  - type: speak_prompt
+    payload:
+      prompt: Your system had an outage and you must speak to angry customers. Say what happened, take responsibility, explain what you have done and say how you will compensate and prevent it.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I want to be transparent.
+        - We take full responsibility.
+        - We have already ...
+        - We're also going to ...

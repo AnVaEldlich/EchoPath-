@@ -1,0 +1,76 @@
+id: s2-customer-support-calls-giving-instructions-to-a-customer
+order: 3
+title: Giving instructions to a customer
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Okay, let's try something. Please open the settings in the top right corner. Do you see the menu? Good. Now click on the option that says Security. Then scroll down and select Reset sessions. After that, close the app completely and open it again. Tell me what you see.
+        voice: en-US-EmmaNeural
+      question: What should the customer do after selecting Reset sessions?
+      options:
+        - Close the app and open it again
+        - Delete the app
+        - Call again tomorrow
+      answer_index: 0
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Okay, let's try something.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Please open the settings in the top right corner.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Close the app completely and open it again.
+        voice: en-US-AvaNeural
+      accept:
+        - Close the app completely and open it again.
+  - type: shadowing
+    payload:
+      audio:
+        text: Okay, let's try something. Please open the settings in the top right corner. Do you see the menu? Good. Now click on the option that says Security. Then scroll down and select Reset sessions. After that, close the app completely and open it again. Tell me what you see.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Guide a customer through four steps to solve a problem. Use simple words, check after each step and ask them to tell you what they see.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Let's try something.
+        - Please open ...
+        - Do you see ...?
+        - Tell me what you see.
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I did what you said, but nothing changed. I still see the same error message. Maybe I clicked on the wrong thing? It says something about a token that is not valid. Should I try again, or is there another option? I'm getting a bit frustrated.
+        voice: en-US-AvaNeural
+      question: How does the customer feel?
+      expected_ideas:
+        - a bit frustrated
+        - nothing changed
+        - the error mentions an invalid token
+  - type: speak_prompt
+    payload:
+      prompt: The customer followed your steps and the problem persists. Stay patient, acknowledge their effort, ask what exactly they see and propose a second option.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Thank you for trying that.
+        - Let me check one more thing.
+        - What does the message say exactly?
+        - Another option is to ...

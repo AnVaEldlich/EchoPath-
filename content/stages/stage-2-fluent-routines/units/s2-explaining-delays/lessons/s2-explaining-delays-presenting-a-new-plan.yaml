@@ -1,0 +1,76 @@
+id: s2-explaining-delays-presenting-a-new-plan
+order: 3
+title: Presenting a new plan
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Given the delay, here's the new plan. We split the release in two parts. This week, we release the features that are ready, which cover about seventy percent of what the client asked for. The rest comes in two weeks, after we fix the performance problem. This way the client gets value now, and we reduce the risk.
+        voice: en-US-EmmaNeural
+      question: How much of the work will be released this week?
+      options:
+        - About thirty percent
+        - Everything
+        - About seventy percent
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Given the delay, here's the new plan.
+        voice: en-US-EmmaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We split the release in two parts.
+        voice: en-US-AvaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: This way the client gets value now, and we reduce the risk.
+        voice: en-US-AvaNeural
+      accept:
+        - This way the client gets value now, and we reduce the risk.
+  - type: shadowing
+    payload:
+      audio:
+        text: Given the delay, here's the new plan. We split the release in two parts. This week, we release the features that are ready, which cover about seventy percent of what the client asked for. The rest comes in two weeks, after we fix the performance problem. This way the client gets value now, and we reduce the risk.
+        voice: en-US-EmmaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'A project is late. Present a new plan in two phases: what you can deliver now, what comes later and the benefit of the change.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Given the delay, here's the new plan.
+        - This week, we ...
+        - The rest comes ...
+        - This way, ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I know the new plan changes what we promised, so I'd like to hear your concerns. Is there anything in the second phase that is critical for you on the original date? If so, we can try to move it to the first part, even if we delay something else.
+        voice: en-US-AvaNeural
+      question: What does the speaker ask the listener?
+      expected_ideas:
+        - if anything in phase two is critical
+        - to share concerns about the new plan
+        - offers to move it to the first part
+  - type: speak_prompt
+    payload:
+      prompt: You presented a new plan and the client is worried. Invite them to share concerns, ask which feature is critical and show flexibility without promising the impossible.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I'd like to hear your concerns.
+        - Is there anything that is critical for you?
+        - We can try to ...
+        - I can't promise ..., but I can ...

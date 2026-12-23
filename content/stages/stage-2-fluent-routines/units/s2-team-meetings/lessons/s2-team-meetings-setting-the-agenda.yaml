@@ -1,0 +1,77 @@
+id: s2-team-meetings-setting-the-agenda
+order: 2
+title: Setting the agenda
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Before we dive in, let me quickly go over the agenda. First, Maria will give us an update on the new login page. Then we'll talk about the performance issues from last week. If we have time, I'd like to discuss who is on call next month. Please save your questions for the end of each topic.
+        voice: en-GB-RyanNeural
+      question: When should people ask their questions?
+      options:
+        - At the start of the meeting
+        - After the meeting by email
+        - At the end of each topic
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Before we dive in, let me quickly go over the agenda.
+        voice: en-GB-RyanNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Please save your questions for the end of each topic.
+        voice: en-US-BrianNeural
+  - type: dictation
+    payload:
+      audio:
+        text: If we have time, I'd like to talk about the on-call schedule.
+        voice: en-US-BrianNeural
+      accept:
+        - If we have time, I'd like to talk about the on-call schedule.
+        - If we have time, I would like to talk about the on-call schedule.
+  - type: shadowing
+    payload:
+      audio:
+        text: Before we dive in, let me quickly go over the agenda. First, Maria will give us an update on the new login page. Then we'll talk about the performance issues from last week. If we have time, I'd like to discuss who is on call next month. Please save your questions for the end of each topic.
+        voice: en-GB-RyanNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Present the agenda of your team meeting. Name three topics, say who will talk about each one and how long it will take.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - First, ... will give us an update on ...
+        - Then we'll talk about ...
+        - If we have time, ...
+        - We'll spend about ... minutes on ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I know the agenda is full today, so I'd suggest we move the retrospective to Thursday. That way we can focus on the incident, which is the most urgent thing. Does that work for everyone?
+        voice: en-US-BrianNeural
+      question: What does the speaker suggest and why?
+      expected_ideas:
+        - move the retrospective to Thursday
+        - focus on the incident because it is urgent
+        - asks if it works for everyone
+  - type: speak_prompt
+    payload:
+      prompt: The agenda is too long for the time you have. Explain the problem, suggest what to move or drop, and ask the team if they agree.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I know the agenda is full, so ...
+        - I'd suggest we ...
+        - That way we can ...
+        - Does that work for everyone?

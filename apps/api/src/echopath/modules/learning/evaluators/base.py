@@ -38,6 +38,10 @@ class Evaluator[PayloadT: PayloadModel, AnswerT: AnswerModel]:
     def evaluate(self, payload: PayloadT, answer: AnswerT, speaking_seconds: float) -> Evaluation:
         raise NotImplementedError
 
+    def required_speaking_seconds(self, payload: PayloadT) -> float:
+        """Speaking that earns full marks; a lesson needs the sum of its exercises' (ADR 0013)."""
+        return 0.0
+
     def max_speaking_seconds(self, payload: PayloadT) -> float:
         """Upper bound of speaking time one attempt can log (stops inflated hours)."""
         return 0.0

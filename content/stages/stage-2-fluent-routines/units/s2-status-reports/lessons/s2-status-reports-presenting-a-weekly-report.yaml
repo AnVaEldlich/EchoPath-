@@ -1,0 +1,76 @@
+id: s2-status-reports-presenting-a-weekly-report
+order: 1
+title: Presenting a weekly report
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Here's the weekly report for the platform team. This week we closed twelve tickets, and we opened eight new ones, so the backlog is slightly smaller. The biggest achievement was the new search feature, which went live on Wednesday. On the other hand, we had one small incident on Friday, which we fixed in forty minutes.
+        voice: en-US-AndrewNeural
+      question: How many tickets did the team close this week?
+      options:
+        - Eight
+        - Twelve
+        - Forty
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Here's the weekly report for the platform team.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: The biggest achievement was the new search feature.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: On the other hand, we had one small incident on Friday.
+        voice: en-GB-SoniaNeural
+      accept:
+        - On the other hand, we had one small incident on Friday.
+  - type: shadowing
+    payload:
+      audio:
+        text: Here's the weekly report for the platform team. This week we closed twelve tickets, and we opened eight new ones, so the backlog is slightly smaller. The biggest achievement was the new search feature, which went live on Wednesday. On the other hand, we had one small incident on Friday, which we fixed in forty minutes.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Present your weekly report: say what you achieved, what went wrong and the most important number of the week.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Here's the weekly report.
+        - This week we ...
+        - The biggest achievement was ...
+        - On the other hand, ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Compared to last month, the number of active users went up by fifteen percent. Most of the growth comes from the mobile app. However, the number of support requests also increased, so we should keep an eye on the quality of the new releases.
+        voice: en-GB-SoniaNeural
+      question: What is the speaker's warning?
+      expected_ideas:
+        - support requests also increased
+        - keep an eye on the quality of new releases
+        - active users went up fifteen percent
+  - type: speak_prompt
+    payload:
+      prompt: Compare your team's results this month with last month. Describe two improvements, one worry and what you recommend to do about it.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Compared to last month, ...
+        - went up / went down by ...
+        - Most of it comes from ...
+        - I recommend that we ...

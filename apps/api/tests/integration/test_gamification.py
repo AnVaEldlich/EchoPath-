@@ -14,8 +14,18 @@ from echopath.modules.curriculum.service import CurriculumService
 from tests.content_factory import lesson, stage, write_content
 
 SUMMARY = "/api/v1/gamification/summary"
+LONG_TALK = {
+    "type": "speak_prompt",
+    "payload": {"prompt": "Tell me about your week.", "max_seconds": 200},
+}
 LESSONS = [
-    lesson("s1-one", order=1, estimated_minutes=6, xp_reward=10),
+    lesson(
+        "s1-one",
+        order=1,
+        estimated_minutes=6,
+        xp_reward=10,
+        exercises=[lesson()["exercises"][0], LONG_TALK],
+    ),
     lesson("s1-two", order=2, estimated_minutes=6, xp_reward=10),
     lesson("s1-three", order=3, estimated_minutes=6, xp_reward=10),
 ]
@@ -59,8 +69,9 @@ async def attempt(client: AsyncClient, exercise_id: str, **extra: object) -> Non
 
 
 async def complete(client: AsyncClient, lesson_id: str) -> None:
-    await attempt(client, f"{lesson_id}--1", answer={"skipped": True}, listening_seconds=4)
-    await attempt(client, f"{lesson_id}--2", answer={"skipped": True})
+    """Speaks just what the lesson asks (ADR 0013): 0.9 s repeating, 30 s answering."""
+    await attempt(client, f"{lesson_id}--1", speaking_seconds=1, listening_seconds=4)
+    await attempt(client, f"{lesson_id}--2", speaking_seconds=30)
     response = await client.post(f"/api/v1/learning/lessons/{lesson_id}/complete")
     assert response.status_code == 200, response.text
 
@@ -104,7 +115,7 @@ async def test_completing_a_lesson_gives_xp_goal_time_and_a_streak(learner: Asyn
         "goal_minutes": 10,
         "goal_met": False,
         "lessons_completed": 1,
-        "speaking_minutes": 0.0,
+        "speaking_minutes": 0.5,
         "listening_minutes": None,
     }
     assert data["streak"]["current"] == 1 and data["streak"]["active_today"] is True
@@ -129,8 +140,8 @@ async def test_second_lesson_meets_the_daily_goal(learner: AsyncClient) -> None:
 
 async def finish(client: AsyncClient, lesson_id: str) -> dict:
     """Completes a lesson and returns the result the player shows."""
-    await attempt(client, f"{lesson_id}--1", answer={"skipped": True}, listening_seconds=4)
-    await attempt(client, f"{lesson_id}--2", answer={"skipped": True})
+    await attempt(client, f"{lesson_id}--1", speaking_seconds=1, listening_seconds=4)
+    await attempt(client, f"{lesson_id}--2", speaking_seconds=30)
     response = await client.post(f"/api/v1/learning/lessons/{lesson_id}/complete")
     assert response.status_code == 200, response.text
     return response.json()
@@ -240,13 +251,12 @@ async def test_too_many_missed_days_restart_the_streak(
 
 
 async def test_five_minutes_spoken_keep_the_streak_without_a_lesson(learner: AsyncClient) -> None:
-    for _ in range(2):
-        await attempt(learner, "s1-one--2", answer={}, speaking_seconds=170)
+    await attempt(learner, "s1-one--2", answer={}, speaking_seconds=310)
 
     data = await summary(learner)
 
     assert data["today"]["lessons_completed"] == 0
-    assert data["today"]["speaking_minutes"] == 5.7
+    assert data["today"]["speaking_minutes"] == 5.2
     assert data["streak"]["current"] == 1
 
 

@@ -1,0 +1,77 @@
+id: s2-incident-first-report-keeping-stakeholders-updated
+order: 4
+title: Keeping stakeholders updated
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Here''s a quick update for the management team. The incident is still ongoing. We know the cause: a configuration error in the payment service. The fix is ready, and we are testing it now. We expect it to be in production in about thirty minutes. I''ll send the next update at four o''clock, or earlier if something changes.'
+        voice: en-GB-SoniaNeural
+      question: When will the next update be?
+      options:
+        - Tomorrow
+        - In thirty minutes
+        - At four o'clock
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Here's a quick update for the management team.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: 'We know the cause: a configuration error.'
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I'll send the next update at four o'clock.
+        voice: en-US-AndrewNeural
+      accept:
+        - I'll send the next update at four o'clock.
+        - I will send the next update at four o'clock.
+  - type: shadowing
+    payload:
+      audio:
+        text: 'Here''s a quick update for the management team. The incident is still ongoing. We know the cause: a configuration error in the payment service. The fix is ready, and we are testing it now. We expect it to be in production in about thirty minutes. I''ll send the next update at four o''clock, or earlier if something changes.'
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Give a short update to managers during an incident. Say the current status, the cause if you know it, what you are doing, when it will be fixed and when you will speak again.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Here's a quick update.
+        - The incident is still ongoing.
+        - We expect it to be fixed in ...
+        - I'll send the next update at ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: I understand that you need more information, but I don't want to guess. What I can say is that we are working on it with the full team. As soon as I have facts, I will share them. Please be patient. I'd rather tell you something true in an hour than something uncertain now.
+        voice: en-US-AndrewNeural
+      question: Why does the speaker not give more information?
+      expected_ideas:
+        - does not want to guess
+        - prefers true information in an hour
+        - the full team is working on it
+  - type: speak_prompt
+    payload:
+      prompt: A senior manager demands an exact fix time during an incident. Stay calm, explain what you know and what you do not, refuse to guess politely and offer a clear next update time.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - I understand that you need more information.
+        - I don't want to guess.
+        - What I can say is ...
+        - I'd rather tell you ... than ...

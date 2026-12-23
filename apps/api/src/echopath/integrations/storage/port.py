@@ -44,3 +44,11 @@ class StoragePort(Protocol):
     async def delete(self, keys: Sequence[str]) -> None:
         """Removes the objects; keys that do not exist are ignored."""
         ...
+
+    async def list_folders(self, prefix: str) -> list[str]:
+        """Names of the folders right under `prefix` (`users/` -> the user ids)."""
+        ...
+
+    async def delete_prefix(self, prefix: str) -> int:
+        """Removes every object whose key starts with `prefix`; returns how many there were."""
+        ...

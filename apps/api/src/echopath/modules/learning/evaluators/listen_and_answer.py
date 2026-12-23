@@ -37,7 +37,8 @@ class ListenAndAnswerEvaluator(Evaluator[ListenAndAnswerPayload, ListenAndAnswer
     ) -> Evaluation:
         if payload.options is None:
             spoken = SpokenAnswer(skipped=answer.skipped)
-            return participation(spoken, speaking_seconds, needed=10.0)
+            needed = self.required_speaking_seconds(payload)
+            return participation(spoken, speaking_seconds, needed=needed)
         if answer.option_index is None or answer.option_index >= len(payload.options):
             raise ValueError("Choose one of the options")
         correct = answer.option_index == payload.answer_index
@@ -51,6 +52,9 @@ class ListenAndAnswerEvaluator(Evaluator[ListenAndAnswerPayload, ListenAndAnswer
                 "expected": right,
             },
         )
+
+    def required_speaking_seconds(self, payload: ListenAndAnswerPayload) -> float:
+        return 0.0 if payload.options else 10.0
 
     def max_speaking_seconds(self, payload: ListenAndAnswerPayload) -> float:
         return 0.0 if payload.options else 180.0

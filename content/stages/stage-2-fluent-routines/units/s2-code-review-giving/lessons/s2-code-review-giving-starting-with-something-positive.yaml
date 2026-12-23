@@ -1,0 +1,76 @@
+id: s2-code-review-giving-starting-with-something-positive
+order: 1
+title: Starting with something positive
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Thanks for the pull request, I really like the way you split the logic into small functions. It's much easier to read than the old version. I have a few comments, mostly small things, and one bigger question about error handling. Let's go through them together, if you have a few minutes.
+        voice: en-US-AndrewNeural
+      question: What does the speaker like about the pull request?
+      options:
+        - The tests are very complete
+        - The logic is split into small functions
+        - The pull request is short
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Thanks for the pull request, I really like the way you split the logic.
+        voice: en-US-AndrewNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: It's much easier to read than the old version.
+        voice: en-GB-SoniaNeural
+  - type: dictation
+    payload:
+      audio:
+        text: I have a few comments, mostly small things.
+        voice: en-GB-SoniaNeural
+      accept:
+        - I have a few comments, mostly small things.
+  - type: shadowing
+    payload:
+      audio:
+        text: Thanks for the pull request, I really like the way you split the logic into small functions. It's much easier to read than the old version. I have a few comments, mostly small things, and one bigger question about error handling. Let's go through them together, if you have a few minutes.
+        voice: en-US-AndrewNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: Open a review conversation with a colleague. Thank them, say two things you like and introduce your comments without scaring them.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Thanks for the pull request.
+        - I really like ...
+        - It's much easier to ...
+        - I have a few comments, mostly ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Good job on the tests, by the way. Covering the edge cases like empty lists and wrong dates is not something everybody does. It gives me confidence to approve the change. I just have one small suggestion about the names of the variables.
+        voice: en-GB-SoniaNeural
+      question: What does the speaker praise?
+      expected_ideas:
+        - the tests
+        - edge cases like empty lists and wrong dates
+        - it gives confidence to approve
+  - type: speak_prompt
+    payload:
+      prompt: Give positive feedback on a colleague's work in a specific, sincere way. Describe what they did, why it helps the team and one small suggestion at the end.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Good job on ...
+        - Covering ... is not something everybody does.
+        - It gives me confidence ...
+        - I just have one small suggestion.

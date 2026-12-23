@@ -1,0 +1,76 @@
+id: s2-handoffs-passing-on-an-on-call-shift
+order: 4
+title: Passing on an on-call shift
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Here's the on-call handover for this week. We had two alerts, both low priority. The first one was a disk space warning on the old server, which I cleaned up on Tuesday. The second was a slow query, and I opened a ticket for it. Right now, everything is stable. The runbook is updated, and the next person on call is Diana.
+        voice: en-GB-SoniaNeural
+      question: What did the speaker do about the disk space warning?
+      options:
+        - Opened a ticket
+        - Ignored it
+        - Cleaned it up on Tuesday
+      answer_index: 2
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: Here's the on-call handover for this week.
+        voice: en-GB-SoniaNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: We had two alerts, both low priority.
+        voice: en-US-AndrewNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Right now, everything is stable.
+        voice: en-US-AndrewNeural
+      accept:
+        - Right now, everything is stable.
+  - type: shadowing
+    payload:
+      audio:
+        text: Here's the on-call handover for this week. We had two alerts, both low priority. The first one was a disk space warning on the old server, which I cleaned up on Tuesday. The second was a slow query, and I opened a ticket for it. Right now, everything is stable. The runbook is updated, and the next person on call is Diana.
+        voice: en-GB-SoniaNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: 'Give the handover for your on-call week: the alerts you had, what you did, what is still open and what the next person should watch.'
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - Here's the on-call handover.
+        - We had ... alerts.
+        - I opened a ticket for ...
+        - The next person should watch ...
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: 'Just a heads-up for whoever is on call tonight. We deployed a big change this afternoon, so you might see more alerts than usual. Most of them should be harmless. If you see the payment alert, though, don''t wait: wake up the team lead immediately.'
+        voice: en-US-AndrewNeural
+      question: When should the person on call wake up the team lead?
+      expected_ideas:
+        - if the payment alert appears
+        - do not wait
+        - a big change was deployed this afternoon
+  - type: speak_prompt
+    payload:
+      prompt: Prepare someone for a difficult on-call night. Explain what changed today, which alerts are normal, which are dangerous and what they must do in each case.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - 'Just a heads-up: ...'
+        - You might see ...
+        - Most of them are harmless.
+        - If you see ..., don't wait ...

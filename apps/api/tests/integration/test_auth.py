@@ -1,5 +1,9 @@
+import asyncio
+
+import pytest
 from httpx import AsyncClient
 
+from echopath.core.config import get_settings
 from tests.conftest import NEW_USER, make_client
 
 REGISTER = "/api/v1/auth/register"
@@ -154,3 +158,54 @@ async def test_logout_ends_the_session(registered: AsyncClient) -> None:
     assert "ep_session" not in registered.cookies
     async with make_client({"ep_refresh": refresh}) as same_browser_before_logout:
         assert (await same_browser_before_logout.post(REFRESH)).status_code == 401
+
+
+async def test_registering_the_same_email_twice_at_once_gives_409() -> None:
+    async with make_client() as first, make_client() as second:
+        responses = await asyncio.gather(
+            first.post(REGISTER, json=NEW_USER), second.post(REGISTER, json=NEW_USER)
+        )
+
+    assert sorted(response.status_code for response in responses) == [201, 409]
+    assert {response.json().get("error", {}).get("code") for response in responses} >= {
+        "email_taken"
+    }
+
+
+@pytest.fixture
+def behind_one_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+
+
+@pytest.mark.usefixtures("behind_one_proxy")
+async def test_failed_logins_from_one_ip_do_not_lock_out_another(registered: AsyncClient) -> None:
+    registered.cookies.clear()
+    wrong = {"email": NEW_USER["email"], "password": "wrong-password"}
+    for _ in range(3):  # LOGIN_MAX_ATTEMPTS=3 in tests
+        attacker = await registered.post(LOGIN, json=wrong, headers={"x-forwarded-for": "1.1.1.1"})
+        assert attacker.status_code == 401
+
+    owner = await registered.post(
+        LOGIN,
+        json={**wrong, "password": NEW_USER["password"]},
+        headers={"x-forwarded-for": "2.2.2.2"},
+    )
+
+    assert owner.status_code == 200
+
+
+@pytest.mark.usefixtures("behind_one_proxy")
+async def test_one_ip_trying_many_accounts_is_rate_limited(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "login_ip_max_attempts", 4)
+    headers = {"x-forwarded-for": "3.3.3.3"}
+    for n in range(4):
+        body = {"email": f"user{n}@example.com", "password": "guess"}
+        assert (await client.post(LOGIN, json=body, headers=headers)).status_code == 401
+
+    blocked = await client.post(
+        LOGIN, json={"email": "user9@example.com", "password": "guess"}, headers=headers
+    )
+
+    assert blocked.status_code == 429

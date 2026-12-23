@@ -1,0 +1,77 @@
+id: s2-small-talk-ending-a-conversation-politely
+order: 5
+title: Ending a conversation politely
+kind: regular
+estimated_minutes: 10
+xp_reward: 15
+exercises:
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: It was great talking to you, but I need to get back to my desk, because I have a meeting in five minutes. Let's catch up properly next week. Maybe we can have coffee on Tuesday? I'll send you an invitation. Thanks again for your help with the report, I really appreciate it. See you around!
+        voice: en-US-BrianNeural
+      question: What does the speaker propose?
+      options:
+        - A meeting right now
+        - Coffee on Tuesday
+        - Lunch today
+      answer_index: 1
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: It was great talking to you.
+        voice: en-US-BrianNeural
+  - type: listen_and_repeat
+    payload:
+      audio:
+        text: I need to get back to my desk.
+        voice: en-GB-RyanNeural
+  - type: dictation
+    payload:
+      audio:
+        text: Let's catch up properly next week.
+        voice: en-GB-RyanNeural
+      accept:
+        - Let's catch up properly next week.
+        - Let us catch up properly next week.
+  - type: shadowing
+    payload:
+      audio:
+        text: It was great talking to you, but I need to get back to my desk, because I have a meeting in five minutes. Let's catch up properly next week. Maybe we can have coffee on Tuesday? I'll send you an invitation. Thanks again for your help with the report, I really appreciate it. See you around!
+        voice: en-US-BrianNeural
+      modes:
+        - with_text
+        - without_text
+      speeds:
+        - 0.75
+        - 1.0
+  - type: speak_prompt
+    payload:
+      prompt: End a friendly conversation politely because you have to leave. Say a nice thing, give a short reason, suggest meeting again and say goodbye.
+      min_seconds: 60
+      max_seconds: 120
+      target_language:
+        - It was great talking to you.
+        - I need to get back to ...
+        - Let's catch up next week.
+        - See you around!
+  - type: listen_and_answer
+    payload:
+      audio:
+        text: Sorry to cut you off, but I'm going to be late for my next call. I'm really interested in what you were saying, though. Could you send me the link in a message? I'll read it tonight, and then we can talk about it tomorrow.
+        voice: en-GB-RyanNeural
+      question: What does the speaker ask the other person to send?
+      expected_ideas:
+        - the link in a message
+        - will read it tonight
+        - talk about it tomorrow
+  - type: speak_prompt
+    payload:
+      prompt: You must leave a conversation that you find interesting. Interrupt kindly, show that you want to continue and arrange a way to continue later.
+      min_seconds: 90
+      max_seconds: 180
+      target_language:
+        - Sorry to cut you off, but ...
+        - I'm really interested in ...
+        - Could you send me ...?
+        - We can talk about it tomorrow.
